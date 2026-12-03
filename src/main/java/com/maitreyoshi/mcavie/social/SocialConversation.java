@@ -7,9 +7,10 @@ import com.maitreyoshi.mcavie.life.WellbeingRegistry;
 import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.work.WorkRegistry;
 import com.maitreyoshi.mcavie.compat.ServerTickEvents;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.server.world.data.Village;
-import net.mca.server.world.data.VillageManager;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.relationship.AgeState;
+import net.conczin.mca.server.world.data.Village;
+import net.conczin.mca.server.world.data.VillageManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -59,7 +60,10 @@ public final class SocialConversation {
             return 0;
         }
         Random random = world.getRandom();
-        Topic topic = quarrel && score <= Social.ENEMY ? new Topic("rival", Text.empty()) : chooseTopic(world, a, b, score, family, random);
+        Topic topic = kidTopic(a, b, random);
+        if (topic == null) {
+            topic = quarrel && score <= Social.ENEMY ? new Topic("rival", Text.empty()) : chooseTopic(world, a, b, score, family, random);
+        }
         String base = "chat.mca_vie.talk." + topic.id() + ".";
         String answer = quarrel ? "no" : "yes";
         long time = world.getTime();
@@ -71,6 +75,22 @@ public final class SocialConversation {
 
     private static boolean canSpeak(VillagerEntityMCA villager) {
         return villager.isAlive() && !villager.isSpeechImpaired() && !villager.isToYoungToSpeak();
+    }
+
+    private static boolean isKid(VillagerEntityMCA villager) {
+        AgeState state = villager.getAgeState();
+        return state == AgeState.CHILD || state == AgeState.TODDLER;
+    }
+
+    private static Topic kidTopic(VillagerEntityMCA a, VillagerEntityMCA b, Random random) {
+        boolean kidA = isKid(a);
+        boolean kidB = isKid(b);
+        if (!kidA && !kidB) {
+            return null;
+        }
+        String[] ids = kidA && kidB ? new String[]{"kk_play", "kk_bugs", "kk_sweets", "kk_secret"}
+                : kidA ? new String[]{"ka_help", "ka_ask", "ka_tired"} : new String[]{"ak_school", "ak_care", "ak_story"};
+        return new Topic(ids[random.nextInt(ids.length)], Text.empty());
     }
 
     private static Topic chooseTopic(ServerWorld world, VillagerEntityMCA a, VillagerEntityMCA b, int score, boolean family, Random random) {

@@ -3,8 +3,8 @@ package com.maitreyoshi.mcavie.mixin.client;
 import com.maitreyoshi.mcavie.life.TombstoneBlocks;
 import com.maitreyoshi.mcavie.life.TombstoneDetails;
 import com.maitreyoshi.mcavie.life.client.TombstoneClient;
-import net.mca.block.TombstoneBlock;
-import net.mca.client.render.TombstoneBlockEntityRenderer;
+import net.conczin.mca.block.TombstoneBlock;
+import net.conczin.mca.client.render.TombstoneBlockEntityRenderer;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -26,7 +26,7 @@ public abstract class TombstoneRendererMixin {
     @Final
     private TextRenderer text;
 
-    @Inject(method = "render(Lnet/mca/block/TombstoneBlock$Data;FLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;II)V",
+    @Inject(method = "render(Lnet/conczin/mca/block/TombstoneBlock$Data;FLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;II)V",
             at = @At("HEAD"), cancellable = true)
     private void mcavie$renderDetails(TombstoneBlock.Data entity, float tickDelta, MatrixStack matrices, VertexConsumerProvider consumers,
                                       int light, int overlay, CallbackInfo ci) {

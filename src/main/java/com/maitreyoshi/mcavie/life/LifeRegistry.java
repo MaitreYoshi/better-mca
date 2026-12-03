@@ -24,6 +24,8 @@ public class LifeRegistry extends PersistentState {
     private final Map<UUID, long[]> legacyLives = new HashMap<>();
     private final Map<UUID, Long> resurrectedAt = new HashMap<>();
     private final Map<UUID, Long> forcedAges = new HashMap<>();
+    /** Mode génération : numéro de la vie actuelle du joueur (1 = sa première). */
+    private final Map<UUID, Long> generations = new HashMap<>();
 
     public static LifeRegistry get(MinecraftServer server) {
         return server.getOverworld().getPersistentStateManager().getOrCreate(LifeRegistry::fromNbt, LifeRegistry::new, DATA_ID);
@@ -36,6 +38,7 @@ public class LifeRegistry extends PersistentState {
         read(nbt.getCompound("zombies"), registry.zombies);
         read(nbt.getCompound("resurrected_at"), registry.resurrectedAt);
         read(nbt.getCompound("forced_ages"), registry.forcedAges);
+        read(nbt.getCompound("generations"), registry.generations);
         read(nbt.getCompound("exact_births"), registry.exactBirths);
         read(nbt.getCompound("exact_deaths"), registry.exactDeaths);
         readLives(nbt.getCompound("lives"), registry.pastLives);
@@ -76,6 +79,7 @@ public class LifeRegistry extends PersistentState {
         nbt.put("zombies", write(zombies));
         nbt.put("resurrected_at", write(resurrectedAt));
         nbt.put("forced_ages", write(forcedAges));
+        nbt.put("generations", write(generations));
         nbt.put("exact_births", write(exactBirths));
         nbt.put("exact_deaths", write(exactDeaths));
         NbtCompound lives = new NbtCompound();
@@ -85,6 +89,14 @@ public class LifeRegistry extends PersistentState {
         legacyLives.forEach((uuid, days) -> legacy.putLongArray(uuid.toString(), days));
         nbt.put("past_lives", legacy);
         return nbt;
+    }
+
+    /** Passe le joueur à sa génération suivante et la renvoie (2 à la première renaissance). */
+    public int nextGeneration(UUID uuid) {
+        long next = generations.getOrDefault(uuid, 1L) + 1;
+        generations.put(uuid, next);
+        markDirty();
+        return (int) next;
     }
 
     @Nullable
@@ -100,6 +112,12 @@ public class LifeRegistry extends PersistentState {
 
     public void forceBirthDay(UUID uuid, long day) {
         setBirthDay(uuid, day);
+        forcedAges.put(uuid, day);
+    }
+
+    /** Âge imposé (/age set) : date exacte gardée, sinon l'affichage retombe sur un jour pseudo-aléatoire du jour de jeu. */
+    public void forceBirth(UUID uuid, long day, long exactCalendarDay) {
+        recordBirth(uuid, day, exactCalendarDay);
         forcedAges.put(uuid, day);
     }
 
@@ -164,6 +182,10 @@ public class LifeRegistry extends PersistentState {
         exactDeaths.put(uuid, exactCalendarDay);
     }
 
+    public boolean hasRecordedBirth(UUID uuid) {
+        return exactBirths.containsKey(uuid);
+    }
+
     @Nullable
     public Long exactBirth(UUID uuid) {
         Long exact = exactBirths.get(uuid);
@@ -222,14 +244,35 @@ public class LifeRegistry extends PersistentState {
     @Nullable
     public Long getBodyBirthDay(UUID uuid) {
         Long birth = births.get(uuid);
-        long[] lives = lives(uuid);
-        if (birth == null || lives.length == 0) {
-            return birth;
+        if (birth == null) {
+            return null;
         }
+        long buried = buriedDays(uuid);
+        return buried == 0 ? birth : WorldCalendar.gameDayOf(WorldCalendar.calendarDay(birth) + buried);
+    }
+
+    /** Naissance exacte du corps (jour calendaire) : naissance exacte décalée du temps passé mort. */
+    @Nullable
+    public Long exactBodyBirth(UUID uuid) {
+        Long exact = exactBirth(uuid);
+        return exact == null ? null : exact + buriedDays(uuid);
+    }
+
+    // temps passé mort ; une « mort » datée d'avant la naissance (fiche réutilisée, date corrigée par /age birth)
+    // est impossible et ignorée : elle rendait l'âge du corps nul ou négatif
+    private long buriedDays(UUID uuid) {
+        long[] lives = lives(uuid);
+        if (lives.length == 0) {
+            return 0;
+        }
+        Long exact = exactBirth(uuid);
+        long born = exact == null ? Long.MIN_VALUE : exact;
         long buried = 0;
         for (int i = 0; i + 1 < lives.length; i += 2) {
-            buried += Math.max(0, lives[i + 1] - lives[i]);
+            if (lives[i] >= born) {
+                buried += Math.max(0, lives[i + 1] - lives[i]);
+            }
         }
-        return buried == 0 ? birth : WorldCalendar.gameDayOf(WorldCalendar.calendarDay(birth) + buried);
+        return buried;
     }
 }

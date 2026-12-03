@@ -1,8 +1,8 @@
 package com.maitreyoshi.mcavie.village;
 
-import net.mca.resources.data.BuildingType;
-import net.mca.server.world.data.Building;
-import net.mca.server.world.data.Village;
+import net.conczin.mca.resources.data.BuildingType;
+import net.conczin.mca.server.world.data.Building;
+import net.conczin.mca.server.world.data.Village;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 

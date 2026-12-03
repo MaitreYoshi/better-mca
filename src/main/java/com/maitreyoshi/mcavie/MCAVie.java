@@ -53,14 +53,18 @@ public final class MCAVie {
         PhoneServer.register();
         com.maitreyoshi.mcavie.life.TombstonePortraits.register();
         com.maitreyoshi.mcavie.life.TombReservations.register();
+        com.maitreyoshi.mcavie.life.Rebirth.register();
+        com.maitreyoshi.mcavie.life.PlayerAges.register();
         com.maitreyoshi.mcavie.life.TombstoneBlocks.register();
         com.maitreyoshi.mcavie.aging.Aging.register();
         com.maitreyoshi.mcavie.life.FamilyAges.register();
         com.maitreyoshi.mcavie.book.HappinessBook.register();
         com.maitreyoshi.mcavie.book.GuideBooks.register();
+        Achievements.register();
         com.maitreyoshi.mcavie.item.BetterMcaItemGroup.register();
         if (Platform.isDevelopmentEnvironment()) {
             DevTestCommand.register();
+            com.maitreyoshi.mcavie.life.DevChildCommand.register();
         }
     }
 

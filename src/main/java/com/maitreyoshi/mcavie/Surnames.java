@@ -1,14 +1,14 @@
 package com.maitreyoshi.mcavie;
 
 import com.maitreyoshi.mcavie.tree.server.mixin.FamilyTreeAccessor;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.VillagerLike;
-import net.mca.network.s2c.PlayerDataMessage;
-import net.mca.cobalt.network.NetworkHandler;
-import net.mca.resources.Names;
-import net.mca.server.world.data.FamilyTree;
-import net.mca.server.world.data.FamilyTreeNode;
-import net.mca.server.world.data.PlayerSaveData;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerLike;
+import net.conczin.mca.network.s2c.PlayerDataMessage;
+import net.conczin.mca.cobalt.network.NetworkHandler;
+import net.conczin.mca.resources.Names;
+import net.conczin.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.server.world.data.PlayerSaveData;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -175,6 +175,32 @@ public final class Surnames {
         if (name != null && !SurnameText.withSurname(SurnameText.firstName(name, surname), surname).equals(name.trim())) {
             setPlayerSurname(player, surname, true);
         }
+    }
+
+    /**
+     * Donne un nom aux parents (grands-parents de la famille) d'un personnage : le père porte son nom de famille,
+     * la mère un autre nom (nom de jeune fille). Ne touche pas aux fiches qui ont déjà un nom.
+     */
+    public static void nameParents(ServerWorld world, VillagerEntityMCA villager, String surname) {
+        FamilyTree tree = FamilyTree.get(world);
+        SurnameRegistry registry = SurnameRegistry.get(world.getServer());
+        FamilyTreeNode node = villager.getRelationships().getFamilyEntry();
+        tree.getOrEmpty(node.father()).ifPresent(father -> nameNode(registry, father, surname));
+        tree.getOrEmpty(node.mother()).ifPresent(mother -> {
+            String maiden = SurnameLists.pick(regionOf(villager));
+            for (int i = 0; i < 5 && maiden.equalsIgnoreCase(surname); i++) {
+                maiden = SurnameLists.pick(regionOf(villager));
+            }
+            nameNode(registry, mother, maiden);
+        });
+    }
+
+    private static void nameNode(SurnameRegistry registry, FamilyTreeNode node, String surname) {
+        if (node.isPlayer() || registry.get(node.id()) != null || existingSurname(node.getName()) != null) {
+            return;
+        }
+        registry.set(node.id(), surname);
+        node.setName(SurnameText.withSurname(node.getName(), SurnameText.display(surname, node.gender())));
     }
 
     public static void assign(ServerWorld world, FamilyTreeNode node) {

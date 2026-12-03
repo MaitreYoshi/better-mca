@@ -5,10 +5,10 @@ import com.maitreyoshi.mcavie.life.Wellbeing;
 import com.maitreyoshi.mcavie.compat.EntityTrackingEvents;
 import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.PlayerLookup;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.item.BabyItem;
-import net.mca.entity.ai.relationship.Gender;
-import net.mca.server.world.data.PlayerSaveData;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.item.BabyItem;
+import net.conczin.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.server.world.data.PlayerSaveData;
 import net.minecraft.entity.Entity;
 import com.maitreyoshi.mcavie.compat.ServerPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
@@ -74,7 +74,8 @@ public final class SurnameNetwork {
         ServerPlayNetworking.registerGlobalReceiver(BIRTH_DAY_REQUEST, (server, player, handler, buf, responseSender) -> {
             UUID villager = buf.readUuid();
             server.execute(() -> {
-                Long birth = LifeRegistry.get(server).getBirthDay(villager);
+                // jour calendaire exact (comme l'arbre) : le jour de jeu décalait la date jusqu'à un mois en vitesse rapide
+                Long birth = LifeRegistry.get(server).exactBirth(villager);
                 if (birth != null) {
                     PacketByteBuf out = PacketByteBufs.create();
                     out.writeUuid(villager);
@@ -96,7 +97,7 @@ public final class SurnameNetwork {
             if (surname != null) {
                 Surnames.uppercasePlayer(handler.player);
             }
-            if (surname == null && net.mca.server.world.data.PlayerSaveData.get(handler.player).isEntityDataSet()) {
+            if (surname == null && net.conczin.mca.server.world.data.PlayerSaveData.get(handler.player).isEntityDataSet()) {
                 handler.player.sendMessage(net.minecraft.text.Text.translatable("command.mca_vie.none"), false);
             }
         });

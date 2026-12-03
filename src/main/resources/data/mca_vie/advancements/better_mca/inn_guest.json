@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:red_bed"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.inn_guest.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.inn_guest.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

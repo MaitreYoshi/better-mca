@@ -3,7 +3,7 @@ package com.maitreyoshi.mcavie.life;
 import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.compat.Registration;
 import dev.architectury.registry.CreativeTabRegistry;
-import net.mca.block.TombstoneBlock;
+import net.conczin.mca.block.TombstoneBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;

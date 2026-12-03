@@ -4,8 +4,8 @@ import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.maitreyoshi.mcavie.tree.server.mixin.FamilyTreeAccessor;
 import com.maitreyoshi.mcavie.compat.ServerLifecycleEvents;
-import net.mca.server.world.data.FamilyTree;
-import net.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.random.Random;
 
@@ -35,7 +35,7 @@ public final class FamilyAges {
 
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            repair(server.getOverworld());
+            // plus de réparation automatique des âges au démarrage : un âge ne change que par le temps ou par une commande
             com.maitreyoshi.mcavie.Surnames.uppercaseTree(server.getOverworld());
             com.maitreyoshi.mcavie.village.CivilRegistry.fillExactDates(server.getOverworld());
         });
@@ -117,6 +117,8 @@ public final class FamilyAges {
         int[] age;
         long[] birth;
         boolean[] bornInGame;
+        /** Naissance vue en jeu (date exacte enregistrée) : la réparation n'y touche jamais. */
+        boolean[] recorded;
         int[] lo;
         int[] hi;
 
@@ -150,6 +152,7 @@ public final class FamilyAges {
             f.age = new int[n];
             f.birth = new long[n];
             f.bornInGame = new boolean[n];
+            f.recorded = new boolean[n];
             f.lo = new int[n];
             f.hi = new int[n];
             for (int i = 0; i < n; i++) {
@@ -158,6 +161,7 @@ public final class FamilyAges {
                 f.birth[i] = birth == null ? 0 : birth;
                 f.age[i] = birth == null ? -1 : Math.max(0, LifeCycle.ageInYears(birth, today));
                 f.bornInGame[i] = realParent(entries, node.father()) || realParent(entries, node.mother());
+                f.recorded[i] = birth != null && life.hasRecordedBirth(node.id());
                 for (UUID parent : new UUID[]{node.father(), node.mother()}) {
                     Integer p = f.index.get(parent);
                     if (p != null) {
@@ -181,6 +185,7 @@ public final class FamilyAges {
             f.age = ages.clone();
             f.birth = new long[n];
             f.bornInGame = bornInGame.clone();
+            f.recorded = new boolean[n];
             f.lo = new int[n];
             f.hi = new int[n];
             f.parentEdges.addAll(List.of(parentEdges));
@@ -295,8 +300,8 @@ public final class FamilyAges {
         int[] solve(int worldYears) {
             for (int i = 0; i < size(); i++) {
                 int[] range = age[i] >= 0 ? stageRange(age[i]) : new int[]{0, UNKNOWN_MAX};
-                lo[i] = range[0];
-                hi[i] = range[1];
+                lo[i] = recorded[i] ? age[i] : range[0];
+                hi[i] = recorded[i] ? age[i] : range[1];
             }
             if (!capToWorld(worldYears)) {
                 return null;

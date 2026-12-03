@@ -1,8 +1,9 @@
 package com.maitreyoshi.mcavie.mixin.village;
 
 import com.maitreyoshi.mcavie.village.BuildingQuality;
-import net.mca.entity.ai.brain.tasks.EnterBuildingTask;
-import net.mca.server.world.data.Building;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.brain.tasks.EnterBuildingTask;
+import net.conczin.mca.server.world.data.Building;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
@@ -21,13 +22,15 @@ public abstract class EnterBuildingTaskMixin {
     private static final int MCAVIE$ATTEMPTS = 16;
 
     @Inject(method = "getRandomPositionIn", at = @At("HEAD"), cancellable = true)
-    private void mcavie$standingSpot(Building building, World world, CallbackInfoReturnable<Optional<BlockPos>> cir) {
+    private void mcavie$standingSpot(Building building, World world, VillagerEntityMCA villager, CallbackInfoReturnable<Optional<BlockPos>> cir) {
         if (building.getBuildingType().grouped()) {
             return;
         }
         Random random = world.getRandom();
-        BlockPos pos0 = building.getPos0();
-        BlockPos pos1 = building.getPos1();
+        BlockPos a = building.getPos0();
+        BlockPos b = building.getPos1();
+        BlockPos pos0 = new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()));
+        BlockPos pos1 = new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
         for (int attempt = 0; attempt < MCAVIE$ATTEMPTS; attempt++) {
             BlockPos pos = new BlockPos(
                     pos0.getX() + random.nextInt(pos1.getX() - pos0.getX() + 1),

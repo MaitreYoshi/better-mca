@@ -1,7 +1,7 @@
 package com.maitreyoshi.mcavie.work;
 
 import com.maitreyoshi.mcavie.work.tasks.DepositTask;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.EquipmentSlot;

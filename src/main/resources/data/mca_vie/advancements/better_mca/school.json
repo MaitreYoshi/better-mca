@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/village_10",
+  "display": {
+    "icon": {
+      "item": "minecraft:lectern"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.school.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.school.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

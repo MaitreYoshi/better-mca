@@ -1,8 +1,10 @@
 package com.maitreyoshi.mcavie.mixin.village;
 
+import com.maitreyoshi.mcavie.village.VillageNews;
 import com.maitreyoshi.mcavie.village.VillageServer;
 import com.maitreyoshi.mcavie.village.VillageState;
-import net.mca.server.world.data.Village;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.server.world.data.Village;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import org.spongepowered.asm.mixin.Mixin;
@@ -42,5 +44,16 @@ public abstract class VillageMixin implements VillageState.Holder {
     @Inject(method = "tick", at = @At("HEAD"))
     private void mcavie$tick(ServerWorld world, long time, CallbackInfo ci) {
         VillageServer.tick((Village) (Object) this, world, time);
+    }
+
+    @Inject(method = "broadCastMessage(Lnet/minecraft/server/world/ServerWorld;Ljava/lang/String;Lnet/conczin/mca/entity/VillagerEntityMCA;Lnet/conczin/mca/entity/VillagerEntityMCA;)V",
+            at = @At("HEAD"), cancellable = true, remap = true)
+    private void mcavie$news(ServerWorld world, String event, VillagerEntityMCA suitor, VillagerEntityMCA mate, CallbackInfo ci) {
+        if ("events.marry".equals(event)) {
+            VillageNews.marriage(world, suitor, mate);
+            ci.cancel();
+        } else if ("events.baby".equals(event)) {
+            ci.cancel();
+        }
     }
 }

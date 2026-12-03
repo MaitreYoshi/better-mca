@@ -1,7 +1,7 @@
 package com.maitreyoshi.mcavie.mixin.client;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import net.mca.client.gui.FamilyTreeSearchScreen;
+import net.conczin.mca.client.gui.FamilyTreeSearchScreen;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.spongepowered.asm.mixin.Mixin;

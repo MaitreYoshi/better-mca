@@ -27,7 +27,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTree;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;

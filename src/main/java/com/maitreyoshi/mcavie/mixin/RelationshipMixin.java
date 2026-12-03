@@ -8,7 +8,7 @@ import com.maitreyoshi.mcavie.life.TombstoneBlocks;
 import com.maitreyoshi.mcavie.life.TombstoneDetails;
 import com.maitreyoshi.mcavie.life.TombReservations;
 import com.maitreyoshi.mcavie.life.TombstonePlacement;
-import net.mca.server.world.data.GraveyardManager;
+import net.conczin.mca.server.world.data.GraveyardManager;
 import com.maitreyoshi.mcavie.life.Wellbeing;
 import com.maitreyoshi.mcavie.social.Social;
 import net.minecraft.entity.damage.DamageSource;
@@ -16,9 +16,9 @@ import net.minecraft.entity.mob.MobEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.ai.Relationship;
-import net.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.Relationship;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
@@ -69,6 +69,7 @@ public abstract class RelationshipMixin {
         node.getParents().forEach(parent -> Wellbeing.addHappiness(world, parent.id(), Wellbeing.LOST_CHILD));
         node.children().forEach(child -> Wellbeing.addHappiness(world, child, Wellbeing.LOST_PARENT));
         if (entity instanceof VillagerEntityMCA villager && !villager.isHostile()) {
+            com.maitreyoshi.mcavie.Achievements.died(world, villager);
             com.maitreyoshi.mcavie.village.CivilRegistry.death(villager, world);
             com.maitreyoshi.mcavie.life.Ghosts.died(villager, world);
             mcavie$memorial = com.maitreyoshi.mcavie.life.MemorialRegistry.died(villager, world, cause);
@@ -85,13 +86,13 @@ public abstract class RelationshipMixin {
         }
     }
 
-    @Redirect(method = "onDeath", at = @At(value = "INVOKE", target = "Lnet/mca/server/world/data/FamilyTreeNode;willBeRemembered()Z"))
+    @Redirect(method = "onDeath", at = @At(value = "INVOKE", target = "Lnet/conczin/mca/server/world/data/FamilyTreeNode;willBeRemembered()Z"))
     private boolean mcavie$alwaysRemembered(FamilyTreeNode node) {
         return entity instanceof VillagerEntityMCA || node.willBeRemembered();
     }
 
     @Redirect(method = "onDeath", at = @At(value = "INVOKE", remap = true,
-            target = "Lnet/mca/server/world/data/GraveyardManager;findNearest(Lnet/minecraft/util/math/BlockPos;Lnet/mca/server/world/data/GraveyardManager$TombstoneState;I)Ljava/util/Optional;"))
+            target = "Lnet/conczin/mca/server/world/data/GraveyardManager;findNearest(Lnet/minecraft/util/math/BlockPos;Lnet/conczin/mca/server/world/data/GraveyardManager$TombstoneState;I)Ljava/util/Optional;"))
     private Optional<BlockPos> mcavie$reservedOrFreeTomb(GraveyardManager graveyard, BlockPos pos, GraveyardManager.TombstoneState state, int range) {
         if (mcavie$memorial) {
             return Optional.empty();
@@ -106,7 +107,9 @@ public abstract class RelationshipMixin {
             return;
         }
         TombstonePlacement.findSpot(world, entityPos).or(() -> TombstonePlacement.surface(world, entityPos)).ifPresent(pos -> {
-            world.setBlockState(pos, TombstoneBlocks.forTier(TombstoneDetails.tierOf(entity, world)).getDefaultState());
+            net.minecraft.block.Block tomb = TombstoneBlocks.forTier(TombstoneDetails.tierOf(entity, world));
+            world.setBlockState(pos, tomb.getDefaultState());
+            com.maitreyoshi.mcavie.Achievements.tombAppeared(world, pos, tomb);
             cir.setReturnValue(Optional.of(pos));
         });
     }

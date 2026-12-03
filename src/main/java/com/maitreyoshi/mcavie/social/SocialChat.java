@@ -1,6 +1,6 @@
 package com.maitreyoshi.mcavie.social;
 
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.entity.ai.brain.EntityLookTarget;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.server.network.ServerPlayerEntity;

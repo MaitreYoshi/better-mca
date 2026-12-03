@@ -1,9 +1,9 @@
 package com.maitreyoshi.mcavie.mixin.village;
 
 import com.maitreyoshi.mcavie.Surnames;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.VillagerLike;
-import net.mca.server.world.data.villageComponents.VillageInnManager;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerLike;
+import net.conczin.mca.server.world.data.villageComponents.VillageInnManager;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +19,7 @@ public abstract class VillageInnManagerMixin {
         if (adventurer == null) {
             return;
         }
+        com.maitreyoshi.mcavie.Achievements.nearby((net.minecraft.server.world.ServerWorld) adventurer.getWorld(), adventurer.getBlockPos(), 64, "inn_guest");
         Surnames.update(adventurer);
         String full = adventurer.getTrackedValue(VillagerLike.VILLAGER_NAME);
         if (full != null && !full.isBlank() && (adventurer.getCustomName() == null || !full.equals(adventurer.getCustomName().getString()))) {

@@ -1,7 +1,7 @@
 package com.maitreyoshi.mcavie.mixin.client;
 
 import com.maitreyoshi.mcavie.client.HappinessDisplay;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -58,6 +58,17 @@ public abstract class EntityRendererMixin {
         float x = mcavie$barX;
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         textRenderer.draw(bar, x, 0, 0xFFFFFFFF, false, matrix, vertexConsumers, TextRenderer.TextLayerType.NORMAL, 0x40000000, light);
+        boolean close = dispatcher.getSquaredDistanceToCamera(entity) <= 36;
+        if (close || entry.sick()) {
+            net.minecraft.text.MutableText extra = Text.empty();
+            if (close) {
+                extra.append(Text.literal(" " + entry.happiness() + "%").styled(s -> s.withColor(HappinessDisplay.color(entry.happiness()))));
+            }
+            if (entry.sick()) {
+                extra.append(Text.literal(" \u271A").formatted(net.minecraft.util.Formatting.RED));
+            }
+            textRenderer.draw(extra, -x, 0, 0xFFFFFFFF, false, matrix, vertexConsumers, TextRenderer.TextLayerType.NORMAL, 0x40000000, light);
+        }
         matrices.pop();
     }
 }

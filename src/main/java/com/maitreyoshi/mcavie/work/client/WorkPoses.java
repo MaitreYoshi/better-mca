@@ -1,7 +1,7 @@
 package com.maitreyoshi.mcavie.work.client;
 
 import com.maitreyoshi.mcavie.work.WorkGesture;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.entity.LivingEntity;

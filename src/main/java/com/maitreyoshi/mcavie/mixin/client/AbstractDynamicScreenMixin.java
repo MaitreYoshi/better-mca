@@ -3,7 +3,7 @@ package com.maitreyoshi.mcavie.mixin.client;
 import com.maitreyoshi.mcavie.client.InteractScreenHolder;
 import com.maitreyoshi.mcavie.social.client.RelationsScreen;
 import com.maitreyoshi.mcavie.work.client.JobScreen;
-import net.mca.client.gui.AbstractDynamicScreen;
+import net.conczin.mca.client.gui.AbstractDynamicScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.screen.Screen;
@@ -29,8 +29,8 @@ public abstract class AbstractDynamicScreenMixin extends Screen {
         if (!"main".equals(guiKey) || !((Object) this instanceof InteractScreenHolder holder)) {
             return;
         }
-        boolean mercenary = holder.mcavie$getVillagerEntity() instanceof net.mca.entity.VillagerEntityMCA villager
-                && villager.getProfession() == net.mca.ProfessionsMCA.MERCENARY.get();
+        boolean mercenary = holder.mcavie$getVillagerEntity() instanceof net.conczin.mca.entity.VillagerEntityMCA villager
+                && villager.getProfession() == net.conczin.mca.ProfessionsMCA.MERCENARY.get();
         if (!mercenary) {
             for (Element element : new ArrayList<>(children())) {
                 if (element instanceof ClickableWidget widget && widget.getMessage().getContent() instanceof TranslatableTextContent content
@@ -57,6 +57,18 @@ public abstract class AbstractDynamicScreenMixin extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.relations.button"), b ->
                         MinecraftClient.getInstance().setScreen(new RelationsScreen(holder.mcavie$getVillagerEntity(), this)))
                 .dimensions(x, y + h + 2, w, h).build());
+    }
+
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = {"drawIcon", "drawHoveringIconText", "hoveringOverIcon"}, remap = false,
+            at = @At(value = "INVOKE", target = "Lnet/conczin/mca/client/gui/MCAScreens;getIcon(Ljava/lang/String;)Lnet/conczin/mca/client/resources/Icon;"))
+    private net.conczin.mca.client.resources.Icon mcavie$shiftIcon(net.conczin.mca.client.gui.MCAScreens screens, String key,
+                                                          com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.conczin.mca.client.resources.Icon> original) {
+        net.conczin.mca.client.resources.Icon icon = original.call(screens, key);
+        if (icon == null || !((Object) this instanceof InteractScreenHolder holder)) {
+            return icon;
+        }
+        int offset = holder.mcavie$iconOffset();
+        return offset == 0 ? icon : new net.conczin.mca.client.resources.Icon(icon.u(), icon.v(), icon.x(), icon.y() + offset);
     }
 
     private static boolean isMcaButton(ClickableWidget widget) {

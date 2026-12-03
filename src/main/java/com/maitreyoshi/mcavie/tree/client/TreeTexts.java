@@ -5,7 +5,7 @@ import com.maitreyoshi.mcavie.life.LifeCycle;
 import com.maitreyoshi.mcavie.tree.FamilyPerson;
 import com.maitreyoshi.mcavie.tree.RelationInfo;
 import com.maitreyoshi.mcavie.work.WorkRegistry;
-import net.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.entity.ai.relationship.Gender;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Text;
@@ -130,7 +130,8 @@ public final class TreeTexts {
         if (birth == null) {
             return null;
         }
-        return Text.translatable(PREFIX + "born_in." + g(person.gender()), year(birth), age(liveAge(person.exactBirth(), birth, today)));
+        String born = person.exactBirth() != null ? String.valueOf(WorldCalendar.displayYearOfCalendarDay(person.exactBirth())) : year(birth);
+        return Text.translatable(PREFIX + "born_in." + g(person.gender()), born, age(liveAge(person.exactBirth(), birth, today)));
     }
 
     public static Text date(long day) {

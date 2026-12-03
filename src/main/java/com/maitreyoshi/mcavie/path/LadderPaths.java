@@ -50,6 +50,18 @@ public final class LadderPaths {
 
     public static void register() {
         ServerTickEvents.END_WORLD_TICK.register(LadderPaths::closeTrapdoors);
+        dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPING.register(server -> {
+            for (ServerWorld world : server.getWorlds()) {
+                Map<BlockPos, Opened> opened = OPENED.remove(world);
+                if (opened != null) {
+                    opened.forEach((p, o) -> {
+                        if (world.isChunkLoaded(p)) {
+                            restore(world, p, o);
+                        }
+                    });
+                }
+            }
+        });
     }
 
     private static boolean climbable(BlockView world, BlockPos pos) {
@@ -58,7 +70,7 @@ public final class LadderPaths {
 
     /** Trappe franchissable : ouverte, ou en bois (le PNJ l'ouvre). */
     private static boolean trapdoor(BlockState state) {
-        return state.isIn(BlockTags.TRAPDOORS) && (state.isIn(BlockTags.WOODEN_TRAPDOORS) || state.get(TrapdoorBlock.OPEN));
+        return state.isIn(BlockTags.TRAPDOORS) && (state.isIn(BlockTags.WOODEN_TRAPDOORS) || state.contains(TrapdoorBlock.OPEN) && state.get(TrapdoorBlock.OPEN));
     }
 
     /** Case d'un puits d'échelle : échelle, ou trappe posée juste au-dessus ou au-dessous d'une échelle. */
@@ -294,19 +306,24 @@ public final class LadderPaths {
                 it.remove();
                 continue;
             }
+            // seulement ceux qui occupent la colonne de la trappe (pas un PNJ qui dort ou attend à côté)
             Box passage = new Box(p).expand(0.5, 2.0, 0.5);
-            if (!world.getEntitiesByClass(LivingEntity.class, passage, LivingEntity::isAlive).isEmpty()) continue;
-            BlockState state = world.getBlockState(p);
-            BlockState original = e.getValue().original();
-            // remettre la trappe comme elle était, sauf si quelqu'un l'a changée entre-temps
-            if (state.isIn(BlockTags.WOODEN_TRAPDOORS) && state.get(TrapdoorBlock.OPEN) && state.getBlock() == original.getBlock()) {
-                world.setBlockState(p, original, Block.NOTIFY_LISTENERS);
-                if (!original.get(TrapdoorBlock.OPEN)) {
-                    world.playSound(null, p, SoundEvents.BLOCK_WOODEN_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0f, 1.0f);
-                    world.emitGameEvent(null, GameEvent.BLOCK_CLOSE, p);
-                }
-            }
+            if (!world.getEntitiesByClass(LivingEntity.class, passage,
+                    en -> en.isAlive() && en.getBlockX() == p.getX() && en.getBlockZ() == p.getZ()).isEmpty()) continue;
+            restore(world, p, e.getValue());
             it.remove();
+        }
+    }
+
+    private static void restore(ServerWorld world, BlockPos p, Opened opened) {
+        BlockState state = world.getBlockState(p);
+        BlockState original = opened.original();
+        if (state.isIn(BlockTags.WOODEN_TRAPDOORS) && state.get(TrapdoorBlock.OPEN) && state.getBlock() == original.getBlock()) {
+            world.setBlockState(p, original, Block.NOTIFY_LISTENERS);
+            if (!original.get(TrapdoorBlock.OPEN)) {
+                world.playSound(null, p, SoundEvents.BLOCK_WOODEN_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0f, 1.0f);
+                world.emitGameEvent(null, GameEvent.BLOCK_CLOSE, p);
+            }
         }
     }
 }

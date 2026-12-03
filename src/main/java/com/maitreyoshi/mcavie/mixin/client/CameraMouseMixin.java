@@ -24,6 +24,9 @@ public abstract class CameraMouseMixin {
 
     @WrapOperation(method = "updateMouse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;changeLookDirection(DD)V"))
     private void mcavie$zoomLook(ClientPlayerEntity player, double x, double y, Operation<Void> original) {
+        if (com.maitreyoshi.mcavie.life.client.RebirthClient.active()) {
+            return;
+        }
         double zoom = CameraMode.zoom();
         original.call(player, x / zoom, y / zoom);
     }

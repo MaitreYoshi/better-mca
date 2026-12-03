@@ -1,7 +1,7 @@
 package com.maitreyoshi.mcavie.aging.client;
 
-import net.mca.client.model.VillagerEntityModelMCA;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.client.model.VillagerEntityModelMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;

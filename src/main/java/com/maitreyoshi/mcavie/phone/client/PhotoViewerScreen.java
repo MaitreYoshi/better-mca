@@ -24,6 +24,7 @@ public class PhotoViewerScreen extends Screen {
     private final boolean canSend;
     private final boolean canDelete;
     private final boolean canSave;
+    private boolean confirmDelete;
 
     public PhotoViewerScreen(@Nullable PhoneScreen parent, int number, UUID id, boolean canSend, boolean canDelete, boolean canSave) {
         super(Text.translatable("gui.mca_vie.phone.photo"));
@@ -41,6 +42,7 @@ public class PhotoViewerScreen extends Screen {
 
     @Override
     protected void init() {
+        confirmDelete = false;
         List<Action> actions = new ArrayList<>();
         actions.add(new Action("gui.mca_vie.phone.back", this::close));
         if (parent != null) {
@@ -64,10 +66,7 @@ public class PhotoViewerScreen extends Screen {
                 }));
             }
             if (canDelete) {
-                actions.add(new Action("gui.mca_vie.phone.delete_photo", () -> {
-                    parent.deletePhoto(id);
-                    close();
-                }));
+                actions.add(new Action("gui.mca_vie.phone.delete_photo", null));
             }
         }
         int w = Math.min(100, (width - 16) / actions.size() - 6);
@@ -75,7 +74,17 @@ public class PhotoViewerScreen extends Screen {
         int x = (width - actions.size() * w - (actions.size() - 1) * gap) / 2;
         int y = height - BAR + 6;
         for (Action action : actions) {
-            addDrawableChild(ButtonWidget.builder(Text.translatable(action.key()), b -> action.run().run()).dimensions(x, y, w, 20).build());
+            Runnable run = action.run();
+            ButtonWidget.PressAction press = run != null ? b -> run.run() : b -> {
+                if (!confirmDelete) {
+                    confirmDelete = true;
+                    b.setMessage(Text.translatable("gui.mca_vie.phone.delete_confirm"));
+                    return;
+                }
+                parent.deletePhoto(id);
+                close();
+            };
+            addDrawableChild(ButtonWidget.builder(Text.translatable(action.key()), press).dimensions(x, y, w, 20).build());
             x += w + gap;
         }
     }

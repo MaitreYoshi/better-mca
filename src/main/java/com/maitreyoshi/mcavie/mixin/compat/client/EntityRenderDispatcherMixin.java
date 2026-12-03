@@ -23,10 +23,16 @@ public abstract class EntityRenderDispatcherMixin {
     @Final
     private HeldItemRenderer heldItemRenderer;
 
+    @Shadow
+    private Map<String, EntityRenderer<? extends net.minecraft.entity.player.PlayerEntity>> modelRenderers;
+
     @Inject(method = "reload", at = @At("TAIL"))
     private void mcavie$addLayers(CallbackInfo ci) {
         for (EntityRenderer<?> renderer : renderers.values()) {
             AgingClient.addLayers(renderer, heldItemRenderer);
+        }
+        for (EntityRenderer<?> renderer : modelRenderers.values()) {
+            AgingClient.addPlayerLayers(renderer, heldItemRenderer);
         }
     }
 }

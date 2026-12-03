@@ -3,10 +3,10 @@ package com.maitreyoshi.mcavie.mixin.client;
 import com.maitreyoshi.mcavie.SurnameText;
 import com.maitreyoshi.mcavie.client.MCAVieClient;
 import com.maitreyoshi.mcavie.client.SurnameFieldHolder;
-import net.mca.MCA;
-import net.mca.client.gui.DestinyScreen;
-import net.mca.client.gui.VillagerEditorScreen;
-import net.mca.util.compat.ButtonWidget;
+import net.conczin.mca.MCA;
+import net.conczin.mca.client.gui.DestinyScreen;
+import net.conczin.mca.client.gui.VillagerEditorScreen;
+import net.conczin.mca.util.compat.ButtonWidget;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.widget.ClickableWidget;
@@ -39,6 +39,10 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
     @Nullable
     private String mcavie$typedSurname;
 
+    @Unique
+    @Nullable
+    private String mcavie$typedAge;
+
     private DestinyScreenMixin(UUID villagerUUID, UUID playerUUID) {
         super(villagerUUID, playerUUID);
     }
@@ -58,6 +62,7 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
 
     @Unique
     private void mcavie$commitSurname() {
+        mcavie$commitAge();
         if (mcavie$typedSurname == null) {
             return;
         }
@@ -83,7 +88,8 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
             }
         }
 
-        TextFieldWidget field = new TextFieldWidget(textRenderer, x, nameY + ROW_HEIGHT, DATA_WIDTH / 3 * 2, 18, Text.translatable("gui.mca_vie.surname"));
+        TextFieldWidget field = new TextFieldWidget(textRenderer, x, nameY + ROW_HEIGHT,
+                com.maitreyoshi.mcavie.life.client.RebirthClient.generationMode() ? DATA_WIDTH / 2 - 1 : DATA_WIDTH / 3 * 2 - 1, 18, Text.translatable("gui.mca_vie.surname"));
         field.setMaxLength(SurnameText.MAX_LENGTH);
         field.setPlaceholder(Text.translatable("gui.mca_vie.surname"));
         field.setText(mcavie$typedSurname != null ? mcavie$typedSurname : MCAVieClient.getOwnSurname());
@@ -97,6 +103,17 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
         addDrawableChild(new ButtonWidget(x + DATA_WIDTH / 3 * 2 + 1, nameY + ROW_HEIGHT - 1, DATA_WIDTH / 3 - 2, 20,
                 Text.translatable("gui.button.random"), b -> MCAVieClient.requestRandomSurname()));
 
+        // âge du personnage (mode génération seulement) : la date de naissance en découle ; jeune, il a l'apparence d'un enfant
+        TextFieldWidget age = new TextFieldWidget(textRenderer, x + DATA_WIDTH / 2 + 1, nameY + ROW_HEIGHT, DATA_WIDTH / 3 * 2 - DATA_WIDTH / 2 - 2, 18, Text.translatable("gui.mca_vie.player_age"));
+        age.setMaxLength(3);
+        age.setPlaceholder(Text.translatable("gui.mca_vie.player_age"));
+        age.setTextPredicate(text -> text.chars().allMatch(Character::isDigit));
+        age.setText(mcavie$typedAge != null ? mcavie$typedAge : "");
+        age.setChangedListener(text -> mcavie$typedAge = text);
+        if (com.maitreyoshi.mcavie.life.client.RebirthClient.generationMode()) {
+            addDrawableChild(age);
+        }
+
         TextFieldWidget nameField = ((VillagerEditorScreenAccessor) this).mcavie$getNameField();
         String surname = field.getText();
         if (nameField != null && !surname.isBlank()) {
@@ -104,6 +121,21 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
             if (!first.isBlank() && !first.equals(nameField.getText())) {
                 nameField.setText(first);
             }
+        }
+    }
+
+    @Unique
+    private void mcavie$commitAge() {
+        if (mcavie$typedAge == null || mcavie$typedAge.isBlank() || !com.maitreyoshi.mcavie.life.client.RebirthClient.generationMode()) {
+            return;
+        }
+        try {
+            int years = Integer.parseInt(mcavie$typedAge.trim());
+            if (years >= 0 && years <= com.maitreyoshi.mcavie.life.PlayerAges.MAX_AGE) {
+                MCAVieClient.sendAge(years);
+            }
+        } catch (NumberFormatException ignored) {
+            // champ vide ou trop long
         }
     }
 

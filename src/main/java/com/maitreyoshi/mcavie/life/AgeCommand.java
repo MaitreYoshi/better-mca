@@ -2,13 +2,14 @@ package com.maitreyoshi.mcavie.life;
 
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.server.world.data.FamilyTree;
-import net.mca.server.world.data.FamilyTreeNode;
-import net.mca.server.world.data.Village;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.server.world.data.Village;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.ProjectileUtil;
@@ -44,6 +45,12 @@ public final class AgeCommand {
                                 .then(CommandManager.argument("targets", EntityArgumentType.entities())
                                         .then(CommandManager.argument("years", IntegerArgumentType.integer(0, MAX_YEARS))
                                                 .executes(ctx -> set(ctx, selected(ctx))))))
+                        .then(CommandManager.literal("birth")
+                                .then(CommandManager.argument("day", IntegerArgumentType.integer(1, 31))
+                                        .then(CommandManager.argument("month", IntegerArgumentType.integer(1, 12))
+                                                .then(CommandManager.argument("year", IntegerArgumentType.integer())
+                                                        .then(CommandManager.argument("name", StringArgumentType.greedyString())
+                                                                .executes(AgeCommand::birth))))))
                         .then(CommandManager.literal("get")
                                 .executes(ctx -> get(ctx, looked(ctx)))
                                 .then(CommandManager.argument("targets", EntityArgumentType.entities())
@@ -66,7 +73,8 @@ public final class AgeCommand {
             }
             FamilyTreeNode node = v.getRelationships().getFamilyEntry();
             Long body = LifeRegistry.get(world.getServer()).getBodyBirthDay(v.getUuid());
-            String age = body == null ? "?" : String.valueOf(LifeCycle.ageInYears(body, WorldCalendar.now(world).dayIndex()));
+            Integer bodyYears = body == null ? null : LifeCycle.bodyAge(world, v.getUuid());
+            String age = bodyYears == null ? "?" : String.valueOf(bodyYears);
             Optional<Entity> partner = v.getRelationships().getPartner();
             Text partnerInfo = !FamilyTreeNode.isValid(node.partner()) ? Text.translatable(FERTILITY + ".no_partner")
                     : partner.map(p -> p instanceof VillagerEntityMCA pv
@@ -90,6 +98,63 @@ public final class AgeCommand {
             ctx.getSource().sendFeedback(() -> text, false);
         }
         return villagers.size();
+    }
+
+    /** /age birth J M A Nom : corrige la date de naissance d'un PNJ vivant ou mort (arbre, registre de vie, tombe visée). */
+    private static int birth(CommandContext<ServerCommandSource> ctx) {
+        ServerCommandSource source = ctx.getSource();
+        ServerWorld world = source.getServer().getOverworld();
+        int day = IntegerArgumentType.getInteger(ctx, "day");
+        int month = IntegerArgumentType.getInteger(ctx, "month");
+        int year = IntegerArgumentType.getInteger(ctx, "year");
+        String name = StringArgumentType.getString(ctx, "name").trim();
+        if (year == 0) {
+            source.sendError(Text.translatable("command.mca_vie.age.bad_date"));
+            return 0;
+        }
+        long calendarDay;
+        try {
+            calendarDay = WorldCalendar.calendarDayOfDisplayDate(year, month, day);
+        } catch (java.time.DateTimeException e) {
+            source.sendError(Text.translatable("command.mca_vie.age.bad_date"));
+            return 0;
+        }
+        List<FamilyTreeNode> matches = ((com.maitreyoshi.mcavie.tree.server.mixin.FamilyTreeAccessor) FamilyTree.get(world)).mcavie$getEntries().values().stream()
+                .filter(n -> !n.isPlayer() && n.getName().trim().equalsIgnoreCase(name))
+                .toList();
+        if (matches.size() != 1) {
+            source.sendError(Text.translatable(matches.isEmpty() ? "command.mca_vie.age.no_person" : "command.mca_vie.age.many_persons", name, matches.size()));
+            return 0;
+        }
+        java.util.UUID uuid = matches.get(0).id();
+        LifeRegistry life = LifeRegistry.get(source.getServer());
+        long gameDay = WorldCalendar.gameDayOf(calendarDay);
+        life.forceBirth(uuid, gameDay, calendarDay);
+        boolean tomb = false;
+        if (source.getEntity() instanceof ServerPlayerEntity player
+                && player.raycast(LOOK_RANGE, 1f, false) instanceof net.minecraft.util.hit.BlockHitResult hit
+                && hit.getType() == HitResult.Type.BLOCK) {
+            net.minecraft.util.math.BlockPos pos = hit.getBlockPos();
+            net.minecraft.block.entity.BlockEntity be = player.getServerWorld().getBlockEntity(pos);
+            if (be instanceof TombstoneDetails.Holder holder && holder.mcavie$details() != null && uuid.equals(holder.mcavie$details().person())) {
+                TombstoneDetails d = holder.mcavie$details();
+                TombstoneDetails fixed = new TombstoneDetails(d.person(), d.firstName(), d.lastName(), d.job(), gameDay, d.death(), d.tier(),
+                        d.pastLives(), calendarDay, d.exactDeath());
+                int deathYear = d.exactDeath() != null ? WorldCalendar.displayYearOfCalendarDay(d.exactDeath()) : WorldCalendar.displayYearOfDay(d.death());
+                String sep = year < 0 || deathYear < 0 ? " - " : "-";
+                holder.mcavie$setDetails(fixed, "(" + year + sep + deathYear + ")");
+                be.markDirty();
+                net.minecraft.block.BlockState state = be.getCachedState();
+                player.getServerWorld().updateListeners(pos, state, state, net.minecraft.block.Block.NOTIFY_ALL);
+                tomb = true;
+            }
+        }
+        String date = day + "/" + month + "/" + year;
+        source.sendFeedback(() -> Text.translatable("command.mca_vie.age.birth", matches.get(0).getName(), date), true);
+        if (tomb) {
+            source.sendFeedback(() -> Text.translatable("command.mca_vie.age.birth_tomb"), false);
+        }
+        return 1;
     }
 
     private static List<VillagerEntityMCA> selected(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
@@ -146,12 +211,12 @@ public final class AgeCommand {
             if (!(villager.getWorld() instanceof ServerWorld world)) {
                 continue;
             }
-            Long birth = LifeRegistry.get(world.getServer()).getBirthDay(villager.getUuid());
-            if (birth == null) {
+            Integer shown = LifeCycle.displayedAge(world, villager.getUuid());
+            if (shown == null) {
                 ctx.getSource().sendError(Text.translatable("command.mca_vie.age.unknown", villager.getDisplayName()));
                 continue;
             }
-            int years = LifeCycle.ageInYears(birth, WorldCalendar.now(world).dayIndex());
+            int years = shown;
             ctx.getSource().sendFeedback(() -> Text.translatable("command.mca_vie.age.get", villager.getDisplayName(), years), false);
             found++;
         }

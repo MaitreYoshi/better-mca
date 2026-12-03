@@ -23,16 +23,16 @@ import com.maitreyoshi.mcavie.life.LifeCycle;
 import com.maitreyoshi.mcavie.life.LifeRegistry;
 import com.maitreyoshi.mcavie.life.Orientation;
 import com.maitreyoshi.mcavie.life.OrientationRegistry;
-import net.mca.block.BlocksMCA;
-import net.mca.block.TombstoneBlock;
+import net.conczin.mca.block.BlocksMCA;
+import net.conczin.mca.block.TombstoneBlock;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.VillagerFactory;
-import net.mca.entity.VillagerLike;
-import net.mca.entity.ai.relationship.Gender;
-import net.mca.server.world.data.FamilyTree;
-import net.mca.server.world.data.FamilyTreeNode;
-import net.mca.util.WorldUtils;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerFactory;
+import net.conczin.mca.entity.VillagerLike;
+import net.conczin.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.util.WorldUtils;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.world.ServerWorld;
@@ -63,6 +63,36 @@ final class DevTestCommand {
                         .then(CommandManager.literal("calendar").then(CommandManager.argument("ticks", LongArgumentType.longArg(0)).executes(ctx -> {
                             WorldCalendar.CalendarDate d = WorldCalendar.fromTicks(LongArgumentType.getLong(ctx, "ticks"));
                             ctx.getSource().sendFeedback(() -> Text.literal(d.toString()), false);
+                            return 1;
+                        })))
+                        .then(CommandManager.literal("pathdebug").then(CommandManager.argument("on", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(ctx -> {
+                            boolean on = com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "on");
+                            com.maitreyoshi.mcavie.path.HomeEntrance.setDebug(on);
+                            ctx.getSource().sendFeedback(() -> Text.literal("Journal des trajets vers le lit : " + (on ? "activé" : "désactivé")), false);
+                            return 1;
+                        })))
+                        .then(CommandManager.literal("home").then(CommandManager.argument("bed", net.minecraft.command.argument.BlockPosArgumentType.blockPos()).executes(ctx -> {
+                            ServerWorld world = ctx.getSource().getWorld();
+                            BlockPos bed = net.minecraft.command.argument.BlockPosArgumentType.getBlockPos(ctx, "bed");
+                            VillagerEntityMCA best = null;
+                            for (VillagerEntityMCA v : world.getEntitiesByClass(VillagerEntityMCA.class, new Box(bed).expand(300), e -> true)) {
+                                if (v.getBrain().getOptionalMemory(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.FORCED_HOME.get()).isEmpty()) {
+                                    best = v;
+                                    break;
+                                }
+                            }
+                            if (best == null) {
+                                ctx.getSource().sendError(Text.literal("Aucun villageois sans lit forcé"));
+                                return 0;
+                            }
+                            net.minecraft.util.math.GlobalPos target = net.minecraft.util.math.GlobalPos.create(world.getRegistryKey(), bed);
+                            best.releaseTicketFor(net.minecraft.entity.ai.brain.MemoryModuleType.HOME);
+                            best.getBrain().forget(net.minecraft.entity.ai.brain.MemoryModuleType.HOME);
+                            best.getBrain().remember(net.minecraft.entity.ai.brain.MemoryModuleType.HOME, target);
+                            best.getBrain().remember(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.FORCED_HOME.get(), true);
+                            best.getResidency().seekHome();
+                            String name = best.getName().getString();
+                            ctx.getSource().sendFeedback(() -> Text.literal("Lit " + bed.toShortString() + " -> " + name), false);
                             return 1;
                         })))
                         .then(CommandManager.literal("tomb").executes(ctx -> {
@@ -103,7 +133,7 @@ final class DevTestCommand {
                         .then(CommandManager.literal("rep").then(CommandManager.argument("value", IntegerArgumentType.integer(-5000, 5000)).executes(ctx -> {
                             net.minecraft.server.network.ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                             int value = IntegerArgumentType.getInteger(ctx, "value");
-                            net.mca.server.world.data.Village.findNearest(player).ifPresent(v -> {
+                            net.conczin.mca.server.world.data.Village.findNearest(player).ifPresent(v -> {
                                 v.pushHearts(player, value);
                                 ctx.getSource().sendFeedback(() -> Text.literal("Réputation à " + v.getName() + " : " + v.getReputation(player)), false);
                             });
@@ -111,25 +141,25 @@ final class DevTestCommand {
                         })))
                         .then(CommandManager.literal("levy").executes(ctx -> {
                             net.minecraft.server.network.ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
-                            net.mca.server.world.data.Village.findNearest(player).ifPresent(v ->
+                            net.conczin.mca.server.world.data.Village.findNearest(player).ifPresent(v ->
                                     com.maitreyoshi.mcavie.village.VillageEconomy.devLevy(v, ctx.getSource().getWorld(), WorldCalendar.now(ctx.getSource().getWorld()).dayIndex()));
                             return 1;
                         }))
                         .then(CommandManager.literal("market").executes(ctx -> {
                             net.minecraft.server.network.ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
-                            net.mca.server.world.data.Village.findNearest(player).ifPresent(v ->
+                            net.conczin.mca.server.world.data.Village.findNearest(player).ifPresent(v ->
                                     com.maitreyoshi.mcavie.village.VillageMarket.devHold(v, ctx.getSource().getWorld()));
                             return 1;
                         }))
                         .then(CommandManager.literal("crime").executes(ctx -> {
                             net.minecraft.server.network.ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
-                            net.mca.server.world.data.Village.findNearest(player).ifPresent(v ->
+                            net.conczin.mca.server.world.data.Village.findNearest(player).ifPresent(v ->
                                     com.maitreyoshi.mcavie.village.VillageJustice.devCase(v, ctx.getSource().getWorld()));
                             return 1;
                         }))
                         .then(CommandManager.literal("village").executes(ctx -> {
                             net.minecraft.server.network.ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
-                            net.mca.server.world.data.Village.findNearest(player).ifPresent(v -> {
+                            net.conczin.mca.server.world.data.Village.findNearest(player).ifPresent(v -> {
                                 com.maitreyoshi.mcavie.village.VillageState state = com.maitreyoshi.mcavie.village.VillageState.of(v);
                                 com.maitreyoshi.mcavie.village.Prestige.Result r = com.maitreyoshi.mcavie.village.Prestige.evaluate(v, state.rank);
                                 ctx.getSource().sendFeedback(() -> Text.literal(v.getName() + " : " + state.rank + ", prestige " + r.prestige()
@@ -281,7 +311,7 @@ final class DevTestCommand {
                             int unknown = 0;
                             StringBuilder out = new StringBuilder();
                             for (FamilyTreeNode node : ((com.maitreyoshi.mcavie.tree.server.mixin.FamilyTreeAccessor) tree).mcavie$getEntries().values()) {
-                                if (node.isDeceased() || node.getRelationshipState() != net.mca.entity.ai.relationship.RelationshipState.MARRIED_TO_VILLAGER
+                                if (node.isDeceased() || node.getRelationshipState() != net.conczin.mca.entity.ai.relationship.RelationshipState.MARRIED_TO_VILLAGER
                                         || node.id().compareTo(node.partner()) > 0) {
                                     continue;
                                 }
@@ -362,7 +392,7 @@ final class DevTestCommand {
                                 .then(CommandManager.literal("day").executes(ctx -> {
                                     ServerWorld world = ctx.getSource().getWorld();
                                     List<VillagerEntityMCA> near = nearestVillagers(world, ctx.getSource().getPosition(), 1);
-                                    Optional<net.mca.server.world.data.Village> village = near.isEmpty() ? Optional.empty() : near.get(0).getResidency().getHomeVillage();
+                                    Optional<net.conczin.mca.server.world.data.Village> village = near.isEmpty() ? Optional.empty() : near.get(0).getResidency().getHomeVillage();
                                     if (village.isEmpty()) {
                                         ctx.getSource().sendError(Text.literal("Aucun village proche"));
                                         return 0;

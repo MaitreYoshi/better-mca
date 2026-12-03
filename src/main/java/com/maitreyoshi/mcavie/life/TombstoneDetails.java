@@ -6,10 +6,10 @@ import com.maitreyoshi.mcavie.aging.AgingConfig;
 import com.maitreyoshi.mcavie.village.VillageState;
 import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.work.WorkRegistry;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.VillagerLike;
-import net.mca.entity.ai.relationship.EntityRelationship;
-import net.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerLike;
+import net.conczin.mca.entity.ai.relationship.EntityRelationship;
+import net.conczin.mca.entity.ai.relationship.Gender;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
@@ -30,6 +30,9 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
     public interface Holder {
         @Nullable
         TombstoneDetails mcavie$details();
+
+        /** Remplace les détails (correction de date par /age birth) et le texte des années. */
+        void mcavie$setDetails(TombstoneDetails details, @Nullable String years);
 
         @Nullable
         String mcavie$vaultTitle();

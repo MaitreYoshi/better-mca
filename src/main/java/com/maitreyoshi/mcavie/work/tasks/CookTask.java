@@ -2,7 +2,7 @@ package com.maitreyoshi.mcavie.work.tasks;
 
 import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.work.WorkGesture;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
@@ -104,7 +104,8 @@ public class CookTask extends AbstractJobTask {
         if (cooking == null) {
             Inventory pot = depotInventory(world, villager);
             Dish dish = pot == null ? null : findDish(world, pot);
-            if (dish == null || !take(pot, dish.inputs())) {
+            // les ingrédients restent dans la marmite jusqu'à la fin : rien n'est perdu si le PNJ se décharge
+            if (dish == null || !has(pot, dish.inputs())) {
                 return;
             }
             cooking = dish;
@@ -122,6 +123,13 @@ public class CookTask extends AbstractJobTask {
         if (cookTicks < COOK_TICKS) {
             return;
         }
+        Inventory used = depotInventory(world, villager);
+        if (used == null || !take(used, cooking.inputs())) {
+            cooking = null;
+            cookTicks = 0;
+            return;
+        }
+        used.markDirty();
         store(villager, cooking.output().copy());
         gainExperience(villager, 1);
         dishes++;
@@ -132,19 +140,6 @@ public class CookTask extends AbstractJobTask {
     @Override
     protected void finishRunning(ServerWorld world, VillagerEntityMCA villager, long time) {
         super.finishRunning(world, villager, time);
-        if (cooking != null) {
-            Inventory pot = depotInventory(world, villager);
-            for (ItemStack input : cooking.inputs()) {
-                ItemStack back = input.copy();
-                if (pot != null) {
-                    back = DepositTask.insert(pot, back);
-                    pot.markDirty();
-                }
-                if (!back.isEmpty()) {
-                    store(villager, back, false);
-                }
-            }
-        }
         cooking = null;
         cookTicks = 0;
         dishes = 0;

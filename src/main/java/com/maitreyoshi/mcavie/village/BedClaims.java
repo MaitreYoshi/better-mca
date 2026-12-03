@@ -6,8 +6,8 @@ import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.InteractionEvent;
 import com.maitreyoshi.mcavie.compat.ServerLifecycleEvents;
 import com.maitreyoshi.mcavie.compat.ServerPlayConnectionEvents;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.ai.MemoryModuleTypeMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.MemoryModuleTypeMCA;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.BedPart;
@@ -32,6 +32,8 @@ import net.minecraft.world.poi.PointOfInterestTypes;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,8 +49,9 @@ public final class BedClaims {
     private static final int CHECK_INTERVAL = 100;
     private static final int PICK_TICKS = 600;
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
+    private static final Set<UUID> DIRTY = new HashSet<>();
 
-    private record Pending(UUID villager, long expiresAt) {
+    private record Pending(UUID villager, Text name, long expiresAt) {
     }
 
     private BedClaims() {
@@ -56,6 +59,7 @@ public final class BedClaims {
 
     public static void register() {
         ServerTickEvents.END_WORLD_TICK.register(BedClaims::tick);
+        ServerTickEvents.END_SERVER_TICK.register(BedClaims::pickCountdown);
         InteractionEvent.RIGHT_CLICK_BLOCK.register((player, hand, pos, face) -> {
             if (player.getWorld().isClient || !(player instanceof ServerPlayerEntity serverPlayer)) {
                 return EventResult.pass();
@@ -72,26 +76,61 @@ public final class BedClaims {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING.clear());
     }
 
+    /** Libère le lit d'un PNJ retiré sans mourir (renaissance d'un joueur). */
+    public static void release(MinecraftServer server, UUID villager) {
+        Registry.get(server).release(villager);
+    }
+
     /** Remplace Residency.setHome de MCA : attend le clic sur le lit. */
     public static void setHome(VillagerEntityMCA villager, ServerPlayerEntity player) {
         if (!villager.requiresHome()) {
             villager.sendChatMessage(player, "interaction.sethome.temporary");
             return;
         }
-        PENDING.put(player.getUuid(), new Pending(villager.getUuid(), player.getWorld().getTime() + PICK_TICKS));
-        player.sendMessage(Text.translatable("bed.mca_vie.pick", villager.getName()).formatted(Formatting.YELLOW), false);
+        PENDING.put(player.getUuid(), new Pending(villager.getUuid(), villager.getName(), player.getWorld().getTime() + PICK_TICKS));
+        player.sendMessage(Text.translatable("bed.mca_vie.pick", villager.getName()).formatted(Formatting.YELLOW), true);
+    }
+
+    private static void pickCountdown(MinecraftServer server) {
+        if (server.getTicks() % 20 != 0 || PENDING.isEmpty()) {
+            return;
+        }
+        PENDING.entrySet().removeIf(entry -> {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(entry.getKey());
+            if (player == null) {
+                return true;
+            }
+            long left = entry.getValue().expiresAt() - player.getWorld().getTime();
+            if (left <= 0) {
+                player.sendMessage(Text.translatable("msg.mca_vie.pick_expired").formatted(Formatting.GRAY), true);
+                return true;
+            }
+            player.sendMessage(Text.translatable("bed.mca_vie.pick_left", entry.getValue().name(), (left + 19) / 20).formatted(Formatting.YELLOW), true);
+            return false;
+        });
     }
 
     private static EventResult onBedClick(ServerPlayerEntity player, BlockPos pos) {
         ServerWorld world = player.getServerWorld();
         BlockState state = world.getBlockState(pos);
         boolean bed = state.getBlock() instanceof BedBlock;
-        Pending pending = PENDING.remove(player.getUuid());
+        Pending pending = bed ? PENDING.remove(player.getUuid()) : null;
         if (pending != null && bed && world.getTime() <= pending.expiresAt()) {
             if (world.getEntity(pending.villager()) instanceof VillagerEntityMCA villager) {
                 assign(world, villager, player, head(pos, state));
             }
             return EventResult.interruptTrue();
+        }
+        if (bed) {
+            DIRTY.add(player.getUuid());
+            GlobalPos here = GlobalPos.create(world.getRegistryKey(), head(pos, state));
+            for (Map.Entry<UUID, GlobalPos> own : Registry.get(world.getServer()).playerBeds.entrySet()) {
+                if (own.getValue().equals(here) && !own.getKey().equals(player.getUuid())) {
+                    String name = world.getServer().getUserCache().getByUuid(own.getKey()).map(p -> p.getName()).orElse("?");
+                    player.sendMessage(Text.translatable("bed.mca_vie.owned", name).formatted(Formatting.GOLD), true);
+                    return EventResult.interruptTrue();
+                }
+            }
         }
         if (bed && !player.isSneaking()) {
             Claim claim = Registry.get(world.getServer()).at(GlobalPos.create(world.getRegistryKey(), head(pos, state)));
@@ -108,7 +147,7 @@ public final class BedClaims {
         Registry registry = Registry.get(world.getServer());
         Claim claim = registry.at(target);
         if (claim != null && !claim.villager().equals(villager.getUuid())) {
-            player.sendMessage(Text.translatable("bed.mca_vie.taken", claim.name()).formatted(Formatting.RED), false);
+            player.sendMessage(Text.translatable("bed.mca_vie.taken", claim.name()).formatted(Formatting.RED), true);
             return;
         }
         if (!isBed(world, head)) {
@@ -135,10 +174,21 @@ public final class BedClaims {
 
     /** Lits cassés oubliés, propriétaires rétablis, un lit = un PNJ, réservations maintenues. */
     private static void tick(ServerWorld world) {
-        if (world.getTime() % CHECK_INTERVAL != 0) {
+        boolean full = world.getTime() % CHECK_INTERVAL == 0;
+        if (!full && DIRTY.isEmpty()) {
             return;
         }
         Registry registry = Registry.get(world.getServer());
+        if (!full) {
+            PointOfInterestStorage poi = world.getPointOfInterestStorage();
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                if (DIRTY.remove(player.getUuid())) {
+                    playerBed(world, registry, poi, player, null);
+                }
+            }
+            return;
+        }
+        DIRTY.clear();
         PointOfInterestStorage poi = world.getPointOfInterestStorage();
         Map<UUID, VillagerEntityMCA> loaded = new HashMap<>();
         Map<GlobalPos, List<VillagerEntityMCA>> byBed = new HashMap<>();
@@ -178,6 +228,16 @@ public final class BedClaims {
             }
         }
 
+        playerBeds(world, registry, poi, byBed);
+        for (GlobalPos bed : new ArrayList<>(registry.playerBeds.values())) {
+            if (bed.getDimension() == world.getRegistryKey() && world.isChunkLoaded(bed.getPos()) && registry.at(bed) == null) {
+                List<VillagerEntityMCA> sleepers = byBed.remove(bed);
+                if (sleepers != null) {
+                    sleepers.forEach(BedClaims::evict);
+                }
+            }
+        }
+
         byBed.forEach((bed, villagers) -> {
             if (villagers.size() > 1) {
                 VillagerEntityMCA keeper = villagers.stream().filter(BedClaims::forced).findFirst().orElse(villagers.get(0));
@@ -188,6 +248,51 @@ public final class BedClaims {
                 reserve(world, pos);
             }
         });
+    }
+
+    private static void playerBeds(ServerWorld world, Registry registry, PointOfInterestStorage poi, Map<GlobalPos, List<VillagerEntityMCA>> byBed) {
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            playerBed(world, registry, poi, player, byBed);
+        }
+    }
+
+    /** byBed : index des lits déjà calculé au contrôle complet (null = parcourir les entités). */
+    private static void playerBed(ServerWorld world, Registry registry, PointOfInterestStorage poi, ServerPlayerEntity player,
+                                  Map<GlobalPos, List<VillagerEntityMCA>> byBed) {
+        {
+            BlockPos spawn = player.getSpawnPointPosition();
+            GlobalPos wanted = null;
+            if (spawn != null && player.getSpawnPointDimension() == world.getRegistryKey() && world.isChunkLoaded(spawn)) {
+                BlockState state = world.getBlockState(spawn);
+                if (state.getBlock() instanceof BedBlock) {
+                    wanted = GlobalPos.create(world.getRegistryKey(), head(spawn, state));
+                }
+            }
+            GlobalPos previous = registry.playerBeds.get(player.getUuid());
+            if (previous != null && !previous.equals(wanted) && previous.getDimension() == world.getRegistryKey()
+                    && world.isChunkLoaded(previous.getPos()) && registry.at(previous) == null) {
+                releaseSafely(poi, previous.getPos());
+            }
+            if (wanted == null) {
+                if (previous != null && registry.playerBeds.remove(player.getUuid()) != null) {
+                    registry.markDirty();
+                }
+                return;
+            }
+            if (registry.at(wanted) == null) {
+                List<VillagerEntityMCA> sleepers = byBed != null ? byBed.remove(wanted) : rememberers(world, wanted, null);
+                if (sleepers != null) {
+                    sleepers.forEach(BedClaims::evict);
+                }
+            }
+            if (registry.at(wanted) == null && isBed(world, wanted.getPos()) && hasSpace(poi, wanted.getPos())) {
+                reserve(world, wanted.getPos());
+            }
+            if (!wanted.equals(previous)) {
+                registry.playerBeds.put(player.getUuid(), wanted);
+                registry.markDirty();
+            }
+        }
     }
 
     private static boolean forced(VillagerEntityMCA villager) {
@@ -222,6 +327,18 @@ public final class BedClaims {
         return state.getBlock() instanceof BedBlock && state.get(BedBlock.PART) == BedPart.HEAD;
     }
 
+    /** Rend la réservation seulement si le POI de lit existe encore (lit cassé : "POI never registered"). */
+    private static void releaseSafely(PointOfInterestStorage poi, BlockPos pos) {
+        if (poi.getType(pos).filter(e -> e.matchesKey(PointOfInterestTypes.HOME)).isEmpty()) {
+            return;
+        }
+        try {
+            poi.releaseTicket(pos);
+        } catch (IllegalStateException ignored) {
+            // POI disparu entre-temps : rien à rendre
+        }
+    }
+
     private static boolean hasSpace(PointOfInterestStorage poi, BlockPos pos) {
         return poi.getPositions(e -> e.matchesKey(PointOfInterestTypes.HOME), pos::equals, pos, 1,
                 PointOfInterestStorage.OccupationStatus.HAS_SPACE).findAny().isPresent();
@@ -238,6 +355,7 @@ public final class BedClaims {
     private static final class Registry extends PersistentState {
         private static final String DATA_ID = "mca_vie_beds";
         private final Map<GlobalPos, Claim> claims = new HashMap<>();
+        private final Map<UUID, GlobalPos> playerBeds = new HashMap<>();
 
         static Registry get(MinecraftServer server) {
             return server.getOverworld().getPersistentStateManager().getOrCreate(Registry::fromNbt, Registry::new, DATA_ID);
@@ -268,6 +386,12 @@ public final class BedClaims {
                 BlockPos pos = BlockPos.fromLong(c.getLong("pos"));
                 registry.claims.put(GlobalPos.create(dimension, pos), new Claim(c.getUuid("villager"), c.getString("name")));
             }
+            NbtList players = nbt.getList("playerBeds", 10);
+            for (int i = 0; i < players.size(); i++) {
+                NbtCompound c = players.getCompound(i);
+                RegistryKey<World> dimension = RegistryKey.of(RegistryKeys.WORLD, new Identifier(c.getString("dim")));
+                registry.playerBeds.put(c.getUuid("player"), GlobalPos.create(dimension, BlockPos.fromLong(c.getLong("pos"))));
+            }
             return registry;
         }
 
@@ -283,6 +407,15 @@ public final class BedClaims {
                 list.add(c);
             });
             nbt.put("beds", list);
+            NbtList players = new NbtList();
+            playerBeds.forEach((player, bed) -> {
+                NbtCompound c = new NbtCompound();
+                c.putString("dim", bed.getDimension().getValue().toString());
+                c.putLong("pos", bed.getPos().asLong());
+                c.putUuid("player", player);
+                players.add(c);
+            });
+            nbt.put("playerBeds", players);
             return nbt;
         }
     }

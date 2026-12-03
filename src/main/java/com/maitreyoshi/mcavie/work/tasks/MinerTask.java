@@ -6,7 +6,7 @@ import com.maitreyoshi.mcavie.work.WorkManager;
 import com.maitreyoshi.mcavie.work.WorkRegistry;
 import com.maitreyoshi.mcavie.work.WorkStatus;
 import com.maitreyoshi.mcavie.work.block.WorkstationBlock;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -310,6 +310,11 @@ public class MinerTask extends AbstractJobTask {
         for (Segment segment : plan) {
             boolean blocked = false;
             for (BlockPos pos : segment.blocks()) {
+                if (!isLoaded(world, pos)) {
+                    // chunk non chargé : ne pas le charger en synchrone, on attend
+                    blocked = true;
+                    break;
+                }
                 if (isPassable(world, pos)) {
                     if (feet.contains(pos) && !hasFloor(world, pos)) {
                         blocked = true;

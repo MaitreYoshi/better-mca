@@ -1,7 +1,7 @@
 package com.maitreyoshi.mcavie.mixin.path;
 
 import com.maitreyoshi.mcavie.path.LadderPaths;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.mob.MobEntity;

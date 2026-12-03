@@ -3,7 +3,7 @@ package com.maitreyoshi.mcavie.mixin;
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.maitreyoshi.mcavie.life.LifeRegistry;
 import com.maitreyoshi.mcavie.life.TombstoneDetails;
-import net.mca.block.TombstoneBlock;
+import net.conczin.mca.block.TombstoneBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
@@ -12,7 +12,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import org.jetbrains.annotations.Nullable;
-import net.mca.util.localization.FlowingText;
+import net.conczin.mca.util.localization.FlowingText;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -106,6 +106,13 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
     @Nullable
     public TombstoneDetails mcavie$details() {
         return mcavie$details;
+    }
+
+    @Override
+    public void mcavie$setDetails(TombstoneDetails details, @Nullable String years) {
+        mcavie$details = details;
+        mcavie$years = years;
+        computedName = null;
     }
 
     @Unique

@@ -24,6 +24,7 @@ public final class VillageConfig {
     private static VillageConfig instance;
 
     public int descentDays = 14;
+    public boolean zombieKillConverts = true;
     public double residentialShare = 0.30;
     public int workshopMaxTotal = 8;
 
@@ -57,6 +58,7 @@ public final class VillageConfig {
     public double schoolXpMultiplier = 1.25;
     public double infirmaryIllnessMultiplier = 0.75;
     public int apprenticeMinAge = 14;
+    public boolean terrainMap = true;
 
     public double marketDiscount = 0.10;
 

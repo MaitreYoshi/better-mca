@@ -10,9 +10,9 @@ import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.PlayerLookup;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
 import com.maitreyoshi.mcavie.village.VillageRights;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.server.world.data.Village;
-import net.mca.server.world.data.VillageManager;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.server.world.data.Village;
+import net.conczin.mca.server.world.data.VillageManager;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -38,10 +38,29 @@ public final class WorkNetwork {
     private static final double MAX_DISTANCE_SQ = 16 * 16;
     private static final Map<UUID, PendingDepot> PENDING_DEPOTS = new ConcurrentHashMap<>();
 
-    private record PendingDepot(UUID villager, long expiresAt) {
+    private record PendingDepot(UUID villager, Text name, long expiresAt) {
     }
 
     private WorkNetwork() {
+    }
+
+    private static void depotCountdown(net.minecraft.server.MinecraftServer server) {
+        if (server.getTicks() % 20 != 0 || PENDING_DEPOTS.isEmpty()) {
+            return;
+        }
+        PENDING_DEPOTS.entrySet().removeIf(entry -> {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(entry.getKey());
+            if (player == null) {
+                return true;
+            }
+            long left = entry.getValue().expiresAt() - player.getWorld().getTime();
+            if (left <= 0) {
+                player.sendMessage(Text.translatable("msg.mca_vie.pick_expired").formatted(Formatting.GRAY), true);
+                return true;
+            }
+            player.sendMessage(Text.translatable("job.mca_vie.pick_depot_left", entry.getValue().name(), (left + 19) / 20).formatted(Formatting.YELLOW), true);
+            return false;
+        });
     }
 
     public static void register() {
@@ -64,6 +83,9 @@ public final class WorkNetwork {
                     return;
                 }
                 WorkManager.setJob(villager, job);
+                if (job != Job.NONE) {
+                    com.maitreyoshi.mcavie.Achievements.grant(player, "first_job");
+                }
                 WorkRegistry.Record record = WorkManager.getRecord(villager);
                 if (job == Job.NONE) {
                     record.employer = null;
@@ -80,8 +102,8 @@ public final class WorkNetwork {
         ServerPlayNetworking.registerGlobalReceiver(PICK_DEPOT, (server, player, handler, buf, responseSender) -> {
             UUID uuid = buf.readUuid();
             server.execute(() -> findManaged(player, uuid).ifPresent(villager -> {
-                PENDING_DEPOTS.put(player.getUuid(), new PendingDepot(uuid, player.getWorld().getTime() + 600));
-                player.sendMessage(Text.translatable("job.mca_vie.pick_depot", villager.getName()).formatted(Formatting.YELLOW), false);
+                PENDING_DEPOTS.put(player.getUuid(), new PendingDepot(uuid, villager.getName(), player.getWorld().getTime() + 600));
+                player.sendMessage(Text.translatable("job.mca_vie.pick_depot", villager.getName()).formatted(Formatting.YELLOW), true);
             }));
         });
 
@@ -113,7 +135,6 @@ public final class WorkNetwork {
             }
             boolean workstation = world.getBlockState(pos).getBlock() instanceof com.maitreyoshi.mcavie.work.block.WorkstationBlock;
             if (!workstation || world.getTime() > pending.expiresAt()) {
-                PENDING_DEPOTS.remove(player.getUuid());
                 return EventResult.pass();
             }
             PENDING_DEPOTS.remove(player.getUuid());
@@ -121,12 +142,12 @@ public final class WorkNetwork {
                 WorkRegistry.Record record = WorkManager.getRecord(villager);
                 Job stationJob = ((com.maitreyoshi.mcavie.work.block.WorkstationBlock) world.getBlockState(pos).getBlock()).job();
                 if (stationJob != record.job) {
-                    serverPlayer.sendMessage(Text.translatable("job.mca_vie.wrong_workstation", villager.getName(), record.job.getName()).formatted(Formatting.RED), false);
+                    serverPlayer.sendMessage(Text.translatable("job.mca_vie.wrong_workstation", villager.getName(), record.job.getName()).formatted(Formatting.RED), true);
                     return EventResult.interruptTrue();
                 }
                 Identifier dimension = world.getRegistryKey().getValue();
                 if (WorkRegistry.get(serverPlayer.getServer()).isClaimed(dimension, pos, villager.getUuid())) {
-                    serverPlayer.sendMessage(Text.translatable("job.mca_vie.workstation_taken").formatted(Formatting.RED), false);
+                    serverPlayer.sendMessage(Text.translatable("job.mca_vie.workstation_taken").formatted(Formatting.RED), true);
                     return EventResult.interruptTrue();
                 }
                 record.depot = pos.toImmutable();
@@ -134,12 +155,13 @@ public final class WorkNetwork {
                 record.center = record.depot;
                 WorkRegistry.get(serverPlayer.getServer()).markDirty();
                 sendJobInfo(villager);
-                serverPlayer.sendMessage(Text.translatable("job.mca_vie.depot_set", villager.getName()).formatted(Formatting.GREEN), false);
+                serverPlayer.sendMessage(Text.translatable("job.mca_vie.depot_set", villager.getName()).formatted(Formatting.GREEN), true);
             }
             return EventResult.interruptTrue();
         });
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> PENDING_DEPOTS.remove(handler.player.getUuid())));
+        com.maitreyoshi.mcavie.compat.ServerTickEvents.END_SERVER_TICK.register(WorkNetwork::depotCountdown);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING_DEPOTS.clear());
 
         EntityTrackingEvents.START_TRACKING.register((entity, player) -> {

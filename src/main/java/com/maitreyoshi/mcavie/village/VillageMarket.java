@@ -2,11 +2,11 @@ package com.maitreyoshi.mcavie.village;
 
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.maitreyoshi.mcavie.life.Wellbeing;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.ai.MoveState;
-import net.mca.server.world.data.Building;
-import net.mca.server.world.data.Village;
-import net.mca.server.world.data.VillageManager;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.MoveState;
+import net.conczin.mca.server.world.data.Building;
+import net.conczin.mca.server.world.data.Village;
+import net.conczin.mca.server.world.data.VillageManager;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -152,11 +152,14 @@ public final class VillageMarket {
         for (java.util.UUID uuid : village.getResidentsUUIDs().toList()) {
             if (!(world.getEntity(uuid) instanceof VillagerEntityMCA villager) || villager.isGuard() || villager.isSleeping() || villager.isBaby()
                     || villager.hasVehicle() || villager.getVillagerBrain().getMoveState() != MoveState.MOVE || villager.getVillagerBrain().isPanicking()
-                    || villager.getVillagerBrain().getCurrentJob() != net.mca.entity.ai.Chore.NONE
+                    || villager.getVillagerBrain().getCurrentJob() != net.conczin.mca.entity.ai.Chore.NONE
                     || VillageJustice.isImprisoned(village, uuid)) {
                 continue;
             }
-            if (!market.containsPos(villager.getBlockPos())) {
+            // déjà en route vers un étal : on ne lui en fait pas changer toutes les 5 s
+            boolean heading = villager.getBrain().getOptionalMemory(net.minecraft.entity.ai.brain.MemoryModuleType.WALK_TARGET)
+                    .map(w -> market.containsPos(w.getLookTarget().getBlockPos())).orElse(false);
+            if (!heading && !market.containsPos(villager.getBlockPos())) {
                 villager.moveTowards(stalls.get(world.random.nextInt(stalls.size())), 0.6f, 2);
             }
         }

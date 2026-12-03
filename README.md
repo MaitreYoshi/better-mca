@@ -2,7 +2,9 @@ Better MCA
 
 **Your MCA villages now live, work, talk and grow over generations.** Real jobs, aging, graves, family trees and villages that grow from hamlet to metropolis.
 
-An addon for **MCA Reborn** (Fabric and Forge 1.20.1). Singleplayer and multiplayer.
+An addon for **MCA Reborn** (1.20.1 Fabric/Forge, 1.21.1 and 26.2 Fabric/NeoForge). Singleplayer and multiplayer.
+
+This branch holds the 1.20.1 sources.
 
 ## Features
 
@@ -59,7 +61,7 @@ Hire a jobless adult from the **Job** tab of their menu. Each job has its own wo
 *   An illustrated **book about happiness** given at the start, with its own advancement.
 *   A **Better MCA** creative tab.
 
-**Languages:** English, French.
+**Languages:** English, French, German, Spanish, Italian, Polish, Brazilian Portuguese, Russian.
 
 ## Commands
 
@@ -71,12 +73,14 @@ Hire a jobless adult from the **Job** tab of their menu. Each job has its own wo
 *   `/gamerule mcaVieTimeSpeed <day|week|month|season|year>` (op): change the time speed.
 *   `/age set [targets] <years>` (op): set a villager's age (no target = the villager you're looking at).
 *   `/age get [targets]` (op): see a villager's age.
+*   `/generation on|off` (op): turn generation mode on or off (players age and live on through a descendant).
+*   `/myage [years]`: see your age, or set it once in generation mode (op: any time, and for other players with `/myage <years> <targets>`).
 *   `/treemerge list <name>` (op): list the family tree entries with that name.
 *   `/treemerge <remove> <keep>` (op): merge a duplicate family tree entry into the one to keep.
 
 ## Requirements
 
-*   MCA REBORN : \[Universal 1.20.1\] MCA Reborn - 7.6.26
+*   MCA Reborn 7.7.3 or newer 7.7.x (1.20.1)
 *   Fabric API 0.92.6 (if you playing on fabric)
 *   Architectury API 9.2.14
 

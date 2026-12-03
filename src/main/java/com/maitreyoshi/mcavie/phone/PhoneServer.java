@@ -9,7 +9,7 @@ import com.maitreyoshi.mcavie.phone.PhoneRegistry.Photo;
 import com.maitreyoshi.mcavie.compat.ServerLifecycleEvents;
 import com.maitreyoshi.mcavie.compat.Registration;
 import dev.architectury.registry.CreativeTabRegistry;
-import net.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTree;
 import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.ServerPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
@@ -174,7 +174,8 @@ public final class PhoneServer {
             int width = buf.readVarInt();
             int height = buf.readVarInt();
             server.execute(() -> {
-                if (player.getServerWorld().getEntityById(id) instanceof PhotoFrameEntity frame && frame.getBoundingBox().expand(8).contains(player.getPos())) {
+                if (player.getServerWorld().getEntityById(id) instanceof PhotoFrameEntity frame && frame.getBoundingBox().expand(8).contains(player.getPos())
+                        && player.getServerWorld().canPlayerModifyAt(player, frame.getBlockPos())) {
                     frame.resize(width, height);
                 }
             });

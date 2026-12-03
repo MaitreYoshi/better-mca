@@ -7,16 +7,16 @@ import com.maitreyoshi.mcavie.social.Social;
 import com.maitreyoshi.mcavie.social.SocialRegistry;
 import com.maitreyoshi.mcavie.tree.server.mixin.FamilyTreeAccessor;
 import com.maitreyoshi.mcavie.village.CivilRegistry;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.VillagerFactory;
-import net.mca.entity.ai.relationship.Gender;
-import net.mca.entity.ai.relationship.RelationshipState;
-import net.mca.resources.Names;
-import net.mca.server.world.data.FamilyTree;
-import net.mca.server.world.data.FamilyTreeNode;
-import net.mca.server.world.data.Village;
-import net.mca.server.world.data.VillageManager;
-import net.mca.util.WorldUtils;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerFactory;
+import net.conczin.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.entity.ai.relationship.RelationshipState;
+import net.conczin.mca.resources.Names;
+import net.conczin.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.server.world.data.Village;
+import net.conczin.mca.server.world.data.VillageManager;
+import net.conczin.mca.util.WorldUtils;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -404,7 +404,7 @@ public final class History {
         if (HistoryRegistry.get(world.getServer()).pendingDeath(villager.getUuid()) == null) {
             return false;
         }
-        villager.kill();
+        com.maitreyoshi.mcavie.village.VillageNews.silently(villager::kill);
         return true;
     }
 
@@ -436,7 +436,7 @@ public final class History {
             UUID temporary = child.getUuid();
             child.setUuid(spawn.uuid());
             FamilyTree.get(world).remove(temporary);
-            WorldUtils.spawnEntity(world, child, SpawnReason.BREEDING);
+            com.maitreyoshi.mcavie.village.VillageNews.silently(() -> WorldUtils.spawnEntity(world, child, SpawnReason.BREEDING));
             FamilyTreeNode node = child.getRelationships().getFamilyEntry();
             if (world.getEntity(node.mother()) instanceof VillagerEntityMCA mother && world.getEntity(node.father()) instanceof VillagerEntityMCA father) {
                 child.getGenetics().combine(mother.getGenetics(), father.getGenetics());

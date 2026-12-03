@@ -7,7 +7,7 @@ import com.maitreyoshi.mcavie.life.Wellbeing;
 import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.work.WorkGesture;
 import com.maitreyoshi.mcavie.work.WorkManager;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
@@ -120,9 +120,8 @@ public class TeacherTask extends AbstractJobTask {
         lessonTicks = 0;
         nextScan = 0;
         pupils.clear();
-        if (taughtDay.size() > 200) {
-            taughtDay.clear();
-        }
+        long today = WorldCalendar.now(world).dayIndex();
+        taughtDay.values().removeIf(day -> day != today);
     }
 
     private List<VillagerEntityMCA> findPupils(ServerWorld world, VillagerEntityMCA villager) {
@@ -133,6 +132,11 @@ public class TeacherTask extends AbstractJobTask {
         long today = WorldCalendar.now(world).dayIndex();
         return world.getEntitiesByClass(VillagerEntityMCA.class, box, v -> {
             if (v == villager || !v.isAlive() || !zone.contains(v.getBlockPos())) {
+                return false;
+            }
+            // élève déjà instruit aujourd'hui : pas de nouvelle leçon pour lui
+            Long last = taughtDay.get(v.getUuid());
+            if (last != null && last == today) {
                 return false;
             }
             Long birth = registry.getBirthDay(v.getUuid());

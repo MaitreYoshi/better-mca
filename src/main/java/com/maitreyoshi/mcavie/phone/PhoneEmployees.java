@@ -7,11 +7,11 @@ import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.work.WorkManager;
 import com.maitreyoshi.mcavie.work.WorkRegistry;
 import com.maitreyoshi.mcavie.work.WorkStatus;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.server.world.data.FamilyTree;
-import net.mca.server.world.data.FamilyTreeNode;
-import net.mca.entity.ai.Chore;
-import net.mca.entity.ai.MoveState;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.entity.ai.Chore;
+import net.conczin.mca.entity.ai.MoveState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.item.Item;
@@ -256,7 +256,7 @@ public final class PhoneEmployees {
     private static void apply(VillagerEntityMCA villager, WorkRegistry.Record record, String order, @Nullable ServerPlayerEntity employer) {
         switch (order) {
             case ORDER_FOLLOW -> {
-                if (employer == null) {
+                if (employer == null || com.maitreyoshi.mcavie.village.VillageJustice.isImprisoned(villager)) {
                     return;
                 }
                 villager.getVillagerBrain().setMoveState(MoveState.FOLLOW, employer);

@@ -4,7 +4,7 @@ import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.ServerPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
-import net.mca.network.c2s.GetVillageRequest;
+import net.conczin.mca.network.c2s.GetVillageRequest;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 
@@ -17,6 +17,11 @@ public final class VillageNetwork {
     public static final Identifier ORDER = MCAVie.id("market_order");
     public static final Identifier COLLECT = MCAVie.id("market_collect");
     public static final Identifier JUDGE = MCAVie.id("justice_judge");
+    public static final Identifier MAP_REQUEST = MCAVie.id("plan_map_request");
+    public static final Identifier MAP_DATA = MCAVie.id("plan_map_data");
+    public static final Identifier MAP_DRAW = MCAVie.id("plan_map_draw");
+    public static final Identifier MAP_DRAW_RESULT = MCAVie.id("plan_map_draw_result");
+    public static final Identifier MAP_EDIT = MCAVie.id("plan_map_edit");
 
     private VillageNetwork() {
     }
@@ -79,6 +84,76 @@ public final class VillageNetwork {
             }
             server.execute(() -> {
                 VillageDecrees.launch(player, villageId, decree);
+                new GetVillageRequest().receive(player);
+            });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(MAP_REQUEST, (server, player, handler, buf, responseSender) -> {
+            int villageId = buf.readInt();
+            int layer = buf.isReadable() ? buf.readInt() : TerrainMap.SURFACE;
+            server.execute(() -> {
+                if (!VillageConfig.get().terrainMap) {
+                    return;
+                }
+                net.conczin.mca.server.world.data.VillageManager.get(player.getServerWorld()).getOrEmpty(villageId).ifPresent(village -> {
+                    TerrainMap.Data data = TerrainMap.request(player.getServerWorld(), player.getUuid(), village, layer);
+                    if (data == null) {
+                        return;
+                    }
+                    PacketByteBuf out = PacketByteBufs.create();
+                    out.writeInt(data.villageId());
+                    out.writeInt(data.originX());
+                    out.writeInt(data.originZ());
+                    out.writeVarInt(data.size());
+                    out.writeInt(data.layer());
+                    out.writeVarInt(data.palette().length);
+                    for (int raw : data.palette()) {
+                        out.writeVarInt(raw);
+                    }
+                    for (int index : data.pixels()) {
+                        out.writeVarInt(index);
+                    }
+                    out.writeByteArray(data.flags());
+                    ServerPlayNetworking.send(player, MAP_DATA, out);
+                });
+            });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(MAP_DRAW, (server, player, handler, buf, responseSender) -> {
+            int villageId = buf.readInt();
+            boolean commit = buf.readBoolean();
+            String type = buf.readString(64);
+            int count = buf.readVarInt();
+            if (count < 1 || count > MapBuildings.MAX_RECTS) {
+                return;
+            }
+            java.util.List<MapBuildings.Rect> rects = new java.util.ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                rects.add(new MapBuildings.Rect(buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt()));
+            }
+            int layer = buf.isReadable() ? buf.readInt() : TerrainMap.SURFACE;
+            server.execute(() -> {
+                MapBuildings.Result result = MapBuildings.draw(player, villageId, rects, commit, type, layer);
+                PacketByteBuf out = PacketByteBufs.create();
+                out.writeBoolean(result.ok());
+                out.writeBoolean(result.committed());
+                out.writeString(result.message());
+                out.writeString(result.detected());
+                out.writeVarInt(result.types().size());
+                result.types().forEach(out::writeString);
+                ServerPlayNetworking.send(player, MAP_DRAW_RESULT, out);
+                if (result.committed()) {
+                    new GetVillageRequest().receive(player);
+                }
+            });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(MAP_EDIT, (server, player, handler, buf, responseSender) -> {
+            int villageId = buf.readInt();
+            int buildingId = buf.readInt();
+            boolean remove = buf.readBoolean();
+            String type = buf.readString(64);
+            server.execute(() -> {
+                String message = MapBuildings.edit(player, villageId, buildingId, remove, type);
+                player.sendMessage(net.minecraft.text.Text.translatable(message), true);
+                TerrainMap.forget(player.getServerWorld(), villageId);
                 new GetVillageRequest().receive(player);
             });
         });

@@ -5,9 +5,9 @@ import com.maitreyoshi.mcavie.aging.Aging;
 import com.maitreyoshi.mcavie.aging.AgingConfig;
 import com.maitreyoshi.mcavie.compat.client.ClientPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.client.ClientPlayNetworking;
-import net.mca.client.model.VillagerEntityBaseModelMCA;
-import net.mca.client.render.VillagerEntityMCARenderer;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.client.model.VillagerEntityBaseModelMCA;
+import net.conczin.mca.client.render.VillagerEntityMCARenderer;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
@@ -41,6 +41,14 @@ public final class AgingClient {
             com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker features = (com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker) villagerRenderer;
             features.mcavie$addFeature(new AgingLayer(villagerRenderer));
             features.mcavie$addFeature(new CaneLayer(villagerRenderer, heldItemRenderer));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void addPlayerLayers(net.minecraft.client.render.entity.EntityRenderer<?> renderer, net.minecraft.client.render.item.HeldItemRenderer heldItemRenderer) {
+        if (renderer instanceof net.minecraft.client.render.entity.PlayerEntityRenderer player) {
+            ((com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker) player).mcavie$addFeature(new PlayerAgingLayer(player));
+            ((com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker) player).mcavie$addFeature(new PlayerCaneLayer(player, heldItemRenderer));
         }
     }
 
@@ -93,6 +101,47 @@ public final class AgingClient {
             return main;
         }
         return villager.getOffHandStack().isEmpty() ? main.getOpposite() : null;
+    }
+
+    /** Dos voûté et bras de la canne d'un joueur âgé (apparence MCA). */
+    public static void posePlayer(net.minecraft.client.render.entity.model.PlayerEntityModel<?> model, net.minecraft.entity.player.PlayerEntity player) {
+        if (!(net.conczin.mca.client.model.CommonVillagerModel.getVillager(player) instanceof VillagerEntityMCA look) || Aging.years(look) < 0) {
+            return;
+        }
+        float stoop = stoopAmount(look);
+        boolean free = !player.isSleeping() && !player.hasVehicle() && !player.isInSneakingPose()
+                && !player.isSwimming() && !player.isFallFlying();
+        float angle = free ? stoop * AgingConfig.get().stoopDegrees * MathHelper.RADIANS_PER_DEGREE : 0;
+        if (angle > 0) {
+            float sin = MathHelper.sin(angle);
+            float cos = MathHelper.cos(angle);
+            model.head.pivotZ = -4 * sin;
+            model.body.pitch += angle;
+            model.head.pivotY += 2 * sin;
+            model.rightArm.pivotZ += 2 * sin;
+            model.leftArm.pivotZ += 2 * sin;
+            model.rightLeg.pivotZ += 12 * sin;
+            model.leftLeg.pivotZ += 12 * sin;
+            model.rightLeg.pivotY -= 12 * (1 - cos);
+            model.leftLeg.pivotY -= 12 * (1 - cos);
+        }
+        AgingConfig config = AgingConfig.get();
+        if (free && config.cane && Aging.years(look) >= config.caneAge) {
+            Arm main = player.getMainArm();
+            Arm cane = player.getMainHandStack().isEmpty() ? main : player.getOffHandStack().isEmpty() ? main.getOpposite() : null;
+            if (cane != null && (cane != main || model.handSwingProgress <= 0)) {
+                net.minecraft.client.model.ModelPart arm = cane == Arm.LEFT ? model.leftArm : model.rightArm;
+                arm.pitch = -0.15f;
+                arm.yaw = 0;
+                arm.roll = 0;
+            }
+        }
+        model.hat.copyTransform(model.head);
+        model.jacket.copyTransform(model.body);
+        model.leftSleeve.copyTransform(model.leftArm);
+        model.rightSleeve.copyTransform(model.rightArm);
+        model.leftPants.copyTransform(model.leftLeg);
+        model.rightPants.copyTransform(model.rightLeg);
     }
 
     public static void pose(VillagerEntityBaseModelMCA<?> model, VillagerEntityMCA villager) {

@@ -44,8 +44,18 @@ public final class CalendarHud {
         TextRenderer font = client.textRenderer;
         int width = font.getWidth(text);
         int x = (context.getScaledWindowWidth() - width) / 2;
-        context.fill(x - PADDING, TOP - PADDING, x + width + PADDING, TOP + font.fontHeight + PADDING - 1, 0x80000000);
-        context.drawTextWithShadow(font, text, x, TOP, 0xFFFFFF);
+        int top = top(client, context.getScaledWindowHeight());
+        context.fill(x - PADDING, top - PADDING, x + width + PADDING, top + font.fontHeight + PADDING - 1, 0x80000000);
+        context.drawTextWithShadow(font, text, x, top, 0xFFFFFF);
+    }
+
+    private static int top(MinecraftClient client, int screenHeight) {
+        int bars = ((com.maitreyoshi.mcavie.mixin.client.BossBarHudAccessor) client.inGameHud.getBossBarHud()).mcavie$getBossBars().size();
+        if (bars == 0) {
+            return TOP;
+        }
+        int shown = Math.min(bars, Math.max(1, (screenHeight / 3 - 12 + 18) / 19));
+        return 22 + (shown - 1) * 19;
     }
 
     private static Text format(CalendarDate date) {

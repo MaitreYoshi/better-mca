@@ -12,9 +12,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class CameraHudMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void mcavie$cameraOnly(DrawContext context, float tickDelta, CallbackInfo ci) {
+        if (com.maitreyoshi.mcavie.life.client.RebirthClient.active()) {
+            com.maitreyoshi.mcavie.life.client.RebirthClient.render(context, tickDelta);
+            ci.cancel();
+            return;
+        }
         if (CameraMode.active()) {
             CameraMode.render(context, tickDelta);
             ci.cancel();
         }
+    }
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void mcavie$rebirthChapter(DrawContext context, float tickDelta, CallbackInfo ci) {
+        com.maitreyoshi.mcavie.life.client.RebirthClient.renderChapter(context, tickDelta);
     }
 }

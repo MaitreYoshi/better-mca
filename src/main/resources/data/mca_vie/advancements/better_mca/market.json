@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/village_10",
+  "display": {
+    "icon": {
+      "item": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.market.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.market.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

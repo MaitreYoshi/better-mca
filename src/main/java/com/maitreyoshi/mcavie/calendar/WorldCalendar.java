@@ -56,6 +56,8 @@ public final class WorldCalendar {
                 }
             }
         });
+        // MCA garde sa file de villageois à convertir d'un monde à l'autre : un villageois du monde fermé bloquait l'ouverture du suivant à 100 %
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> clearSpawnQueue());
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
             server = null;
             serverSegments = DEFAULT;
@@ -248,6 +250,12 @@ public final class WorldCalendar {
         return span <= 1 ? start : start + Math.floorMod(seed, span);
     }
 
+    /** Jour calendaire d'une date affichée (années affichées : pas d'an 0, -1 = an 0 ISO). */
+    public static long calendarDayOfDisplayDate(int year, int month, int day) {
+        LocalDate date = LocalDate.of(year < 0 ? year + 1 : year, month, day);
+        return java.time.temporal.ChronoUnit.DAYS.between(FIRST_DAY, date);
+    }
+
     public static LocalDate dateOfCalendarDay(long calendarDay) {
         return FIRST_DAY.plusDays(calendarDay);
     }
@@ -270,5 +278,12 @@ public final class WorldCalendar {
     }
 
     public record CalendarDate(int year, int month, int day, DayOfWeek dayOfWeek, int hour, int minute, long dayIndex) {
+    }
+
+    public static void clearSpawnQueue() {
+        com.maitreyoshi.mcavie.mixin.SpawnQueueAccessor queue = (com.maitreyoshi.mcavie.mixin.SpawnQueueAccessor) net.conczin.mca.server.SpawnQueue.getInstance();
+        queue.mcavie$villagers().clear();
+        queue.mcavie$zombieVillagers().clear();
+        queue.mcavie$zombies().clear();
     }
 }

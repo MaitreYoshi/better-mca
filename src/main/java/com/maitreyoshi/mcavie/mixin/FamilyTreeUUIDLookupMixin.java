@@ -1,9 +1,9 @@
 package com.maitreyoshi.mcavie.mixin;
 
 import com.maitreyoshi.mcavie.tree.server.mixin.FamilyTreeAccessor;
-import net.mca.network.c2s.FamilyTreeUUIDLookup;
-import net.mca.server.world.data.FamilyTree;
-import net.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.network.c2s.FamilyTreeUUIDLookup;
+import net.conczin.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 
 @Mixin(value = FamilyTreeUUIDLookup.class, remap = false)
 public abstract class FamilyTreeUUIDLookupMixin {
-    @Redirect(method = "receive", at = @At(value = "INVOKE", target = "Lnet/mca/server/world/data/FamilyTree;getAllWithName(Ljava/lang/String;)Ljava/util/stream/Stream;"))
+    @Redirect(method = "receive", at = @At(value = "INVOKE", target = "Lnet/conczin/mca/server/world/data/FamilyTree;getAllWithName(Ljava/lang/String;)Ljava/util/stream/Stream;"))
     private Stream<FamilyTreeNode> mcavie$looseSearch(FamilyTree tree, String search) {
         String query = mcavie$normalize(search);
         if (query.isEmpty()) {

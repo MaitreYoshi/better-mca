@@ -34,7 +34,10 @@ public final class MCAVieClient {
         com.maitreyoshi.mcavie.life.client.VaultClient.register();
         com.maitreyoshi.mcavie.life.client.MemorialClient.register();
         com.maitreyoshi.mcavie.life.client.GhostAltarClient.register();
+        com.maitreyoshi.mcavie.life.client.RebirthClient.register();
         com.maitreyoshi.mcavie.aging.client.AgingClient.register();
+        com.maitreyoshi.mcavie.village.client.PlanMapClient.register();
+        com.maitreyoshi.mcavie.village.client.VillageNewsClient.register();
         ClientPlayNetworking.registerGlobalReceiver(VillageNetwork.CONFIG, (client, handler, buf, responseSender) -> {
             String json = buf.readString(1 << 20);
             client.execute(() -> VillageConfig.applyRemote(json));
@@ -42,8 +45,8 @@ public final class MCAVieClient {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> VillageConfig.load());
 
         if (Platform.isDevelopmentEnvironment()) {
-            for (String screen : new String[]{"net.mca.client.gui.InteractScreen", "net.mca.client.gui.DestinyScreen", "net.mca.client.gui.BlueprintScreen",
-                    "net.mca.network.ClientInteractionManagerImpl", "com.maitreyoshi.mcavie.village.client.PlanScreen"}) {
+            for (String screen : new String[]{"net.conczin.mca.client.gui.InteractScreen", "net.conczin.mca.client.gui.DestinyScreen", "net.conczin.mca.client.gui.BlueprintScreen",
+                    "net.conczin.mca.network.ClientInteractionManagerImpl", "com.maitreyoshi.mcavie.village.client.PlanScreen"}) {
                 try {
                     Class.forName(screen);
                 } catch (ClassNotFoundException e) {
@@ -106,6 +109,13 @@ public final class MCAVieClient {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeString(surname);
         ClientPlayNetworking.send(SurnameNetwork.SET_SURNAME, buf);
+    }
+
+    public static void sendAge(int years) {
+        com.maitreyoshi.mcavie.life.client.RebirthClient.ageChosen();
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(years);
+        ClientPlayNetworking.send(com.maitreyoshi.mcavie.life.PlayerAges.SET_AGE, buf);
     }
 
     public static void requestRandomSurname() {

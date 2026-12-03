@@ -71,7 +71,10 @@ public class GhostAltarBlockEntity extends BlockEntity {
 
     @Override
     public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+        NbtCompound nbt = createNbt();
+        // un NBT vide est jeté par BlockEntityUpdateS2CPacket : sans ce marqueur, le retrait de la photo n'arrive pas au client
+        nbt.putBoolean("synced", true);
+        return nbt;
     }
 
     @Nullable

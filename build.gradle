@@ -15,6 +15,13 @@ loom {
         client {
             programArgs "--username", "Dev"
         }
+        // gradlew runSelftest : serveur sur un monde neuf (run-selftest/), résultat dans run-selftest/selftest.txt
+        selftest {
+            server()
+            name "Selftest"
+            runDir "run-selftest"
+            property "bettermca.selftest", "true"
+        }
     }
 }
 

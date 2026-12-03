@@ -2,7 +2,7 @@ package com.maitreyoshi.mcavie.village;
 
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.maitreyoshi.mcavie.life.History;
-import net.mca.server.world.data.Village;
+import net.conczin.mca.server.world.data.Village;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -77,7 +77,7 @@ public final class VillageServer {
 
         Prestige.Result current = result.rank() == state.rank ? result : Prestige.evaluate(village, state.rank);
         boolean cleared = false;
-        for (net.mca.server.world.data.Building b : village.getBuildings().values()) {
+        for (net.conczin.mca.server.world.data.Building b : village.getBuildings().values()) {
             Prestige.Score score = current.score(b);
             if (score != null && score.protectedKey() && state.clearDecay(village, b)) {
                 cleared = true;
@@ -99,6 +99,7 @@ public final class VillageServer {
         }
         VillageJustice.tick(village, world, state, current);
         History.spawnPending(village, world);
+        com.maitreyoshi.mcavie.Achievements.village(village, world);
 
         if (state.economyActive && VillageImmigration.trySpawn(village, world, state, current)) {
             dirty = true;

@@ -3,7 +3,7 @@ package com.maitreyoshi.mcavie.life;
 import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
-import net.mca.server.world.data.Village;
+import net.conczin.mca.server.world.data.Village;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockRenderType;
@@ -198,7 +198,7 @@ public class MemorialBlock extends Block implements BlockEntityProvider {
 
     private static void link(ServerWorld world, MemorialBlockEntity memorial, @Nullable ServerPlayerEntity player) {
         Optional<Village> village = player != null ? TombReservations.village(world, memorial.getPos(), player)
-                : net.mca.server.world.data.VillageManager.get(world).findNearestVillage(memorial.getPos(), 32);
+                : net.conczin.mca.server.world.data.VillageManager.get(world).findNearestVillage(memorial.getPos(), 32);
         if (village.isEmpty()) {
             if (player != null) {
                 player.sendMessage(Text.translatable("tomb.mca_vie.no_village").formatted(Formatting.RED), true);

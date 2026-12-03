@@ -2,7 +2,7 @@ package com.maitreyoshi.mcavie.work.tasks;
 
 import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.work.WorkGesture;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -103,7 +103,8 @@ public class BakerTask extends AbstractJobTask {
         holdTool(villager);
         if (!holdingWheat) {
             Inventory chest = depotInventory(world, villager);
-            if (chest == null || !takeWheat(chest)) {
+            // le blé reste dans le coffre jusqu'à la fin de la cuisson : rien n'est perdu si le PNJ se décharge
+            if (chest == null || countWheat(chest) < WHEAT_PER_BREAD) {
                 return;
             }
             holdingWheat = true;
@@ -117,6 +118,13 @@ public class BakerTask extends AbstractJobTask {
         if (bakeTicks < BAKE_TICKS) {
             return;
         }
+        Inventory used = depotInventory(world, villager);
+        if (used == null || !takeWheat(used)) {
+            holdingWheat = false;
+            bakeTicks = 0;
+            return;
+        }
+        used.markDirty();
         store(villager, new ItemStack(Items.BREAD));
         gainExperience(villager, 1);
         breads++;
@@ -127,17 +135,6 @@ public class BakerTask extends AbstractJobTask {
     @Override
     protected void finishRunning(ServerWorld world, VillagerEntityMCA villager, long time) {
         super.finishRunning(world, villager, time);
-        if (holdingWheat) {
-            ItemStack back = new ItemStack(Items.WHEAT, WHEAT_PER_BREAD);
-            Inventory chest = depotInventory(world, villager);
-            if (chest != null) {
-                back = DepositTask.insert(chest, back);
-                chest.markDirty();
-            }
-            if (!back.isEmpty()) {
-                store(villager, back, false);
-            }
-        }
         holdingWheat = false;
         supplier = null;
         bakeTicks = 0;

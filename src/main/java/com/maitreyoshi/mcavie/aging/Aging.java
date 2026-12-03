@@ -9,9 +9,9 @@ import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.PlayerLookup;
 import com.maitreyoshi.mcavie.compat.ServerPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.ai.Chore;
-import net.mca.entity.ai.MoveState;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.Chore;
+import net.conczin.mca.entity.ai.MoveState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
@@ -94,7 +94,7 @@ public final class Aging {
         ServerPlayNetworking.send(player, AGE, buf);
     }
 
-    private static void applyAttributes(VillagerEntityMCA villager, int years) {
+    public static void applyAttributes(net.minecraft.entity.LivingEntity villager, int years) {
         AgingConfig config = AgingConfig.get();
         float slow = 0;
         if (config.slowWalk && years >= config.slowStartAge) {
@@ -109,7 +109,7 @@ public final class Aging {
         }
     }
 
-    private static void setModifier(VillagerEntityMCA villager, EntityAttribute attribute, UUID id, float amount) {
+    private static void setModifier(net.minecraft.entity.LivingEntity villager, EntityAttribute attribute, UUID id, float amount) {
         EntityAttributeInstance instance = villager.getAttributeInstance(attribute);
         if (instance == null) {
             return;

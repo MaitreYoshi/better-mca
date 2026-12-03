@@ -5,12 +5,12 @@ import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
 import com.maitreyoshi.mcavie.phone.PortraitRegistry;
 import com.maitreyoshi.mcavie.tree.server.mixin.FamilyTreeAccessor;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.server.world.data.FamilyTree;
-import net.mca.server.world.data.FamilyTreeNode;
-import net.mca.server.world.data.Building;
-import net.mca.server.world.data.GraveyardManager;
-import net.mca.server.world.data.VillageManager;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.server.world.data.FamilyTree;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.server.world.data.Building;
+import net.conczin.mca.server.world.data.GraveyardManager;
+import net.conczin.mca.server.world.data.VillageManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -44,7 +44,8 @@ public class Ghosts extends PersistentState {
             "ArmorDropChances", "ActiveEffects", "Passengers", "Leash", "Pos", "Motion", "Rotation", "UUID", "Health", "DeathTime",
             "HurtTime", "HurtByTimestamp", "isPanicking", "Fire", "FallDistance", "Air", "Attributes", "SleepingX", "SleepingY", "SleepingZ"};
 
-    private static final String HOME = "mcavie_home";
+    static final String HOME = "mcavie_home";
+    static final String WORK = "mcavie_work";
 
     private final Map<UUID, NbtCompound> looks = new HashMap<>();
 
@@ -96,6 +97,10 @@ public class Ghosts extends PersistentState {
         int[] home = nbt.getCompound("Brain").getCompound("memories").getCompound("minecraft:home").getCompound("value").getIntArray("pos");
         if (home.length == 3) {
             copy.putIntArray(HOME, home);
+        }
+        int[] work = nbt.getCompound("Brain").getCompound("memories").getCompound("minecraft:job_site").getCompound("value").getIntArray("pos");
+        if (work.length == 3) {
+            copy.putIntArray(WORK, work);
         }
         for (String key : STRIPPED) {
             copy.remove(key);

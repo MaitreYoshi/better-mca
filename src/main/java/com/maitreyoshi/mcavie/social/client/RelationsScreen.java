@@ -72,6 +72,16 @@ public class RelationsScreen extends Screen {
         }
     }
 
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (amount > 0 && previous.active) {
+            page--;
+        } else if (amount < 0 && next.active) {
+            page++;
+        }
+        return true;
+    }
+
     private int rowsPerPage() {
         return Math.max(4, (height - TOP - 44) / ROW);
     }

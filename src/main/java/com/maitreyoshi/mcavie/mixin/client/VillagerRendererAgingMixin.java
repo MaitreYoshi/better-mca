@@ -1,8 +1,8 @@
 package com.maitreyoshi.mcavie.mixin.client;
 
 import com.maitreyoshi.mcavie.aging.client.AgingClient;
-import net.mca.client.render.VillagerLikeEntityMCARenderer;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.client.render.VillagerLikeEntityMCARenderer;
+import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.mob.MobEntity;
 import org.spongepowered.asm.mixin.Mixin;

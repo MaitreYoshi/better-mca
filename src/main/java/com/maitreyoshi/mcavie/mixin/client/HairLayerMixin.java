@@ -1,9 +1,9 @@
 package com.maitreyoshi.mcavie.mixin.client;
 
 import com.maitreyoshi.mcavie.aging.client.AgingClient;
-import net.mca.client.render.layer.HairLayer;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.ai.Traits;
+import net.conczin.mca.client.render.layer.HairLayer;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.Traits;
 import net.minecraft.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class HairLayerMixin {
     @Inject(method = "getColor", at = @At("RETURN"), cancellable = true, remap = false)
     private void mcavie$greyHair(LivingEntity entity, float tickDelta, CallbackInfoReturnable<float[]> cir) {
-        if (!(entity instanceof VillagerEntityMCA villager) || villager.getTraits().hasTrait(Traits.RAINBOW) || villager.getHairDye()[0] > 0) {
+        Object source = entity instanceof net.minecraft.entity.player.PlayerEntity ? net.conczin.mca.client.model.CommonVillagerModel.getVillager(entity) : entity;
+        if (!(source instanceof VillagerEntityMCA villager) || villager.getTraits().hasTrait(Traits.RAINBOW) || villager.hasHairDye()) {
             return;
         }
         float amount = AgingClient.greyAmount(villager);

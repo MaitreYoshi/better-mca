@@ -1,6 +1,6 @@
 package com.maitreyoshi.mcavie.village;
 
-import net.mca.Config;
+import net.conczin.mca.Config;
 import net.minecraft.block.AbstractGlassBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -12,7 +12,7 @@ import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.WallBlock;
-import net.minecraft.block.StainedGlassPaneBlock;
+import net.minecraft.block.PaneBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.text.MutableText;
@@ -73,7 +73,7 @@ public enum BuildingQuality {
         void mcavie$setMeasure(Measure measure);
     }
 
-    public static Measure measureOf(net.mca.server.world.data.Building building) {
+    public static Measure measureOf(net.conczin.mca.server.world.data.Building building) {
         return ((Holder) building).mcavie$getMeasure();
     }
 
@@ -95,6 +95,12 @@ public enum BuildingQuality {
     }
 
     public static Measure measure(World world, BlockPos source, boolean strictScan) {
+        return measure(world, java.util.List.of(source), strictScan);
+    }
+
+    /** Mesure depuis plusieurs points de départ intérieurs (bâtiments dessinés : une case par colonne couverte). */
+    public static Measure measure(World world, java.util.List<BlockPos> sources, boolean strictScan) {
+        BlockPos source = sources.get(0);
         int maxSize = Config.getInstance().maxBuildingSize;
         int maxRadius = Config.getInstance().maxBuildingRadius;
 
@@ -103,9 +109,14 @@ public enum BuildingQuality {
         Set<BlockPos> floor = new HashSet<>();
         Set<BlockPos> beyondDoor = new HashSet<>();
         Map<BlockPos, Boolean> roofCache = new HashMap<>();
+        Set<BlockPos> inside = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        queue.add(source);
-        done.add(source);
+        for (BlockPos seed : sources) {
+            if (done.add(seed)) {
+                queue.add(seed);
+                inside.add(seed);
+            }
+        }
         int scanned = 0;
         while (!queue.isEmpty() && scanned++ < maxSize) {
             BlockPos p = queue.removeLast();
@@ -138,6 +149,8 @@ public enum BuildingQuality {
                     queue.add(n);
                     if (outside) {
                         beyondDoor.add(n);
+                    } else {
+                        inside.add(n);
                     }
                 }
             }
@@ -155,7 +168,7 @@ public enum BuildingQuality {
             if (state.getLuminance() > 0) {
                 lights++;
             }
-            if (isWindow(state)) {
+            if (isWindow(state) || isFenceWindow(world, pos, state, inside)) {
                 glass.add(pos);
             } else if (isStructural(state)) {
                 if (hasRoof(world, pos, roofCache)) {
@@ -182,6 +195,12 @@ public enum BuildingQuality {
     private static boolean isClimbOrStep(BlockState state) {
         Block block = state.getBlock();
         return state.isIn(BlockTags.CLIMBABLE) || block instanceof StairsBlock || block instanceof TrapdoorBlock;
+    }
+
+    /** Marches et trappes laissent passer le parcours mais couvrent la case dessous (toit en escaliers, trappe de grenier). */
+    private static boolean isRoofStep(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof StairsBlock || block instanceof TrapdoorBlock;
     }
 
     private static boolean isFloor(World world, BlockPos pos, BlockState state) {
@@ -211,7 +230,29 @@ public enum BuildingQuality {
 
     public static boolean isWindow(BlockState state) {
         Block block = state.getBlock();
-        return block instanceof AbstractGlassBlock || block instanceof StainedGlassPaneBlock || state.isOf(Blocks.GLASS_PANE);
+        return block instanceof AbstractGlassBlock || block instanceof PaneBlock;
+    }
+
+    /**
+     * Barrière (toutes essences) comptée comme fenêtre quand elle sépare l'intérieur parcouru d'un espace libre
+     * qui n'en fait pas partie : dehors, sous un avant-toit ou au-delà de la porte. Une rambarde intérieure
+     * (intérieur des deux côtés) ne compte pas.
+     */
+    private static boolean isFenceWindow(World world, BlockPos pos, BlockState state, Set<BlockPos> inside) {
+        if (!(state.getBlock() instanceof FenceBlock)) {
+            return false;
+        }
+        boolean towardInside = false;
+        boolean towardOutside = false;
+        for (Direction d : Direction.Type.HORIZONTAL) {
+            BlockPos n = pos.offset(d);
+            if (inside.contains(n)) {
+                towardInside = true;
+            } else if (isPassable(world.getBlockState(n))) {
+                towardOutside = true;
+            }
+        }
+        return towardInside && towardOutside;
     }
 
     private static boolean isNatural(BlockState state) {
@@ -264,8 +305,8 @@ public enum BuildingQuality {
                 break;
             }
             BlockState state = world.getBlockState(p);
-            if (!isPassable(state)) {
-                roof =!state.isIn(BlockTags.LEAVES);
+            if (!isPassable(state) || isRoofStep(state)) {
+                roof = !state.isIn(BlockTags.LEAVES);
                 break;
             }
             column.add(p);

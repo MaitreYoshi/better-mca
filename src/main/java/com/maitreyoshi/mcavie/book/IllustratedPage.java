@@ -1,7 +1,7 @@
 package com.maitreyoshi.mcavie.book;
 
-import net.mca.client.book.pages.Page;
-import net.mca.client.gui.ExtendedBookScreen;
+import net.conczin.mca.client.book.pages.Page;
+import net.conczin.mca.client.gui.ExtendedBookScreen;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;

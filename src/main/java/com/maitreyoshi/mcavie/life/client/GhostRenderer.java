@@ -24,6 +24,7 @@ public class GhostRenderer extends EntityRenderer<GhostEntity> {
     /** Lu par le mixin de VillagerLayer : les couches MCA passent en translucide. */
     public static boolean active;
     private static final float ALPHA = 0.45f;
+    private static boolean warned;
 
     public GhostRenderer(EntityRendererFactory.Context context) {
         super(context);
@@ -92,10 +93,19 @@ public class GhostRenderer extends EntityRenderer<GhostEntity> {
         }
         sync(ghost, body);
         active = true;
+        // pile isolée : si le rendu MCA lève une exception après un push(), la pile du monde
+        // reste équilibrée (sinon crash « Pose stack not empty »)
+        MatrixStack isolated = new MatrixStack();
+        isolated.peek().getPositionMatrix().set(matrices.peek().getPositionMatrix());
+        isolated.peek().getNormalMatrix().set(matrices.peek().getNormalMatrix());
         try {
             MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(body)
-                    .render(body, yaw, tickDelta, matrices, new Ghostly(consumers, ALPHA * Math.min(1f, (ghost.age + tickDelta) / 30f)), LightmapTextureManager.MAX_LIGHT_COORDINATE);
+                    .render(body, yaw, tickDelta, isolated, new Ghostly(consumers, ALPHA * Math.min(1f, (ghost.age + tickDelta) / 30f)), LightmapTextureManager.MAX_LIGHT_COORDINATE);
         } catch (RuntimeException e) {
+            if (!warned) {
+                warned = true;
+                com.maitreyoshi.mcavie.MCAVie.LOGGER.warn("Ghost render failed", e);
+            }
             ghost.clientBody = null;
         } finally {
             active = false;

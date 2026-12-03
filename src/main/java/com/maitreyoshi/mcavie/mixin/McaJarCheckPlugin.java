@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Vérifie au démarrage que le jar MCA est la version Fabric seule (classes en net.mca.*).
- * Le jar « universal » de MCA déplace ses classes sous fabric.net.mca.*,
+ * Vérifie au démarrage que le jar MCA est la version Fabric seule (classes en net.conczin.mca.*).
+ * Le jar « universal » de MCA déplace ses classes sous fabric.net.conczin.mca.*,
  * ce qui casse tous nos mixins avec une erreur peu claire.
  */
 public class McaJarCheckPlugin implements IMixinConfigPlugin {
@@ -20,7 +20,7 @@ public class McaJarCheckPlugin implements IMixinConfigPlugin {
             return; // pas sous Fabric (Forge) : le jar est déjà relocalisé par son propre build
         }
         // Ce littéral est réécrit (fabric/...) dans la variante « universal » de Better MCA.
-        if (cl.getResource("net/mca/entity/VillagerEntityMCA.class") != null) {
+        if (cl.getResource("net/conczin/mca/entity/VillagerEntityMCA.class") != null) {
             return;
         }
         throw new IllegalStateException(

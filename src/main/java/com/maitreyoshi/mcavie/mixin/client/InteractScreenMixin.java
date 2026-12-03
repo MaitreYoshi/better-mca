@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import com.maitreyoshi.mcavie.client.MCAVieClient;
 import com.maitreyoshi.mcavie.life.LifeCycle;
 import com.maitreyoshi.mcavie.social.client.RelationsClient;
-import net.mca.client.gui.InteractScreen;
-import net.mca.entity.VillagerLike;
-import net.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.client.gui.InteractScreen;
+import net.conczin.mca.entity.VillagerLike;
+import net.conczin.mca.entity.ai.relationship.Gender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -73,7 +73,7 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
     @ModifyConstant(method = "drawTextPopups", constant = @Constant(intValue = 4), remap = false,
             slice = @Slice(
                     from = @At(value = "CONSTANT", args = "stringValue=gui.interact.label.personality"),
-                    to = @At(value = "INVOKE", target = "Lnet/mca/client/gui/InteractScreen;hoveringOverIcon(Ljava/lang/String;)Z", ordinal = 0)
+                    to = @At(value = "INVOKE", target = "Lnet/conczin/mca/client/gui/InteractScreen;hoveringOverIcon(Ljava/lang/String;)Z", ordinal = 0)
             ))
     private int mcavie$moveTraitsDown(int row) {
         return row + mcavie$extraRows();
@@ -84,6 +84,15 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
         return (mcavie$birthDay == null ? 0 : 1) + (mcavie$happiness() == null ? 0 : 1) + (mcavie$bestFriend() == null ? 0 : 1);
     }
 
+    @Override
+    public int mcavie$iconOffset() {
+        if (villager == null) {
+            return 0;
+        }
+        boolean traits = villager.getTraits() != null && !villager.getTraits().getTraits().isEmpty();
+        return ROW_HEIGHT * Math.max(0, mcavie$extraRows() + (traits ? 1 : 0) - 2);
+    }
+
     @Unique
     private WorkClient.Info mcavie$job() {
         WorkClient.Info info = WorkClient.get(villager.asEntity().getId());
@@ -91,7 +100,7 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
     }
 
     @Redirect(method = "drawTextPopups", remap = false,
-            at = @At(value = "INVOKE", target = "Lnet/mca/entity/VillagerLike;getProfessionText()Lnet/minecraft/text/MutableText;", remap = true))
+            at = @At(value = "INVOKE", target = "Lnet/conczin/mca/entity/VillagerLike;getProfessionText()Lnet/minecraft/text/MutableText;", remap = true))
     private MutableText mcavie$showAddonJob(VillagerLike<?> instance) {
         WorkClient.Info job = mcavie$job();
         return job == null ? instance.getProfessionText() : WorkClient.jobLine(job);
@@ -113,7 +122,7 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
     }
 
     @Inject(method = "drawTextPopups", remap = false,
-            at = @At(value = "INVOKE", target = "Lnet/mca/client/gui/InteractScreen;hoveringOverIcon(Ljava/lang/String;)Z", ordinal = 0))
+            at = @At(value = "INVOKE", target = "Lnet/conczin/mca/client/gui/InteractScreen;hoveringOverIcon(Ljava/lang/String;)Z", ordinal = 0))
     private void mcavie$drawBirthDay(DrawContext context, CallbackInfo ci) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null) {
@@ -153,9 +162,9 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
 
     @Unique
     private Text mcavie$createBirthLine(long birth, long today) {
-        LocalDate date = WorldCalendar.dateOfDay(birth);
-        // today = jour exact du calendrier qui défile : l'âge change le jour de l'anniversaire, même en vitesse « 1 an »
-        int age = com.maitreyoshi.mcavie.tree.client.TreeTexts.ageBetween(null, birth, today);
+        // birth = jour calendaire exact envoyé par le serveur ; today = jour exact du calendrier qui défile
+        LocalDate date = WorldCalendar.dateOfCalendarDay(birth);
+        int age = com.maitreyoshi.mcavie.tree.client.TreeTexts.ageBetween(birth, 0, today);
 
         Text day = date.getDayOfMonth() == 1
                 ? Text.translatable("calendar.mca_vie.first_day")
@@ -164,7 +173,7 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
         return Text.translatable(key,
                 day,
                 Text.translatable("calendar.mca_vie.month." + date.getMonthValue()),
-                WorldCalendar.displayYearOfDay(birth),
+                WorldCalendar.displayYearOfCalendarDay(birth),
                 Text.translatable(age <= 1 ? "gui.mca_vie.age_one" : "gui.mca_vie.age", age)
         ).formatted(Formatting.WHITE);
     }

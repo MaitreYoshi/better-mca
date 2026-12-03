@@ -3,7 +3,7 @@ package com.maitreyoshi.mcavie.mixin.path;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.maitreyoshi.mcavie.path.LadderPaths;
-import net.mca.entity.ai.pathfinder.VillagerLandPathNodeMaker;
+import net.conczin.mca.entity.ai.navigation.MCAWalkNodeEvaluator;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.PathNodeMaker;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
@@ -17,7 +17,7 @@ public abstract class PathNodeNavigatorMixin {
             target = "Lnet/minecraft/entity/ai/pathing/PathNodeMaker;getSuccessors([Lnet/minecraft/entity/ai/pathing/PathNode;Lnet/minecraft/entity/ai/pathing/PathNode;)I"))
     private int mcavie$ladderSuccessors(PathNodeMaker maker, PathNode[] successors, PathNode node, Operation<Integer> original) {
         int count = original.call(maker, successors, node);
-        if (maker instanceof VillagerLandPathNodeMaker) {
+        if (maker instanceof MCAWalkNodeEvaluator) {
             count = LadderPaths.addSuccessors((PathNodeMakerAccessor) maker, successors, node, count);
         }
         return count;

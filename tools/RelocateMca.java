@@ -52,7 +52,7 @@ public class RelocateMca {
 
     public static void main(String[] a) throws Exception {
         prefix = a[2];
-        pkgs = a.length > 3 ? a[3].split(",") : new String[] {"net.mca"};
+        pkgs = a.length > 3 ? a[3].split(",") : new String[] {"net.conczin.mca"};
         StringBuilder alt = new StringBuilder();
         for (String k : pkgs) alt.append(alt.length() > 0 ? "|" : "").append(k.replace(".", "[/.]"));
         P = Pattern.compile("(?<![A-Za-z0-9_$/.])(L?)(" + alt + ")(?![A-Za-z0-9_])");

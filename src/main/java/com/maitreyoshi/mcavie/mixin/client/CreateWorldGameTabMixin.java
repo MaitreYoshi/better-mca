@@ -32,5 +32,12 @@ public abstract class CreateWorldGameTabMixin extends GridScreenTab {
                         (widget, speed) -> WorldCalendar.TIME_SPEED.set(creator.getGameRules(), speed, null));
         grid.add(button, 5, 0, grid.copyPositioner().alignHorizontalCenter());
         creator.addListener(c -> button.setValue(WorldCalendar.TIME_SPEED.get(c.getGameRules())));
+        CyclingButtonWidget<Boolean> generation = CyclingButtonWidget.onOffBuilder(
+                        creator.getGameRules().getBoolean(com.maitreyoshi.mcavie.life.Rebirth.RULE))
+                .tooltip(on -> Tooltip.of(Text.translatable("gamerule.mcaVieGenerationMode.description")))
+                .build(0, 0, 210, 20, Text.translatable("gamerule.mcaVieGenerationMode"),
+                        (widget, on) -> creator.getGameRules().get(com.maitreyoshi.mcavie.life.Rebirth.RULE).set(on, null));
+        grid.add(generation, 6, 0, grid.copyPositioner().alignHorizontalCenter());
+        creator.addListener(c -> generation.setValue(c.getGameRules().getBoolean(com.maitreyoshi.mcavie.life.Rebirth.RULE)));
     }
 }

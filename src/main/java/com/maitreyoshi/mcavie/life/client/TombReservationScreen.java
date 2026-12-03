@@ -6,20 +6,24 @@ import com.maitreyoshi.mcavie.life.TombReservations;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import org.jetbrains.annotations.Nullable;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 public class TombReservationScreen extends Screen {
     private static final int ROW_H = 14;
     private static final int ROW_W = 200;
-    private static final int TOP = 34;
+    private static final int LIST_TOP = 34;
+    private static final int SEARCH_FROM = 9;
     private static final int BOTTOM = 34;
 
     private record Entry(UUID id, String name, boolean hasTomb) {
@@ -29,13 +33,17 @@ public class TombReservationScreen extends Screen {
     @Nullable
     private final UUID current;
     private final List<Entry> entries;
+    private final List<Entry> visible = new ArrayList<>();
     private double scroll;
+    @Nullable
+    private TextFieldWidget search;
 
     private TombReservationScreen(BlockPos pos, String village, @Nullable UUID current, List<Entry> entries) {
         super(Text.translatable("gui.mca_vie.tomb.title", village));
         this.pos = pos;
         this.current = current;
         this.entries = entries;
+        this.visible.addAll(entries);
     }
 
     public static void register() {
@@ -59,6 +67,14 @@ public class TombReservationScreen extends Screen {
 
     @Override
     protected void init() {
+        if (entries.size() >= SEARCH_FROM) {
+            String text = search != null ? search.getText() : "";
+            search = addDrawableChild(new TextFieldWidget(textRenderer, left(), LIST_TOP - 2, ROW_W, 16, Text.translatable("tree.mca_vie.search")));
+            search.setPlaceholder(Text.translatable("tree.mca_vie.search_hint").formatted(net.minecraft.util.Formatting.DARK_GRAY));
+            search.setText(text);
+            search.setChangedListener(this::filter);
+            setInitialFocus(search);
+        }
         int y = height - BOTTOM + 7;
         if (current != null) {
             addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.tomb.clear"), b -> send(null))
@@ -82,20 +98,39 @@ public class TombReservationScreen extends Screen {
         close();
     }
 
+    private void filter(String query) {
+        String needle = normalize(query.trim());
+        visible.clear();
+        for (Entry entry : entries) {
+            if (needle.isEmpty() || normalize(entry.name()).contains(needle)) {
+                visible.add(entry);
+            }
+        }
+        scroll = Math.min(scroll, maxScroll());
+    }
+
+    private static String normalize(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+    }
+
+    private int top() {
+        return search != null ? LIST_TOP + 20 : LIST_TOP;
+    }
+
     private int left() {
         return (width - ROW_W) / 2;
     }
 
     private int maxScroll() {
-        return Math.max(0, entries.size() * ROW_H - (height - TOP - BOTTOM));
+        return Math.max(0, visible.size() * ROW_H - (height - top() - BOTTOM));
     }
 
     private int indexAt(double mouseX, double mouseY) {
-        if (mouseY < TOP || mouseY >= height - BOTTOM || mouseX < left() || mouseX >= left() + ROW_W) {
+        if (mouseY < top() || mouseY >= height - BOTTOM || mouseX < left() || mouseX >= left() + ROW_W) {
             return -1;
         }
-        int index = (int) Math.floor((mouseY - TOP + scroll) / ROW_H);
-        return index >= 0 && index < entries.size() ? index : -1;
+        int index = (int) Math.floor((mouseY - top() + scroll) / ROW_H);
+        return index >= 0 && index < visible.size() ? index : -1;
     }
 
     @Override
@@ -105,13 +140,13 @@ public class TombReservationScreen extends Screen {
         Text hint = entries.isEmpty() ? Text.translatable("gui.mca_vie.tomb.empty") : Text.translatable("gui.mca_vie.tomb.hint");
         context.drawCenteredTextWithShadow(textRenderer, hint, width / 2, 21, 0xA0A0A0);
         int hovered = indexAt(mouseX, mouseY);
-        context.enableScissor(0, TOP, width, height - BOTTOM);
-        for (int i = 0; i < entries.size(); i++) {
-            int y = TOP + i * ROW_H - (int) scroll;
-            if (y + ROW_H < TOP || y > height - BOTTOM) {
+        context.enableScissor(0, top(), width, height - BOTTOM);
+        for (int i = 0; i < visible.size(); i++) {
+            int y = top() + i * ROW_H - (int) scroll;
+            if (y + ROW_H < top() || y > height - BOTTOM) {
                 continue;
             }
-            Entry entry = entries.get(i);
+            Entry entry = visible.get(i);
             boolean selected = entry.id().equals(current);
             if (i == hovered || selected) {
                 context.fill(left(), y, left() + ROW_W, y + ROW_H, selected ? 0x6050A050 : 0x40FFFFFF);
@@ -124,6 +159,9 @@ public class TombReservationScreen extends Screen {
             }
         }
         context.disableScissor();
+        if (visible.isEmpty() && !entries.isEmpty()) {
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("tree.mca_vie.no_result"), width / 2, top() + 4, 0x808080);
+        }
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -136,7 +174,7 @@ public class TombReservationScreen extends Screen {
         if (index < 0) {
             return false;
         }
-        send(entries.get(index).id());
+        send(visible.get(index).id());
         return true;
     }
 

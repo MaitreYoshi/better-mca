@@ -2,7 +2,7 @@ package com.maitreyoshi.mcavie.book.client;
 
 import com.maitreyoshi.mcavie.life.MemorialBlock;
 import com.maitreyoshi.mcavie.life.TombstoneBlocks;
-import net.mca.client.gui.ExtendedBookScreen;
+import net.conczin.mca.client.gui.ExtendedBookScreen;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;

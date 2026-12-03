@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/rank_town",
+  "display": {
+    "icon": {
+      "item": "minecraft:purple_banner"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.rank_city.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.rank_city.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

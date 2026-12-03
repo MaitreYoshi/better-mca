@@ -3,7 +3,7 @@ package com.maitreyoshi.mcavie.mixin.client;
 import com.maitreyoshi.mcavie.SurnameText;
 import com.maitreyoshi.mcavie.client.MCAVieClient;
 import com.maitreyoshi.mcavie.client.SurnameFieldHolder;
-import net.mca.client.gui.NameBabyScreen;
+import net.conczin.mca.client.gui.NameBabyScreen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.screen.Screen;
@@ -111,7 +111,7 @@ public abstract class NameBabyScreenMixin extends Screen implements SurnameField
     }
 
     @ModifyArg(method = "lambda$init$0", remap = false, index = 1,
-            at = @At(value = "INVOKE", target = "Lnet/mca/network/c2s/BabyNamingVillagerMessage;<init>(ILjava/lang/String;)V"))
+            at = @At(value = "INVOKE", target = "Lnet/conczin/mca/network/c2s/BabyNamingVillagerMessage;<init>(ILjava/lang/String;)V"))
     private String mcavie$appendSurname(String firstName) {
         String surname = mcavie$surnameField == null ? "" : SurnameText.sanitize(mcavie$surnameField.getText());
         if (firstName.isBlank() || surname.isEmpty()) {

@@ -2,7 +2,7 @@ package com.maitreyoshi.mcavie.mixin;
 
 import com.maitreyoshi.mcavie.life.TombReservations;
 import com.maitreyoshi.mcavie.life.VaultBlock;
-import net.mca.block.TombstoneBlock;
+import net.conczin.mca.block.TombstoneBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
 import net.minecraft.entity.player.PlayerEntity;

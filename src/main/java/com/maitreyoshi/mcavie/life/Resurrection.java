@@ -1,8 +1,8 @@
 package com.maitreyoshi.mcavie.life;
 
 import com.maitreyoshi.mcavie.social.SocialConversation;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.random.Random;

@@ -4,7 +4,9 @@ import com.maitreyoshi.mcavie.life.Wellbeing;
 import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.work.WorkGesture;
 import com.maitreyoshi.mcavie.work.WorkManager;
-import net.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.server.world.data.Village;
+import net.conczin.mca.server.world.data.VillageManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -16,11 +18,12 @@ import net.minecraft.util.math.BlockPos;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class DoctorTask extends AbstractJobTask {
-    private static final int SCAN_INTERVAL = 100;
-    private static final int COOLDOWN = 200;
+    private static final int SCAN_INTERVAL = 20;
+    private static final int COOLDOWN = 20;
     private static final int TREAT_TICKS = 40;
     private static final float HEAL_AMOUNT = 6F;
     private static final double REACH_SQ = 6.25;
@@ -126,7 +129,7 @@ public class DoctorTask extends AbstractJobTask {
         }
         Entity entity = world.getEntity(patientId);
         if (entity instanceof VillagerEntityMCA patient && patient != villager && patient.isAlive()
-                && inZone(villager, patient.getBlockPos()) && needsCare(world, patient)) {
+                && canTreat(world, villager, patient) && needsCare(world, patient)) {
             return patient;
         }
         return null;
@@ -141,12 +144,32 @@ public class DoctorTask extends AbstractJobTask {
         WorkManager.Zone zone = zone(villager);
         int radius = zone.radius();
         Box box = new Box(zone.center()).expand(radius, radius, radius);
+        Optional<Village> village = village(world, villager);
+        if (village.isPresent()) {
+            net.minecraft.util.math.BlockBox b = village.get().getBox();
+            int m = Village.BORDER_MARGIN;
+            box = box.union(new Box(b.getMinX() - m, world.getBottomY(), b.getMinZ() - m,
+                    b.getMaxX() + 1 + m, world.getTopY(), b.getMaxZ() + 1 + m));
+        }
         List<VillagerEntityMCA> candidates = world.getEntitiesByClass(VillagerEntityMCA.class, box,
-                v -> v != villager && v.isAlive() && zone.contains(v.getBlockPos()) && needsCare(world, v)
+                v -> v != villager && v.isAlive() && inArea(zone, village, v) && needsCare(world, v)
                         && !reach.isBlacklisted(world, v.getUuid()));
         return candidates.stream()
                 .min(Comparator.<VillagerEntityMCA>comparingInt(v -> Wellbeing.isSick(world, v.getUuid()) ? 0 : 1)
                         .thenComparingDouble(villager::squaredDistanceTo))
                 .orElse(null);
+    }
+
+    private boolean canTreat(ServerWorld world, VillagerEntityMCA villager, VillagerEntityMCA patient) {
+        return inArea(zone(villager), village(world, villager), patient);
+    }
+
+    private static boolean inArea(WorkManager.Zone zone, Optional<Village> village, VillagerEntityMCA patient) {
+        return zone.contains(patient.getBlockPos()) || village.map(v -> v.isWithinBorder(patient)).orElse(false);
+    }
+
+    private static Optional<Village> village(ServerWorld world, VillagerEntityMCA villager) {
+        Optional<Village> home = villager.getResidency().getHomeVillage();
+        return home.isPresent() ? home : VillageManager.get(world).findNearestVillage(villager);
     }
 }

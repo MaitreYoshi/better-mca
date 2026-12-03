@@ -1,9 +1,9 @@
 package com.maitreyoshi.mcavie.phone.client;
 
 import com.maitreyoshi.mcavie.phone.PhoneEmployees;
-import net.mca.entity.EntitiesMCA;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.entity.EntitiesMCA;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.relationship.Gender;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;

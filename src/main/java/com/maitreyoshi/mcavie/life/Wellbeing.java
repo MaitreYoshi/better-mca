@@ -8,10 +8,10 @@ import com.maitreyoshi.mcavie.life.WellbeingRegistry.Record;
 import com.maitreyoshi.mcavie.social.Social;
 import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.work.WorkRegistry;
-import net.mca.entity.ai.relationship.AgeState;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.ai.relationship.RelationshipState;
-import net.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.entity.ai.relationship.AgeState;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.ai.relationship.RelationshipState;
+import net.conczin.mca.server.world.data.FamilyTreeNode;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.particle.ParticleTypes;
@@ -265,6 +265,7 @@ public final class Wellbeing {
         registry.markDirty();
         villager.removeStatusEffect(StatusEffects.SLOWNESS);
         syncIfChanged(villager, record);
+        com.maitreyoshi.mcavie.Achievements.nearby(world, villager.getBlockPos(), 48, "cure");
         return true;
     }
 

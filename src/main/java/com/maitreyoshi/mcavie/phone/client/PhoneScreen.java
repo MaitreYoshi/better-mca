@@ -127,6 +127,7 @@ public class PhoneScreen extends Screen {
     private long toastUntil;
     private long ticks;
     private int mouseX;
+    private String fullText;
     private int mouseY;
     private TextFieldWidget mainField;
     private static final float[] MAP_SCALES = {0.5f, 1f, 2f, 3f};
@@ -643,6 +644,7 @@ public class PhoneScreen extends Screen {
         hits.clear();
         cells.clear();
         drops.clear();
+        fullText = null;
         renderBackground(context);
         context.getMatrices().push();
         context.getMatrices().scale(ui(), ui(), 1);
@@ -724,6 +726,9 @@ public class PhoneScreen extends Screen {
             }
         }
         context.getMatrices().pop();
+        if (fullText != null) {
+            context.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(Text.literal(fullText), 200), realMouseX, realMouseY);
+        }
     }
 
     private void renderMap(DrawContext context) {
@@ -979,7 +984,7 @@ public class PhoneScreen extends Screen {
                 context.fill(sx, ry, sx + sw, ry + ROW, CARD_HOVER);
             }
             drawAvatar(context, sx + 8, ry + 5, 20, number);
-            context.drawText(textRenderer, fit(state.nameOf(number), sw - 64), sx + 34, ry + 6, TEXT, false);
+            context.drawText(textRenderer, fitHover(state.nameOf(number), sw - 64, sx + 34, ry + 6), sx + 34, ry + 6, TEXT, false);
             context.drawText(textRenderer, String.format("%03d", number), sx + 34, ry + 17, MUTED, false);
             context.fill(sx + 34, ry + ROW - 1, sx + sw, ry + ROW, LINE);
             boolean trashHover = hovered(sx + sw - 22, ry + 7, 16, 16);
@@ -1029,14 +1034,14 @@ public class PhoneScreen extends Screen {
             drawAvatar(context, sx + 8, ry + 5, 20, summary.number());
             String time = clock(WorldCalendar.flowingFromTicks(summary.time()));
             int timeWidth = textRenderer.getWidth(time);
-            Text title = Text.literal(fit(name, sw - 50 - timeWidth));
+            Text title = Text.literal(fitHover(name, sw - 50 - timeWidth, sx + 34, ry + 6));
             context.drawText(textRenderer, unread ? title.copy().formatted(Formatting.BOLD) : title, sx + 34, ry + 6, TEXT, false);
             context.drawText(textRenderer, time, sx + sw - 8 - timeWidth, ry + 6, unread ? ACCENT : MUTED, false);
             String body = summary.photo() ? Text.translatable("gui.mca_vie.phone.photo").getString() : summary.preview();
             String preview = (summary.outgoing() ? Text.translatable("gui.mca_vie.phone.you").getString() + " " : "") + body;
             String count = summary.unread() > 99 ? "99+" : String.valueOf(summary.unread());
             int bw = Math.max(10, textRenderer.getWidth(count) + 4);
-            context.drawText(textRenderer, fit(preview, sw - 42 - (unread ? bw + 4 : 0)), sx + 34, ry + 17, unread ? TEXT : MUTED, false);
+            context.drawText(textRenderer, fitHover(preview, sw - 42 - (unread ? bw + 4 : 0), sx + 34, ry + 17), sx + 34, ry + 17, unread ? TEXT : MUTED, false);
             if (unread) {
                 round(context, sx + sw - 8 - bw, ry + 16, bw, 10, 5, ACCENT);
                 centered(context, count, sx + sw - 8 - bw / 2, ry + 17, WHITE);
@@ -1375,7 +1380,7 @@ public class PhoneScreen extends Screen {
                 context.fill(sx, ry, sx + sw, ry + ROW, CARD_HOVER);
             }
             drawAvatar(context, sx + 8, ry + 5, 20, number);
-            context.drawText(textRenderer, fit(state.nameOf(number), sw - 44), sx + 34, ry + 6, TEXT, false);
+            context.drawText(textRenderer, fitHover(state.nameOf(number), sw - 44, sx + 34, ry + 6), sx + 34, ry + 6, TEXT, false);
             context.drawText(textRenderer, String.format("%03d", number), sx + 34, ry + 17, MUTED, false);
             context.fill(sx + 34, ry + ROW - 1, sx + sw, ry + ROW, LINE);
             UUID id = photo;
@@ -1426,7 +1431,7 @@ public class PhoneScreen extends Screen {
         round(context, x, y, w, 20, 6, hover ? CARD_HOVER : CARD);
         String shown = value.getString();
         int vw = textRenderer.getWidth(shown);
-        context.drawText(textRenderer, fit(label.getString(), w - vw - 22), x + 7, y + 6, TEXT, false);
+        scrolling(context, label.getString(), x + 7, y + 6, w - vw - 22, TEXT);
         context.drawText(textRenderer, shown, x + w - vw - 7, y + 6, ACCENT, false);
         hits.add(new Hit(x, y, w, 20, action));
         return y + 22;
@@ -1457,10 +1462,10 @@ public class PhoneScreen extends Screen {
         int y = top + 8 - scroll;
         scissor(context, sx, top, sx + sw, bottom);
         round(context, x, y, w, 56, 8, CARD);
-        context.drawText(textRenderer, fit(Text.translatable("gui.mca_vie.phone.my_number").getString(), w - 16), x + 8, y + 5, MUTED, false);
+        scrolling(context, Text.translatable("gui.mca_vie.phone.my_number").getString(), x + 8, y + 5, w - 16, MUTED);
         context.drawText(textRenderer, String.format("%03d", state.number()), x + 8, y + 16, TEXT, false);
         context.fill(x + 8, y + 27, x + w - 8, y + 28, LINE);
-        context.drawText(textRenderer, fit(Text.translatable("gui.mca_vie.phone.lock_code").getString(), w - 16), x + 8, y + 32, MUTED, false);
+        scrolling(context, Text.translatable("gui.mca_vie.phone.lock_code").getString(), x + 8, y + 32, w - 16, MUTED);
         Text status = Text.translatable(state.hasCode() ? "gui.mca_vie.phone.on" : "gui.mca_vie.phone.off");
         context.drawText(textRenderer, status, x + 8, y + 43, state.hasCode() ? 0xFF22C55E : TEXT, false);
         y += 64;
@@ -1574,7 +1579,7 @@ public class PhoneScreen extends Screen {
             context.drawTexture(app.texture(), x + 4, y + 3, 16, 16, 0, 0, 128, 128, 128, 128);
             RenderSystem.disableBlend();
             int controls = 54;
-            context.drawText(textRenderer, fit(Text.translatable("gui.mca_vie.phone.app." + app.key()).getString(), w - 26 - controls), x + 24, y + 7, visible ? TEXT : MUTED, false);
+            scrolling(context, Text.translatable("gui.mca_vie.phone.app." + app.key()).getString(), x + 24, y + 7, w - 26 - controls, visible ? TEXT : MUTED);
             int bx = x + w - controls;
             arrowButton(context, bx, y + 3, true, i > 0, () -> moveApp(index, -1));
             arrowButton(context, bx + 16, y + 3, false, i < list.size() - 1, () -> moveApp(index, 1));
@@ -1925,7 +1930,7 @@ public class PhoneScreen extends Screen {
                 continue;
             }
             context.fill(sx + 8, ry + 6, sx + 11, ry + 9, event.yearly() ? 0xFFF59E0B : ACCENT);
-            context.drawText(textRenderer, fit(event.title(), sw - 44), sx + 16, ry + 4, TEXT, false);
+            context.drawText(textRenderer, fitHover(event.title(), sw - 44, sx + 16, ry + 4), sx + 16, ry + 4, TEXT, false);
             if (event.yearly() && event.day() != selectedDay) {
                 int years = selectedDate.getYear() - PhoneAgenda.date(event.day()).getYear();
                 context.drawText(textRenderer, Text.translatable("gui.mca_vie.phone.agenda_years", years), sx + 16, ry + 13, MUTED, false);
@@ -2064,10 +2069,10 @@ public class PhoneScreen extends Screen {
                 context.fill(sx, ry, sx + sw, ry + ROW, CARD_HOVER);
             }
             drawEmployeeHead(context, e, sx + 6, ry + 5, 20);
-            context.drawText(textRenderer, fit(e.name(), sw - 50), sx + 30, ry + 6, e.loaded() ? TEXT : MUTED, false);
+            context.drawText(textRenderer, fitHover(e.name(), sw - 50, sx + 30, ry + 6), sx + 30, ry + 6, e.loaded() ? TEXT : MUTED, false);
             String line = Job.byId(e.job()).getName().getString() + " · "
                     + (e.loaded() ? employeeStatus(e).getString() : Text.translatable("gui.mca_vie.phone.employees.away").getString());
-            context.drawText(textRenderer, fit(line, sw - 50), sx + 30, ry + 17, MUTED, false);
+            context.drawText(textRenderer, fitHover(line, sw - 50, sx + 30, ry + 17), sx + 30, ry + 17, MUTED, false);
             if (employeeAlert(e)) {
                 round(context, sx + sw - 14, ry + ROW / 2 - 3, 6, 6, 3, DANGER);
             }
@@ -2112,7 +2117,7 @@ public class PhoneScreen extends Screen {
         y += frameH + 8;
         var job = Job.byId(e.job());
         context.drawItem(job.icon(), x, y);
-        context.drawText(textRenderer, fit(job.getName().getString(), w - 22), x + 22, y + 4, TEXT, false);
+        scrolling(context, job.getName().getString(), x + 22, y + 4, w - 22, TEXT);
         y += 24;
         context.drawText(textRenderer, Text.translatable("gui.mca_vie.phone.employees.state"), x, y, MUTED, false);
         y += 10;
@@ -2439,6 +2444,31 @@ public class PhoneScreen extends Screen {
         }
         round(context, x, y, size, size, size / 2, AVATARS[number % AVATARS.length]);
         centered(context, "#", x + size / 2, y + (size - 8) / 2, WHITE);
+    }
+
+    private void scrolling(DrawContext context, String text, int x, int y, int width, int color) {
+        int textW = textRenderer.getWidth(text);
+        if (textW <= width) {
+            context.drawText(textRenderer, text, x, y, color, false);
+            return;
+        }
+        int overflow = textW - width;
+        float travel = overflow / 12f;
+        float pause = 1.5f;
+        float t = (net.minecraft.util.Util.getMeasuringTimeMs() / 1000f) % (2 * (travel + pause));
+        float shift = t < pause ? 0 : t < pause + travel ? (t - pause) / travel
+                : t < 2 * pause + travel ? 1 : 1 - (t - 2 * pause - travel) / travel;
+        scissor(context, x, y - 1, x + width, y + 10);
+        context.drawText(textRenderer, text, x - Math.round(overflow * shift), y, color, false);
+        context.disableScissor();
+    }
+
+    private String fitHover(String text, int width, int x, int y) {
+        String fitted = fit(text, width);
+        if (!fitted.equals(text) && hovered(x, y, width, 9) && mouseY >= contentTop() && mouseY < contentBottom()) {
+            fullText = text;
+        }
+        return fitted;
     }
 
     private String fit(String text, int width) {

@@ -1,9 +1,9 @@
 package com.maitreyoshi.mcavie.village;
 
 import com.maitreyoshi.mcavie.life.Wellbeing;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.server.world.data.Building;
-import net.mca.server.world.data.Village;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.server.world.data.Building;
+import net.conczin.mca.server.world.data.Village;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WanderingTraderEntity;

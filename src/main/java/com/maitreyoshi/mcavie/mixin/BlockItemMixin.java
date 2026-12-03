@@ -16,6 +16,9 @@ public abstract class BlockItemMixin {
     private void mcavie$rememberPlacedLog(ItemPlacementContext context, CallbackInfoReturnable<ActionResult> cir) {
         if (cir.getReturnValue().isAccepted() && context.getPlayer() != null && context.getWorld() instanceof ServerWorld world) {
             PlacedLogs.placed(world, context.getBlockPos());
+            if (context.getPlayer() instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
+                com.maitreyoshi.mcavie.Achievements.placed(sp, ((BlockItem) (Object) this).getBlock());
+            }
         }
     }
 }

@@ -4,12 +4,12 @@ import com.maitreyoshi.mcavie.SurnameRegistry;
 import com.maitreyoshi.mcavie.Surnames;
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.maitreyoshi.mcavie.life.Orientation;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.VillagerFactory;
-import net.mca.entity.ai.relationship.AgeState;
-import net.mca.entity.ai.relationship.Gender;
-import net.mca.server.world.data.Building;
-import net.mca.server.world.data.Village;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerFactory;
+import net.conczin.mca.entity.ai.relationship.AgeState;
+import net.conczin.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.server.world.data.Building;
+import net.conczin.mca.server.world.data.Village;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -97,9 +97,24 @@ public final class VillageImmigration {
                 surname = Surnames.randomSurnameFor(father);
                 registry.set(father.getUuid(), surname);
             }
+            String maiden = registry.get(mother.getUuid());
+            if (maiden == null) {
+                maiden = Surnames.randomSurnameFor(mother);
+                for (int i = 0; i < 5 && maiden.equalsIgnoreCase(surname); i++) {
+                    maiden = Surnames.randomSurnameFor(mother);
+                }
+                registry.set(mother.getUuid(), maiden);
+            }
+            Surnames.nameParents(world, father, surname);
+            Surnames.nameParents(world, mother, maiden);
             for (VillagerEntityMCA child : children) {
                 child.getRelationships().getFamilyEntry().replaceParents(father.getRelationships(), mother.getRelationships());
                 registry.set(child.getUuid(), surname);
+            }
+            Surnames.update(father);
+            Surnames.update(mother);
+            for (VillagerEntityMCA child : children) {
+                Surnames.update(child);
             }
         });
 

@@ -14,20 +14,20 @@ import com.maitreyoshi.mcavie.village.VillageState;
 import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.compat.client.ClientPlayNetworking;
 import com.maitreyoshi.mcavie.compat.PacketByteBufs;
-import net.mca.client.gui.BlueprintScreen;
-import net.mca.client.gui.FamilyTreeScreen;
-import net.mca.client.gui.widget.WidgetUtils;
-import net.mca.cobalt.network.NetworkHandler;
-import net.mca.network.c2s.GetVillageRequest;
-import net.mca.network.c2s.RenameVillageMessage;
-import net.mca.network.c2s.ReportBuildingMessage;
-import net.mca.network.c2s.SaveVillageMessage;
-import net.mca.resources.BuildingTypes;
-import net.mca.resources.Rank;
-import net.mca.resources.data.BuildingType;
-import net.mca.resources.data.tasks.Task;
-import net.mca.server.world.data.Building;
-import net.mca.server.world.data.Village;
+import net.conczin.mca.client.gui.BlueprintScreen;
+import net.conczin.mca.client.gui.FamilyTreeScreen;
+import net.conczin.mca.client.gui.widget.WidgetUtils;
+import net.conczin.mca.cobalt.network.NetworkHandler;
+import net.conczin.mca.network.c2s.GetVillageRequest;
+import net.conczin.mca.network.c2s.RenameVillageMessage;
+import net.conczin.mca.network.c2s.ReportBuildingMessage;
+import net.conczin.mca.network.c2s.SaveVillageMessage;
+import net.conczin.mca.resources.BuildingTypes;
+import net.conczin.mca.resources.Rank;
+import net.conczin.mca.resources.data.BuildingType;
+import net.conczin.mca.resources.data.tasks.Task;
+import net.conczin.mca.server.world.data.Building;
+import net.conczin.mca.server.world.data.Village;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
@@ -114,6 +114,31 @@ public class PlanScreen extends BlueprintScreen {
     private int justicePage;
     private UUID hoveredVillager;
 
+    // Carte du terrain (onglet Carte)
+    private PlanMapClient.MapTexture terrain;
+    private boolean mapRequested;
+    private boolean mapStale;
+    private long mapRequestedAt;
+    private int layer = com.maitreyoshi.mcavie.village.TerrainMap.SURFACE;
+    private long layerChangedAt = -1;
+    private double viewX, viewZ;
+    private float viewScale;
+    private boolean viewSet;
+    private boolean drawing;
+    private boolean panned;
+    private double pressX, pressY;
+    private final List<int[]> drawRects = new ArrayList<>();
+    private int[] dragStart;
+    private int[] dragCurrent;
+    private boolean panning;
+    private Integer selectedId;
+    private List<String> chooser;
+    private String chooserDetected;
+    private boolean chooserRetype;
+    private boolean waiting;
+    private Text mapMessage;
+    private int mapMessageColor;
+
     private int fx, fy, fw, fh;
     private int cx, cy, cw, ch;
 
@@ -124,8 +149,21 @@ public class PlanScreen extends BlueprintScreen {
 
     @Override
     public void setVillage(Village village) {
+        if (terrain != null && (village == null || terrain.villageId != village.getId())) {
+            terrain.close();
+            terrain = null;
+            viewSet = false;
+            mapRequested = false;
+        }
         this.village = village;
         this.loaded = true;
+        if (terrain == null && village != null) {
+            terrain = PlanMapClient.takeCached(village.getId(), layer);
+        }
+        if (selectedId != null && (village == null || !village.getBuildings().containsKey(selectedId))) {
+            selectedId = null;
+        }
+        requestMap();
         if (client != null) {
             rebuild();
         }
@@ -288,22 +326,163 @@ public class PlanScreen extends BlueprintScreen {
         return Math.max(60, Math.min(ch, cw - 112));
     }
 
+    private boolean terrainMode() {
+        return terrain != null && VillageConfig.get().terrainMap;
+    }
+
+    private boolean mapPending() {
+        return terrain == null && mapRequested && VillageConfig.get().terrainMap && System.currentTimeMillis() - mapRequestedAt < 3000;
+    }
+
+    private void requestMap() {
+        if (village == null || !VillageConfig.get().terrainMap || (mapRequested && !mapStale) || !ClientPlayNetworking.canSend(VillageNetwork.MAP_REQUEST)) {
+            return;
+        }
+        mapRequested = true;
+        mapRequestedAt = System.currentTimeMillis();
+        mapStale = false;
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeInt(village.getId());
+        buf.writeInt(layer);
+        ClientPlayNetworking.send(VillageNetwork.MAP_REQUEST, buf);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (terrain == null && mapRequested && mapRequestedAt > 0 && !mapPending()) {
+            mapRequestedAt = 0;
+            rebuild();
+        }
+        if (layerChangedAt >= 0 && System.currentTimeMillis() - layerChangedAt > 350) {
+            layerChangedAt = -1;
+            mapStale = true;
+            requestMap();
+        }
+    }
+
+    private void changeLayer(int delta) {
+        int surface = com.maitreyoshi.mcavie.village.TerrainMap.SURFACE;
+        if (delta == 0) {
+            layer = surface;
+        } else {
+            int base = layer != surface ? layer : client != null && client.player != null ? client.player.getBlockY() - (delta < 0 ? 0 : delta) : 64;
+            int bottom = client != null && client.world != null ? client.world.getBottomY() + 1 : -63;
+            int top = client != null && client.world != null ? client.world.getTopY() - 1 : 319;
+            layer = Math.max(bottom, Math.min(top, base + delta));
+        }
+        layerChangedAt = System.currentTimeMillis();
+        rebuild();
+    }
+
+    private void buildLayer(int x, int y, int w) {
+        Text tooltip = Text.translatable("gui.mca_vie.map.layer.tooltip");
+        button(Text.literal("▼"), b -> changeLayer(-(hasShiftDown() ? 5 : 1)), x, y, 20, 18, null, tooltip);
+        Text label = layer == com.maitreyoshi.mcavie.village.TerrainMap.SURFACE ? Text.translatable("gui.mca_vie.map.layer.surface")
+                : Text.translatable("gui.mca_vie.map.layer", layer);
+        ButtonWidget center = button(label, b -> changeLayer(0), x + 22, y, w - 44, 18, null, tooltip);
+        center.active = layer != com.maitreyoshi.mcavie.village.TerrainMap.SURFACE;
+        button(Text.literal("▲"), b -> changeLayer(hasShiftDown() ? 5 : 1), x + w - 20, y, 20, 18, null, tooltip);
+    }
+
+    void receiveMap(PlanMapClient.MapTexture map) {
+        if (village == null || map.villageId != village.getId()) {
+            map.close();
+            return;
+        }
+        if (terrain != null) {
+            terrain.close();
+        }
+        terrain = map;
+        if (client != null) {
+            rebuild();
+        }
+    }
+
+    void receiveDraw(boolean ok, boolean committed, String message, String detected, List<String> types) {
+        waiting = false;
+        if (!ok) {
+            mapMessage = Text.translatable(message);
+            mapMessageColor = RED;
+        } else if (committed) {
+            drawing = false;
+            drawRects.clear();
+            mapMessage = Text.translatable(message);
+            mapMessageColor = 0xff7fff7f;
+            mapStale = true;
+            requestMap();
+        } else {
+            mapMessage = null;
+            chooser = types;
+            chooserDetected = detected;
+            chooserRetype = false;
+        }
+        rebuild();
+    }
+
+    @Override
+    public void removed() {
+        if (terrain != null) {
+            PlanMapClient.keepCached(terrain);
+            terrain = null;
+        }
+        super.removed();
+    }
+
     private void buildMap() {
         int x = cx + mapSize() + 8;
         int w = cx + cw - x;
         int y = cy;
-        button(Text.translatable("gui.blueprint.addRoom"), b -> report(ReportBuildingMessage.Action.ADD_ROOM), x, y, w, 18, null,
-                Text.translatable("gui.blueprint.addRoom.tooltip"));
-        button(Text.translatable("gui.blueprint.addBuilding"), b -> report(ReportBuildingMessage.Action.ADD), x, y + 20, w, 18, null,
-                Text.translatable("gui.blueprint.addBuilding.tooltip"));
-        button(Text.translatable("gui.blueprint.removeBuilding"), b -> report(ReportBuildingMessage.Action.REMOVE), x, y + 40, w, 18, null,
+        if (mapPending()) {
+            return;
+        }
+        if (terrainMode()) {
+            if (chooser != null) {
+                buildChooser();
+                return;
+            }
+            drawing = !drawRects.isEmpty();
+            buildLayer(x, cy + (drawing ? 20 : 40), w);
+            if (drawing) {
+                ButtonWidget ok = button(Text.translatable("gui.mca_vie.map.validate"), b -> sendDraw(false, ""), x, y, w, 18, null,
+                        Text.translatable("gui.mca_vie.map.validate.tooltip"));
+                ok.active = !waiting;
+                return;
+            }
+            Building selected = selectedBuilding();
+            if (selected != null) {
+                int by = cy + ch - 38;
+                ButtonWidget retype = button(Text.translatable("gui.mca_vie.map.retype"), b -> openRetype(), x, by, w, 18, null, null);
+                if (selected.getBuildingType().grouped()) {
+                    retype.active = false;
+                }
+                button(Text.translatable("gui.mca_vie.map.remove"), b -> sendEdit(selected.getId(), true, ""), x, by + 20, w, 18,
+                        null, Text.translatable("gui.mca_vie.map.remove.tooltip"));
+            }
+        }
+        boolean terrain = terrainMode();
+        if (!terrain) {
+            button(Text.translatable("gui.blueprint.addRoom"), b -> report(ReportBuildingMessage.Action.ADD_ROOM), x, y, w, 18, null,
+                    Text.translatable("gui.blueprint.addRoom.tooltip"));
+            y += 20;
+        }
+        if (!terrain) {
+            button(Text.translatable("gui.blueprint.addBuilding"), b -> report(ReportBuildingMessage.Action.ADD), x, y, w, 18, null,
+                    Text.translatable("gui.blueprint.addBuilding.tooltip"));
+            y += 20;
+        }
+        button(Text.translatable("gui.blueprint.removeBuilding"), b -> report(ReportBuildingMessage.Action.REMOVE), x, y, w, 18, null,
                 Text.translatable("gui.mca_vie.plan.remove.tooltip"));
-        button(Text.translatable(village.isAutoScan() ? "gui.mca_vie.plan.autoscan.on" : "gui.mca_vie.plan.autoscan.off"),
-                b -> report(ReportBuildingMessage.Action.AUTO_SCAN), x, y + 60, w, 18, null, Text.translatable("gui.blueprint.autoScan.tooltip"));
+        y -= 20;
+        if (!terrain) {
+            button(Text.translatable(village.isAutoScan() ? "gui.mca_vie.plan.autoscan.on" : "gui.mca_vie.plan.autoscan.off"),
+                    b -> report(ReportBuildingMessage.Action.AUTO_SCAN), x, y + 40, w, 18, null, Text.translatable("gui.blueprint.autoScan.tooltip"));
+            y += 20;
+        }
         button(Text.translatable("gui.blueprint.restrictAccess"), b -> {
             NetworkHandler.sendToServer(new ReportBuildingMessage(ReportBuildingMessage.Action.FORCE_TYPE, "blocked"));
             refreshVillage();
-        }, x, y + 80, w, 18, null, Text.translatable("gui.blueprint.restrictAccess.tooltip"));
+        }, x, y + 40, w, 18, null, Text.translatable("gui.blueprint.restrictAccess.tooltip"));
     }
 
     private void report(ReportBuildingMessage.Action action) {
@@ -762,13 +941,351 @@ public class PlanScreen extends BlueprintScreen {
             }
         }
         if (page == Page.MAP) {
+            if (chooser != null) {
+                for (ButtonWidget b : catalogButtons.values()) {
+                    context.drawBorder(b.getX() - 1, b.getY() - 1, b.getWidth() + 2, b.getHeight() + 2, GOLD);
+                }
+            }
             renderMapTooltips(context, mouseX, mouseY);
         }
     }
 
 
-    private Text renderMap(DrawContext context, int mouseX, int mouseY) {
+    private Building selectedBuilding() {
+        return selectedId == null || village == null ? null : village.getBuildings().get(selectedId);
+    }
+
+    private void stopDrawing() {
+        drawing = false;
+        drawRects.clear();
+        dragStart = null;
+        dragCurrent = null;
+        rebuild();
+    }
+
+    private void sendDraw(boolean commit, String type) {
+        if (village == null || drawRects.isEmpty()) {
+            return;
+        }
+        waiting = true;
+        mapMessage = Text.translatable("gui.mca_vie.map.scanning");
+        mapMessageColor = GRAY;
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeInt(village.getId());
+        buf.writeBoolean(commit);
+        buf.writeString(type, 64);
+        buf.writeVarInt(drawRects.size());
+        for (int[] r : drawRects) {
+            for (int v : r) {
+                buf.writeInt(v);
+            }
+        }
+        buf.writeInt(terrain != null ? terrain.layer : layer);
+        ClientPlayNetworking.send(VillageNetwork.MAP_DRAW, buf);
+        rebuild();
+    }
+
+    private void sendEdit(int buildingId, boolean remove, String type) {
+        if (village == null) {
+            return;
+        }
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeInt(village.getId());
+        buf.writeInt(buildingId);
+        buf.writeBoolean(remove);
+        buf.writeString(type, 64);
+        ClientPlayNetworking.send(VillageNetwork.MAP_EDIT, buf);
+        if (remove) {
+            selectedId = null;
+            mapStale = true;
+        }
+        rebuild();
+    }
+
+    private void openRetype() {
+        Building selected = selectedBuilding();
+        if (selected == null) {
+            return;
+        }
+        List<String> types = new ArrayList<>();
+        for (BuildingType bt : BuildingTypes.getInstance()) {
+            if (!bt.grouped() && Prestige.hasRequiredBlocks(bt, selected)) {
+                types.add(bt.name());
+            }
+        }
+        types.add(selected.getType());
+        chooser = types;
+        chooserDetected = selected.getType();
+        chooserRetype = true;
+        rebuild();
+    }
+
+    /** Types proposés : « Maison » (couvre la grande maison) puis les bâtiments du catalogue. */
+    private List<BuildingType> chooserTypes() {
+        List<BuildingType> out = new ArrayList<>();
+        BuildingType house = BuildingTypes.getInstance().getBuildingType("house");
+        if (house != null) {
+            out.add(house);
+        }
+        for (BuildingType bt : BuildingTypes.getInstance()) {
+            if (bt.visible() && !bt.grouped() && !bt.name().equals("house") && !bt.name().equals("big_house")) {
+                out.add(bt);
+            }
+        }
+        return out;
+    }
+
+    private boolean chooserAllowed(String type) {
+        return chooser.contains(type) || type.equals("house") && chooser.contains("big_house");
+    }
+
+    private boolean chooserCurrent(String type) {
+        return type.equals(chooserDetected) || type.equals("house") && "big_house".equals(chooserDetected);
+    }
+
+    private int[] chooserBox() {
         int size = mapSize();
+        int count = chooserTypes().size();
+        int cols = count > 24 ? 3 : count > 10 ? 2 : 1;
+        int rows = (count + cols - 1) / cols;
+        int w = Math.min(size - 16, cols * 120);
+        int h = 22 + rows * 18 + 24;
+        int x = cx + (size - w) / 2;
+        int y = cy + Math.max(4, (size - h) / 2);
+        return new int[]{x, y, w, h, cols};
+    }
+
+    private void buildChooser() {
+        int[] box = chooserBox();
+        int cols = box[4];
+        int colW = (box[2] - 8 - (cols - 1) * 4) / cols;
+        List<BuildingType> types = chooserTypes();
+        for (int i = 0; i < types.size(); i++) {
+            BuildingType bt = types.get(i);
+            String type = bt.name();
+            int bx = box[0] + 4 + (i % cols) * (colW + 4);
+            int by = box[1] + 20 + (i / cols) * 18;
+            boolean allowed = chooserAllowed(type);
+            ButtonWidget.Builder builder = ButtonWidget.builder(Text.translatable("buildingType." + type), w -> {
+                chooser = null;
+                if (chooserRetype) {
+                    Building selected = selectedBuilding();
+                    if (selected != null && !chooserCurrent(type)) {
+                        sendEdit(selected.getId(), false, type);
+                    } else {
+                        rebuild();
+                    }
+                } else {
+                    sendDraw(true, type);
+                }
+            }).dimensions(bx, by, colW, 16);
+            if (!allowed) {
+                builder.tooltip(Tooltip.of(missingBlocks(bt)));
+            }
+            ButtonWidget b = addDrawableChild(builder.build());
+            b.active = allowed;
+            if (chooserCurrent(type)) {
+                catalogButtons.put(bt, b);
+            }
+        }
+        button(Text.translatable("gui.blueprint.cancel"), w -> {
+            chooser = null;
+            rebuild();
+        }, box[0] + box[2] / 2 - 40, box[1] + box[3] - 20, 80, 16, null, null);
+    }
+
+    private Text missingBlocks(BuildingType bt) {
+        MutableText text = Text.translatable("gui.mca_vie.map.missing");
+        for (Map.Entry<Identifier, Integer> e : bt.getGroups().entrySet()) {
+            text.append(Text.literal("\n" + e.getValue() + " x ")).append(blockName(e.getKey()));
+        }
+        return text;
+    }
+
+    private float fitScale() {
+        int half = mapSize() / 2;
+        return Math.min((float) half / (village.getBox().getMaxBlockCount() + 3) * 2, 2.0f);
+    }
+
+    private void ensureView() {
+        if (!viewSet && village != null) {
+            viewX = village.getCenter().getX();
+            viewZ = village.getCenter().getZ();
+            viewScale = Math.max(0.5f, fitScale());
+            viewSet = true;
+        }
+    }
+
+    private boolean inMap(double mouseX, double mouseY) {
+        int size = mapSize();
+        return mouseX >= cx && mouseX < cx + size && mouseY >= cy && mouseY < cy + size;
+    }
+
+    private double worldX(double mouseX) {
+        return (mouseX - (cx + mapSize() / 2.0)) / viewScale + viewX;
+    }
+
+    private double worldZ(double mouseY) {
+        return (mouseY - (cy + mapSize() / 2.0)) / viewScale + viewZ;
+    }
+
+    private int screenX(double wx) {
+        return (int) Math.floor(cx + mapSize() / 2.0 + (wx - viewX) * viewScale);
+    }
+
+    private int screenY(double wz) {
+        return (int) Math.floor(cy + mapSize() / 2.0 + (wz - viewZ) * viewScale);
+    }
+
+    /** Rectangle glissé, au moins 2 blocs de côté (comme le plan de rue). */
+    private static int[] dragRect(int[] a, int[] b) {
+        int x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
+        int z0 = Math.min(a[1], b[1]), z1 = Math.max(a[1], b[1]);
+        if (x1 - x0 < 1) {
+            x1 = x0 + 1;
+        }
+        if (z1 - z0 < 1) {
+            z1 = z0 + 1;
+        }
+        return new int[]{x0, z0, x1, z1};
+    }
+
+    /** Union de rectangles dessinée case par case, contour seulement sur les bords extérieurs. */
+    private void shape(DrawContext c, int[] flat, int fill, int border) {
+        java.util.Set<Long> cells = new java.util.HashSet<>();
+        for (long[] cell : com.maitreyoshi.mcavie.village.BuildingShape.cells(flat)) {
+            cells.add(com.maitreyoshi.mcavie.village.BuildingShape.key((int) cell[0], (int) cell[1]));
+        }
+        for (long[] cell : com.maitreyoshi.mcavie.village.BuildingShape.cells(flat)) {
+            int x = (int) cell[0];
+            int z = (int) cell[1];
+            int sx0 = screenX(x), sy0 = screenY(z), sx1 = screenX(x + 1), sy1 = screenY(z + 1);
+            c.fill(sx0, sy0, sx1, sy1, fill);
+            if (!cells.contains(com.maitreyoshi.mcavie.village.BuildingShape.key(x - 1, z))) {
+                c.fill(sx0, sy0, sx0 + 1, sy1, border);
+            }
+            if (!cells.contains(com.maitreyoshi.mcavie.village.BuildingShape.key(x + 1, z))) {
+                c.fill(sx1 - 1, sy0, sx1, sy1, border);
+            }
+            if (!cells.contains(com.maitreyoshi.mcavie.village.BuildingShape.key(x, z - 1))) {
+                c.fill(sx0, sy0, sx1, sy0 + 1, border);
+            }
+            if (!cells.contains(com.maitreyoshi.mcavie.village.BuildingShape.key(x, z + 1))) {
+                c.fill(sx0, sy1 - 1, sx1, sy1, border);
+            }
+        }
+    }
+
+    private Text renderTerrain(DrawContext context, int mouseX, int mouseY) {
+        ensureView();
+        int size = mapSize();
+        int half = size / 2;
+        context.fill(cx, cy, cx + size, cy + size, 0xff2a2a2a);
+        context.enableScissor(cx, cy, cx + size, cy + size);
+        var matrices = context.getMatrices();
+        matrices.push();
+        matrices.translate(cx + half, cy + half, 0);
+        matrices.scale(viewScale, viewScale, 1.0f);
+        matrices.translate(-viewX, -viewZ, 0);
+        context.drawTexture(terrain.id, terrain.originX, terrain.originZ, 0, 0, terrain.size, terrain.size, terrain.size, terrain.size);
+        matrices.pop();
+        for (Building building : village.getBuildings().values()) {
+            BuildingType bt = building.getBuildingType();
+            if (!building.isComplete() || bt.isIcon()) {
+                continue;
+            }
+            boolean selected = selectedId != null && selectedId == building.getId();
+            int[] shape = com.maitreyoshi.mcavie.village.BuildingShape.of(building);
+            if (shape == null) {
+                BlockPos p0 = building.getPos0();
+                BlockPos p1 = building.getPos1();
+                shape = new int[]{p0.getX(), p0.getZ(), p1.getX(), p1.getZ()};
+            }
+            int color = bt.getColor() & 0xffffff;
+            shape(context, shape, (selected ? 0x90000000 : 0x50000000) | color, selected ? WHITE : 0xff000000 | color);
+        }
+        if (!drawRects.isEmpty()) {
+            shape(context, com.maitreyoshi.mcavie.village.BuildingShape.flatten(drawRects), 0x6000ff00, 0xff40ff40);
+        }
+        if (dragStart != null && dragCurrent != null) {
+            int[] r = dragRect(dragStart, dragCurrent);
+            shape(context, r, 0x40ffffff, WHITE);
+        }
+        matrices.push();
+        matrices.translate(cx + half, cy + half, 0);
+        matrices.scale(viewScale, viewScale, 1.0f);
+        matrices.translate(-viewX, -viewZ, 0);
+        for (Building building : village.getBuildings().values()) {
+            BuildingType bt = building.getBuildingType();
+            if (!building.isComplete() || !(bt.isIcon() || bt.visible())) {
+                continue;
+            }
+            BlockPos c = building.getCenter();
+            drawBuildingIcon(context, ICONS, c.getX(), c.getZ(), bt.iconU(), bt.iconV());
+            if (bt.isIcon() && selectedId != null && selectedId == building.getId()) {
+                WidgetUtils.drawRectangle(context, c.getX() - 4, c.getZ() - 4, c.getX() + 5, c.getZ() + 5, WHITE);
+            }
+        }
+        if (client != null && client.player != null) {
+            int px = (int) Math.floor(client.player.getX());
+            int pz = (int) Math.floor(client.player.getZ());
+            context.fill(px - 1, pz - 1, px + 2, pz + 2, 0xffff00ff);
+        }
+        matrices.pop();
+        context.disableScissor();
+        context.drawBorder(cx - 1, cy - 1, size + 2, size + 2, 0x60ffffff);
+
+        if (chooser != null) {
+            int[] box = chooserBox();
+            context.fill(box[0], box[1], box[0] + box[2], box[1] + box[3], 0xf0101014);
+            context.drawBorder(box[0], box[1], box[2], box[3], GOLD);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable(chooserRetype ? "gui.mca_vie.map.choose.retype" : "gui.mca_vie.map.choose"),
+                    box[0] + box[2] / 2, box[1] + 6, GOLD);
+        }
+
+        int x = cx + size + 8;
+        int w = cx + cw - x;
+        int y = cy + (drawing ? 42 : 62);
+        if (mapMessage != null) {
+            y = BlueprintPanels.wrapped(context, textRenderer, mapMessage, x, y, w, mapMessageColor) + 4;
+        }
+        if (drawing) {
+            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.map.drawing.help"), x, y, w, GRAY);
+            return Text.translatable("gui.mca_vie.plan.hint.drawing");
+        }
+        Building selected = selectedBuilding();
+        if (selected != null) {
+            BuildingType bt = selected.getBuildingType();
+            y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("buildingType." + bt.name()), x, y, w, bt.getColor() | 0xff000000);
+            List<String> residents = village.getResidents(selected.getId());
+            y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.map.residents", residents.size()), x, y, w, WHITE);
+            for (String name : residents) {
+                if (y > cy + ch - 50) {
+                    break;
+                }
+                y = BlueprintPanels.wrapped(context, textRenderer, Text.literal(name), x + 4, y, w - 4, 0xff55ffff);
+            }
+            return Text.translatable("gui.mca_vie.plan.hint.terrain");
+        }
+        VillageState state = VillageState.of(village);
+        Prestige.Result result = Prestige.evaluateCached(village, state.rank);
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
+        BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
+        return Text.translatable("gui.mca_vie.plan.hint.terrain");
+    }
+
+    private Text renderMap(DrawContext context, int mouseX, int mouseY) {
+        if (terrainMode()) {
+            return renderTerrain(context, mouseX, mouseY);
+        }
+        int size = mapSize();
+        if (mapPending()) {
+            context.fill(cx, cy, cx + size, cy + size, 0xff2a2a2a);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.map.loading"), cx + size / 2, cy + size / 2 - 4, GRAY);
+            return null;
+        }
         WidgetUtils.drawRectangle(context, cx, cy, cx + size, cy + size, 0x60ffffff);
         context.enableScissor(cx, cy, cx + size, cy + size);
         int half = size / 2;
@@ -818,14 +1335,42 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private void renderMapTooltips(DrawContext context, int mouseX, int mouseY) {
+        if (mapPending()) {
+            return;
+        }
         int size = mapSize();
         if (mouseX < cx || mouseX >= cx + size || mouseY < cy || mouseY >= cy + size) {
             return;
         }
-        int half = size / 2;
-        float sc = Math.min((float) half / (village.getBox().getMaxBlockCount() + 3) * 2, 2.0f);
-        int localX = (int) ((mouseX - (cx + half)) / sc + village.getCenter().getX());
-        int localZ = (int) ((mouseY - (cy + half)) / sc + village.getCenter().getZ());
+        if (terrainMode() && (chooser != null || panning || dragStart != null)) {
+            return;
+        }
+        int localX;
+        int localZ;
+        if (terrainMode()) {
+            localX = (int) Math.floor(worldX(mouseX));
+            localZ = (int) Math.floor(worldZ(mouseY));
+        } else {
+            int half = size / 2;
+            float sc = Math.min((float) half / (village.getBox().getMaxBlockCount() + 3) * 2, 2.0f);
+            localX = (int) ((mouseX - (cx + half)) / sc + village.getCenter().getX());
+            localZ = (int) ((mouseY - (cy + half)) / sc + village.getCenter().getZ());
+        }
+        List<Building> hover = buildingsAt(localX, localZ);
+        if (hover.isEmpty()) {
+            return;
+        }
+        List<Text> lines = new ArrayList<>();
+        for (Building b : hover) {
+            if (!lines.isEmpty()) {
+                lines.add(Text.empty());
+            }
+            lines.addAll(buildingTooltip(b));
+        }
+        context.drawTooltip(textRenderer, lines, mouseX, mouseY);
+    }
+
+    private List<Building> buildingsAt(int localX, int localZ) {
         List<Building> hover = new ArrayList<>();
         for (Building building : village.getBuildings().values()) {
             if (!building.isComplete()) {
@@ -837,26 +1382,21 @@ public class PlanScreen extends BlueprintScreen {
                 if (c.getSquaredDistance(new Vec3i(localX, c.getY(), localZ)) < 36) {
                     hover.add(building);
                 }
+            } else if (com.maitreyoshi.mcavie.village.BuildingShape.of(building) != null) {
+                if (com.maitreyoshi.mcavie.village.BuildingShape.contains(com.maitreyoshi.mcavie.village.BuildingShape.of(building), localX, localZ)) {
+                    hover.add(building);
+                }
             } else {
                 BlockPos p0 = building.getPos0();
                 BlockPos p1 = building.getPos1();
-                if (localX >= p0.getX() - 1 && localX <= p1.getX() + 1 && localZ >= p0.getZ() - 1 && localZ <= p1.getZ() + 1) {
+                int m = terrainMode() ? 0 : 1;
+                if (localX >= p0.getX() - m && localX <= p1.getX() + m && localZ >= p0.getZ() - m && localZ <= p1.getZ() + m) {
                     hover.add(building);
                 }
             }
         }
-        if (hover.isEmpty()) {
-            return;
-        }
         hover.sort((a, b) -> b.getCenter().getY() - a.getCenter().getY());
-        List<Text> lines = new ArrayList<>();
-        for (Building b : hover) {
-            if (!lines.isEmpty()) {
-                lines.add(Text.empty());
-            }
-            lines.addAll(buildingTooltip(b));
-        }
-        context.drawTooltip(textRenderer, lines, mouseX, mouseY);
+        return hover;
     }
 
     private List<Text> buildingTooltip(Building building) {
@@ -907,33 +1447,31 @@ public class PlanScreen extends BlueprintScreen {
 
 
     private List<Map.Entry<UUID, String>> residents() {
-        return village.getResidentNames().entrySet().stream().sorted(Map.Entry.comparingByValue()).toList();
+        Set<UUID> dead = VillageState.of(village).deadResidents;
+        return village.getResidentNames().entrySet().stream().filter(e -> !dead.contains(e.getKey())).sorted(Map.Entry.comparingByValue()).toList();
     }
 
     private Text renderVillagers(DrawContext context, int mouseX, int mouseY) {
         VillageState state = VillageState.of(village);
-        context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.plan.villagers.count", village.getPopulation(), village.getMaxPopulation()), cx, cy, LABEL);
+        List<Map.Entry<UUID, String>> residents = residents();
+        context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.plan.villagers.count", residents.size(), village.getMaxPopulation()), cx, cy, LABEL);
         int top = cy + 14;
         int y = beginScroll(context, top);
         int start = y;
-        for (Map.Entry<UUID, String> resident : residents()) {
+        for (Map.Entry<UUID, String> resident : residents) {
             boolean hover = mouseX >= cx && mouseX < cx + cw - 4 && mouseY >= Math.max(top, y - 1) && mouseY < Math.min(cy + ch, y + LINE - 1);
             if (hover) {
                 context.fill(cx - 1, y - 1, cx + cw - 4, y + LINE - 1, 0x30ffffff);
                 hoveredVillager = resident.getKey();
             }
-            boolean dead = state.deadResidents.contains(resident.getKey());
             int nameWidth = textRenderer.getWidth(resident.getValue());
-            context.drawTextWithShadow(textRenderer, resident.getValue(), cx + 2, y, hover ? GOLD : dead ? GRAY : WHITE);
-            if (dead) {
-                context.drawTextWithShadow(textRenderer, "☠", cx + 5 + nameWidth, y, GRAY);
-            }
+            context.drawTextWithShadow(textRenderer, resident.getValue(), cx + 2, y, hover ? GOLD : WHITE);
             VillageState.TaxEntry entry = state.taxRoll.get(resident.getKey());
             if (entry != null) {
                 Job job = Job.values()[Math.max(0, Math.min(Job.values().length - 1, entry.job()))];
                 Text line = Text.translatable("gui.mca_vie.villagers.tax", job.getName(),
                         Text.translatable("job.mca_vie.level." + entry.level()), BlueprintPanels.format(Math.round(entry.amount() * 10) / 10.0));
-                int room = cw - 12 - nameWidth - (dead ? 18 : 8);
+                int room = cw - 12 - nameWidth - 8;
                 if (room > 20) {
                     OrderedText trimmed = Language.getInstance().reorder(textRenderer.trimToWidth(line, room));
                     context.drawTextWithShadow(textRenderer, trimmed, cx + cw - 6 - textRenderer.getWidth(trimmed), y, GRAY);
@@ -1237,6 +1775,7 @@ public class PlanScreen extends BlueprintScreen {
                 return true;
             }
         }
+        boolean mapClick = !renaming && page == Page.MAP && village != null && terrainMode() && chooser == null && inMap(mouseX, mouseY);
         for (Element child : children()) {
             if (child.mouseClicked(mouseX, mouseY, button)) {
                 setFocused(child);
@@ -1246,11 +1785,138 @@ public class PlanScreen extends BlueprintScreen {
                 return true;
             }
         }
+        if (mapClick) {
+            if (button == 1 || button == 2) {
+                panning = true;
+                panned = false;
+                return true;
+            }
+            if (button == 0 && !waiting) {
+                int bx = (int) Math.floor(worldX(mouseX));
+                int bz = (int) Math.floor(worldZ(mouseY));
+                pressX = mouseX;
+                pressY = mouseY;
+                dragStart = new int[]{bx, bz};
+                dragCurrent = null;
+                return true;
+            }
+        }
         return false;
     }
 
     @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (panning) {
+            panned = true;
+            viewX -= deltaX / viewScale;
+            viewZ -= deltaY / viewScale;
+            return true;
+        }
+        if (dragStart != null) {
+            if (dragCurrent != null || Math.abs(mouseX - pressX) + Math.abs(mouseY - pressY) > 3) {
+                dragCurrent = new int[]{(int) Math.floor(worldX(mouseX)), (int) Math.floor(worldZ(mouseY))};
+            }
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (panning && button != 0) {
+            panning = false;
+            if (!panned && button == 1 && (!drawRects.isEmpty() || selectedId != null)) {
+                drawRects.clear();
+                selectedId = null;
+                mapMessage = null;
+                rebuild();
+            }
+            return true;
+        }
+        if (dragStart != null && button == 0) {
+            int[] a = dragStart;
+            int[] b = dragCurrent;
+            dragStart = null;
+            dragCurrent = null;
+            if (b == null) {
+                if (drawRects.isEmpty()) {
+                    List<Building> hit = buildingsAt(a[0], a[1]);
+                    Integer id = hit.isEmpty() ? null : hit.get(0).getId();
+                    if (!java.util.Objects.equals(id, selectedId)) {
+                        selectedId = id;
+                        mapMessage = null;
+                        rebuild();
+                    }
+                }
+                return true;
+            }
+            selectedId = null;
+            addRect(dragRect(a, b));
+            rebuild();
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    /** Comme le plan de rue : un rectangle qui touche le dessin s'y ajoute, sinon il le remplace. */
+    private void addRect(int[] r) {
+        List<int[]> next = new ArrayList<>();
+        if (com.maitreyoshi.mcavie.village.BuildingShape.joinsAny(drawRects, r)) {
+            next.addAll(drawRects);
+        }
+        next.add(r);
+        if (next.size() > 16) {
+            mapMessage = Text.translatable("msg.mca_vie.map.too_many");
+            mapMessageColor = RED;
+            return;
+        }
+        int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (int[] q : next) {
+            minX = Math.min(minX, q[0]);
+            minZ = Math.min(minZ, q[1]);
+            maxX = Math.max(maxX, q[2]);
+            maxZ = Math.max(maxZ, q[3]);
+        }
+        if (maxX - minX >= 128 || maxZ - minZ >= 128) {
+            mapMessage = Text.translatable("msg.mca_vie.map.too_big");
+            mapMessageColor = RED;
+            return;
+        }
+        mapMessage = null;
+        drawRects.clear();
+        drawRects.addAll(next);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_Z && (modifiers & org.lwjgl.glfw.GLFW.GLFW_MOD_CONTROL) != 0 && !drawRects.isEmpty()) {
+            drawRects.remove(drawRects.size() - 1);
+            rebuild();
+            return true;
+        }
+        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && page == Page.MAP && (chooser != null || !drawRects.isEmpty())) {
+            if (chooser != null) {
+                chooser = null;
+                rebuild();
+            } else {
+                stopDrawing();
+            }
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (page == Page.MAP && village != null && terrainMode() && chooser == null && inMap(mouseX, mouseY)) {
+            ensureView();
+            double wx = worldX(mouseX);
+            double wz = worldZ(mouseY);
+            viewScale = Math.max(0.5f, Math.min(8f, viewScale * (float) Math.pow(1.25, amount)));
+            viewX = wx - (mouseX - (cx + mapSize() / 2.0)) / viewScale;
+            viewZ = wz - (mouseY - (cy + mapSize() / 2.0)) / viewScale;
+            return true;
+        }
         if (mouseX >= cx && mouseX < cx + cw && mouseY >= cy && mouseY < cy + ch) {
             scroll = Math.max(0, Math.min(scrollMax, scroll - (int) (amount * LINE * 2)));
             return true;

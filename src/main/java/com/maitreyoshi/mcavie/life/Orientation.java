@@ -1,11 +1,11 @@
 package com.maitreyoshi.mcavie.life;
 
 import com.maitreyoshi.mcavie.mixin.TraitAccessor;
-import net.mca.Config;
-import net.mca.entity.VillagerEntityMCA;
-import net.mca.entity.VillagerLike;
-import net.mca.entity.ai.Traits;
-import net.mca.entity.ai.relationship.Gender;
+import net.conczin.mca.Config;
+import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerLike;
+import net.conczin.mca.entity.ai.Traits;
+import net.conczin.mca.entity.ai.relationship.Gender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.random.Random;
 
@@ -91,8 +91,8 @@ public enum Orientation {
         if (!trait.isEnabled()) {
             return false;
         }
-        double total = Traits.Trait.values().stream().mapToDouble(t -> ((TraitAccessor) t).mcavie$getChance()).sum();
-        return total > 0 && random.nextFloat() < Config.getInstance().traitChance / total * ((TraitAccessor) trait).mcavie$getChance();
+        double total = Traits.all().stream().mapToDouble(t -> ((TraitAccessor) (Object) t).mcavie$getChance()).sum();
+        return total > 0 && random.nextFloat() < Config.getInstance().traitChance / total * ((TraitAccessor) (Object) trait).mcavie$getChance();
     }
 
     public static void apply(Traits traits, Orientation orientation) {
