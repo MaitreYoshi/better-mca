@@ -1,15 +1,16 @@
 package com.maitreyoshi.mcavie.mixin.client;
 
 import com.maitreyoshi.mcavie.client.HappinessDisplay;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.conczin.mca.entity.VillagerEntityMCA;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.text.Text;
-import org.joml.Matrix4f;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,47 +29,60 @@ public abstract class EntityRendererMixin {
 
     @Shadow
     @Final
-    protected EntityRenderDispatcher dispatcher;
+    protected EntityRenderDispatcher entityRenderDispatcher;
 
     @Shadow
-    public abstract TextRenderer getTextRenderer();
+    public abstract Font getFont();
 
-    @Inject(method = "renderLabelIfPresent", at = @At("TAIL"))
-    private void mcavie$drawHappinessBar(Entity entity, Text text, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
-        if (!(entity instanceof VillagerEntityMCA) || dispatcher.getSquaredDistanceToCamera(entity) > 4096) {
+    @Inject(method = "renderNameTag", at = @At("TAIL"))
+    private void mcavie$drawHappinessBar(Entity entity, Component text, PoseStack poseStack, MultiBufferSource buffer, int light, float partialTick, CallbackInfo ci) {
+        if (!(entity instanceof VillagerEntityMCA) || entityRenderDispatcher.distanceToSqr(entity) > 4096) {
             return;
         }
         HappinessDisplay.Entry entry = HappinessDisplay.get(entity.getId());
         if (entry == null) {
             return;
         }
+        Vec3 attachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getViewYRot(partialTick));
+        if (attachment == null) {
+            return;
+        }
 
-        matrices.push();
-        matrices.translate(0.0F, entity.getNameLabelHeight(), 0.0F);
-        matrices.multiply(dispatcher.getRotation());
-        matrices.scale(-0.025F, -0.025F, 0.025F);
-        matrices.translate(0.0F, 10.0F, 0.0F);
-        matrices.scale(BAR_SCALE, BAR_SCALE, 1.0F);
+        poseStack.pushPose();
+        poseStack.translate(attachment.x, attachment.y + 0.5, attachment.z);
+        poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
+        poseStack.scale(0.025F, -0.025F, 0.025F);
+        poseStack.translate(0.0F, 10.0F, 0.0F);
+        poseStack.scale(BAR_SCALE, BAR_SCALE, 1.0F);
 
-        Text bar = HappinessDisplay.bar(entry.happiness());
-        TextRenderer textRenderer = getTextRenderer();
+        Component bar = HappinessDisplay.bar(entry.happiness());
+        Font font = getFont();
         if (Float.isNaN(mcavie$barX)) {
-            mcavie$barX = -textRenderer.getWidth(bar) / 2f;
+            mcavie$barX = -font.width(bar) / 2f;
         }
         float x = mcavie$barX;
-        Matrix4f matrix = matrices.peek().getPositionMatrix();
-        textRenderer.draw(bar, x, 0, 0xFFFFFFFF, false, matrix, vertexConsumers, TextRenderer.TextLayerType.NORMAL, 0x40000000, light);
-        boolean close = dispatcher.getSquaredDistanceToCamera(entity) <= 36;
+        mcavie$draw(font, bar, x, poseStack, buffer, light);
+        boolean close = entityRenderDispatcher.distanceToSqr(entity) <= 36;
         if (close || entry.sick()) {
-            net.minecraft.text.MutableText extra = Text.empty();
+            net.minecraft.network.chat.MutableComponent extra = Component.empty();
             if (close) {
-                extra.append(Text.literal(" " + entry.happiness() + "%").styled(s -> s.withColor(HappinessDisplay.color(entry.happiness()))));
+                extra.append(Component.literal(" " + entry.happiness() + "%").withStyle(s -> s.withColor(HappinessDisplay.color(entry.happiness()))));
             }
             if (entry.sick()) {
-                extra.append(Text.literal(" \u271A").formatted(net.minecraft.util.Formatting.RED));
+                extra.append(Component.literal(" ✚").withStyle(net.minecraft.ChatFormatting.RED));
             }
-            textRenderer.draw(extra, -x, 0, 0xFFFFFFFF, false, matrix, vertexConsumers, TextRenderer.TextLayerType.NORMAL, 0x40000000, light);
+            mcavie$draw(font, extra, -x, poseStack, buffer, light);
         }
-        matrices.pop();
+        poseStack.popPose();
+    }
+
+    // en 1.21 le fond passe devant les lettres : le texte est redessiné juste devant lui
+    @Unique
+    private static void mcavie$draw(Font font, Component text, float x, PoseStack poseStack, MultiBufferSource buffer, int light) {
+        font.drawInBatch(text, x, 0, 0xFFFFFFFF, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0x40000000, light);
+        poseStack.pushPose();
+        poseStack.translate(0, 0, 0.3f);
+        font.drawInBatch(text, x, 0, 0xFFFFFFFF, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, light);
+        poseStack.popPose();
     }
 }

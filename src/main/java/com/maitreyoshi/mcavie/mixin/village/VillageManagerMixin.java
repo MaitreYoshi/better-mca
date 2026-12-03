@@ -4,15 +4,17 @@ import com.maitreyoshi.mcavie.village.BuildingShape;
 import net.conczin.mca.resources.BuildingTypes;
 import net.conczin.mca.resources.data.BuildingType;
 import net.conczin.mca.server.world.data.Building;
+import net.conczin.mca.server.world.data.BuildingScanResult;
 import net.conczin.mca.server.world.data.Village;
 import net.conczin.mca.server.world.data.VillageManager;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -26,19 +28,49 @@ import java.util.Optional;
 public abstract class VillageManagerMixin {
     @Shadow
     @Final
-    private ServerWorld world;
+    private ServerLevel world;
 
-    @Inject(method = "processBuilding(Lnet/minecraft/util/math/BlockPos;ZZ)Lnet/conczin/mca/server/world/data/Building$validationResult;", at = @At("HEAD"), cancellable = true, remap = true)
-    private void mcavie$drawnBuildings(BlockPos pos, boolean enforce, boolean strictScan, CallbackInfoReturnable<Building.validationResult> cir) {
-        Optional<Village> village = ((VillageManager) (Object) this).findNearestVillage(pos, Village.MERGE_MARGIN);
-        if (village.isEmpty()) {
-            return;
-        }
-        Identifier blockId = Registries.BLOCK.getId(world.getBlockState(pos).getBlock());
+    @Shadow
+    private static BuildingScanResult failedRoom(Building.validationResult result, BlockPos pos, Village village) {
+        throw new AssertionError();
+    }
+
+    /** Bloc signalé dans un bâtiment dessiné : on recompte sa forme au lieu de détecter une nouvelle structure. */
+    @Inject(method = "processBuilding(Lnet/minecraft/core/BlockPos;)Lnet/conczin/mca/server/world/data/Building$validationResult;", at = @At("HEAD"), cancellable = true, remap = true)
+    private void mcavie$drawnBuildings(BlockPos pos, CallbackInfoReturnable<Building.validationResult> cir) {
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(world.getBlockState(pos).getBlock());
         for (BuildingType bt : BuildingTypes.getInstance()) {
             if (bt.grouped() && bt.matchesBlock(blockId)) {
                 return;
             }
+        }
+        if (mcavie$rescanDrawn(pos, false) != null) {
+            cir.setReturnValue(Building.validationResult.SUCCESS);
+        }
+    }
+
+    @Inject(method = "analyzeBuildingAddition(Lnet/minecraft/core/BlockPos;Z)Lnet/conczin/mca/server/world/data/BuildingScanResult;", at = @At("HEAD"), cancellable = true, remap = true)
+    private void mcavie$drawnAddition(BlockPos pos, boolean reportedSource, CallbackInfoReturnable<BuildingScanResult> cir) {
+        Village village = mcavie$rescanDrawn(pos, true);
+        if (village != null) {
+            cir.setReturnValue(failedRoom(Building.validationResult.IDENTICAL, pos, village));
+        }
+    }
+
+    /** La mise à jour complète de MCA ne parcourt que ses structures. */
+    @Inject(method = "fullScan", at = @At("RETURN"))
+    private void mcavie$fullScan(Village village, CallbackInfoReturnable<Building.validationResult> cir) {
+        if (village != null) {
+            mcavie$rescan(village, village.getBuildings().values().stream().filter(b -> BuildingShape.of(b) != null).toList(), true);
+        }
+    }
+
+    /** Village du bâtiment dessiné qui contient ce point (recompté au besoin), sinon null. */
+    @Unique
+    private Village mcavie$rescanDrawn(BlockPos pos, boolean enforce) {
+        Optional<Village> village = ((VillageManager) (Object) this).findNearestVillage(pos, 64);
+        if (village.isEmpty()) {
+            return null;
         }
         List<Building> drawn = new ArrayList<>();
         for (Building b : village.get().getBuildings().values()) {
@@ -47,14 +79,23 @@ public abstract class VillageManagerMixin {
             }
         }
         if (drawn.isEmpty()) {
-            return;
+            return null;
         }
+        mcavie$rescan(village.get(), drawn, enforce);
+        return village.get();
+    }
+
+    @Unique
+    private void mcavie$rescan(Village village, List<Building> drawn, boolean enforce) {
         for (Building b : drawn) {
-            if ((enforce || world.getTime() - b.getLastScan() > Building.SCAN_COOLDOWN) && b.validateBuilding(world, java.util.Set.of()) != Building.validationResult.SUCCESS) {
-                village.get().removeBuilding(b.getId());
+            if ((enforce || world.getGameTime() - b.getLastScan() > Building.SCAN_COOLDOWN)
+                    && ((BuildingShape.Holder) b).mcavie$scanShape(world) != Building.validationResult.SUCCESS) {
+                village.removeBuilding(b.getId());
             }
         }
-        ((VillageManager) (Object) this).markDirty();
-        cir.setReturnValue(Building.validationResult.SUCCESS);
+        if (!drawn.isEmpty()) {
+            village.calculateDimensions();
+            ((VillageManager) (Object) this).setDirty();
+        }
     }
 }

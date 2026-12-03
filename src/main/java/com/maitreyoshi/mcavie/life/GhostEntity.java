@@ -1,39 +1,42 @@
 package com.maitreyoshi.mcavie.life;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 import net.conczin.mca.server.world.data.VillageManager;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /** Fantôme d'un défunt : se promène la nuit autour de son autel, intouchable, et s'efface à l'aube. */
-public class GhostEntity extends PathAwareEntity {
-    private static final TrackedData<NbtCompound> LOOK = DataTracker.registerData(GhostEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
+public class GhostEntity extends PathfinderMob {
+    private static final EntityDataAccessor<String> LOOK = SynchedEntityData.defineId(GhostEntity.class, EntityDataSerializers.STRING);
+    @Nullable
+    private CompoundTag lookCache;
+    private String lookCacheKey = "";
     public static final int RANGE = 48;
     private static final int TALKS = 18;
     private static final int ALONE = 18;
@@ -47,13 +50,13 @@ public class GhostEntity extends PathAwareEntity {
     private static final int SEEN_RANGE = 10;
     private static final long SEEN_GAP = 3600L;
     private static final java.util.Map<UUID, Long> SEEN = new java.util.HashMap<>();
-    private static final SoundEvent[] WHISPERS = {SoundEvents.ENTITY_VILLAGER_AMBIENT, SoundEvents.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM,
-            SoundEvents.ENTITY_WANDERING_TRADER_AMBIENT, SoundEvents.PARTICLE_SOUL_ESCAPE};
+    private static final SoundEvent[] WHISPERS = {SoundEvents.VILLAGER_AMBIENT, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM,
+            SoundEvents.WANDERING_TRADER_AMBIENT, SoundEvents.SOUL_ESCAPE.value()};
 
     @Nullable
-    private Vec3d drift;
+    private Vec3 drift;
     @Nullable
-    private Vec3d lastSpot;
+    private Vec3 lastSpot;
     @Nullable
     private String reply;
     private int replyAt;
@@ -73,99 +76,107 @@ public class GhostEntity extends PathAwareEntity {
     @Nullable
     public Object clientBody;
     @Nullable
-    public NbtCompound clientLook;
+    public CompoundTag clientLook;
 
-    public GhostEntity(EntityType<? extends GhostEntity> type, World world) {
+    public GhostEntity(EntityType<? extends GhostEntity> type, Level world) {
         super(type, world);
         setInvulnerable(true);
         setSilent(true);
-        setStepHeight(1.0f); // franchit les marches du terrain sur le chemin du village
     }
 
-    public static DefaultAttributeContainer.Builder createAttributes() {
-        return MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.5).add(EntityAttributes.GENERIC_MAX_HEALTH, 20);
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.5).add(Attributes.MAX_HEALTH, 20).add(Attributes.STEP_HEIGHT, 1.0);
     }
 
-    void setup(NbtCompound look, UUID person, BlockPos altar) {
+    void setup(CompoundTag look, UUID person, BlockPos altar) {
         this.person = person;
         this.altar = altar;
-        dataTracker.set(LOOK, look);
-        setPositionTarget(altar, RANGE);
+        entityData.set(LOOK, look.toString());
+        restrictTo(altar, RANGE);
     }
 
-    public NbtCompound look() {
-        return dataTracker.get(LOOK);
+    public CompoundTag look() {
+        String snbt = entityData.get(LOOK);
+        if (lookCache == null || !snbt.equals(lookCacheKey)) {
+            try {
+                lookCache = snbt.isEmpty() ? new CompoundTag() : net.minecraft.nbt.TagParser.parseTag(snbt);
+            } catch (Exception e) {
+                lookCache = new CompoundTag();
+            }
+            lookCacheKey = snbt;
+        }
+        return lookCache;
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        dataTracker.startTracking(LOOK, new NbtCompound());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(LOOK, "");
     }
 
     @Override
-    protected void initGoals() {
-        goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 6));
-        goalSelector.add(4, new LookAroundGoal(this));
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.FloatGoal(this));
+        goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6));
+        goalSelector.addGoal(4, new RandomLookAroundGoal(this));
     }
 
     @Override
     public void tick() {
         super.tick();
-        World world = getWorld();
-        if (world.isClient) {
+        Level world = level();
+        if (world.isClientSide()) {
             if (random.nextInt(12) == 0) {
-                world.addParticle(ParticleTypes.WHITE_ASH, getParticleX(0.6), getRandomBodyY(), getParticleZ(0.6), 0, 0.02, 0);
+                world.addParticle(ParticleTypes.WHITE_ASH, getRandomX(0.6), getRandomY(), getRandomZ(0.6), 0, 0.02, 0);
             }
             return;
         }
-        ServerWorld server = (ServerWorld) world;
-        if (age == 1) {
-            server.spawnParticles(ParticleTypes.SOUL, getX(), getBodyY(0.5), getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+        ServerLevel server = (ServerLevel) world;
+        if (tickCount == 1) {
+            server.sendParticles(ParticleTypes.SOUL, getX(), getY(0.5), getZ(), 12, 0.3, 0.6, 0.3, 0.02);
         }
         if (isBabyGhost()) {
-            // bébé : reste assis au sol, ne parle pas, fait ses petits bruits de bébé MCA
             if (random.nextInt(300) == 0) {
-                server.playSound(null, getX(), getEyeY(), getZ(), net.conczin.mca.SoundsMCA.VILLAGER_BABY_LAUGH.get(), SoundCategory.NEUTRAL,
+                server.playSound(null, getX(), getEyeY(), getZ(), net.conczin.mca.registry.SoundsMCA.VILLAGER_BABY_LAUGH, SoundSource.NEUTRAL,
                         0.4f, 0.8f + random.nextFloat() * 0.2f);
             }
         } else {
             hover();
             tickVoice(server);
         }
-        if (age % 40 == 0) {
+        if (tickCount % 40 == 0) {
             frighten(server);
         }
-        if (age % 20 != 0) {
+        if (tickCount % 20 != 0) {
             return;
         }
-        boolean altarGone = altar == null || person == null || world.isChunkLoaded(altar)
+        boolean altarGone = altar == null || person == null || world.hasChunkAt(altar)
                 && !(world.getBlockEntity(altar) instanceof GhostAltarBlockEntity be && person.equals(be.person()));
         if (altarGone || !Ghosts.isNight(world)) {
-            ((ServerWorld) world).spawnParticles(ParticleTypes.SOUL, getX(), getBodyY(0.5), getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+            ((ServerLevel) world).sendParticles(ParticleTypes.SOUL, getX(), getY(0.5), getZ(), 12, 0.3, 0.6, 0.3, 0.02);
             discard();
         }
     }
 
     /** Défunt mort au stade bébé MCA (d'après l'âge gardé dans son apparence). */
     public boolean isBabyGhost() {
-        NbtCompound look = look();
-        return look.contains("Age") && net.conczin.mca.entity.ai.relationship.AgeState.byCurrentAge(look.getInt("Age"))
+        CompoundTag look = look();
+        return look.contains("Age") && net.conczin.mca.entity.ai.relationship.AgeState.byCurrentAge(com.maitreyoshi.mcavie.util.Nbt.getInt(look, "Age", 0))
                 == net.conczin.mca.entity.ai.relationship.AgeState.BABY;
     }
 
-    private void tickVoice(ServerWorld server) {
+    private void tickVoice(ServerLevel server) {
         if (random.nextInt(240) == 0) {
-            server.playSound(null, getX(), getEyeY(), getZ(), WHISPERS[random.nextInt(WHISPERS.length)], SoundCategory.NEUTRAL,
+            server.playSound(null, getX(), getEyeY(), getZ(), WHISPERS[random.nextInt(WHISPERS.length)], SoundSource.NEUTRAL,
                     0.35f, 0.45f + random.nextFloat() * 0.2f);
         }
-        if (reply != null && age >= replyAt) {
+        if (reply != null && tickCount >= replyAt) {
             say(server, reply);
             reply = null;
         }
-        if (age % 20 == 0 && reply == null) {
-            PlayerEntity near = server.getClosestPlayer(this, 5);
-            if (near != null && !near.isSpectator() && greeted.add(near.getUuid())) {
+        if (tickCount % 20 == 0 && reply == null) {
+            Player near = server.getNearestPlayer(this, 5);
+            if (near != null && !near.isSpectator() && greeted.add(near.getUUID())) {
                 say(server, "mca_vie.ghost.player." + random.nextInt(PLAYER_LINES));
                 talkCooldown = Math.max(talkCooldown, 300);
                 return;
@@ -183,47 +194,54 @@ public class GhostEntity extends PathAwareEntity {
             return;
         }
         // bloqué (mur plein, falaise) : on change de destination
-        if (age % 40 == 0) {
-            if (drift != null && lastSpot != null && lastSpot.squaredDistanceTo(getPos()) < 0.1) {
+        if (tickCount % 40 == 0) {
+            if (drift != null && lastSpot != null && lastSpot.distanceToSqr(position()) < 0.1) {
                 drift = null;
             }
-            lastSpot = getPos();
+            lastSpot = position();
         }
-        if (drift == null || drift.squaredDistanceTo(getX(), drift.y, getZ()) < 1.5 || random.nextInt(600) == 0) {
+        if (drift == null || drift.distanceToSqr(getX(), drift.y, getZ()) < 1.5 || random.nextInt(600) == 0) {
             drift = random.nextInt(3) == 0 ? null : destination();
             if (drift == null) {
-                getMoveControl().moveTo(getX(), getY(), getZ(), 0);
+                getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
                 return;
             }
         }
-        if (age % 20 == 0 || !getMoveControl().isMoving()) {
-            getMoveControl().moveTo(drift.x, drift.y, drift.z, 0.6);
+        if (tickCount % 20 == 0 || !getMoveControl().hasWanted()) {
+            getMoveControl().setWantedPosition(drift.x, drift.y, drift.z, 0.6);
         }
     }
 
-    private Text name() {
-        String json = look().getString("CustomName");
-        Text name = json.isEmpty() ? null : Text.Serializer.fromJson(json);
-        return name == null ? Text.translatable("entity.mca_vie.ghost") : name;
+    private Component name() {
+        String json = com.maitreyoshi.mcavie.util.Nbt.getString(look(), "CustomName", "");
+        Component name = null;
+        if (!json.isEmpty()) {
+            try {
+                name = Component.Serializer.fromJson(json, net.minecraft.core.RegistryAccess.EMPTY);
+            } catch (RuntimeException e) {
+                name = null;
+            }
+        }
+        return name == null ? Component.translatable("entity.mca_vie.ghost") : name;
     }
 
-    private void say(ServerWorld world, String key) {
-        Text line = Text.empty().append(Text.literal("   ").styled(st -> st.withInsertion(com.maitreyoshi.mcavie.social.SocialConversation.HEAD_MARKER + getId() + ":" + getUuid())))
-                .append(Text.translatable("mca_vie.ghost.line", name(), Text.translatable(key)).formatted(Formatting.GRAY, Formatting.ITALIC));
-        world.getPlayers(p -> p.squaredDistanceTo(this) < 16 * 16).forEach(p -> p.sendMessage(line));
-        world.playSound(null, getX(), getEyeY(), getZ(), WHISPERS[random.nextInt(WHISPERS.length)], SoundCategory.NEUTRAL, 0.3f, 0.5f);
+    private void say(ServerLevel world, String key) {
+        Component line = Component.empty().append(Component.literal("   ").withStyle(st -> st.withInsertion(com.maitreyoshi.mcavie.social.SocialConversation.HEAD_MARKER + getId() + ":" + getUUID())))
+                .append(Component.translatable("mca_vie.ghost.line", name(), Component.translatable(key)).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        world.getPlayers(p -> p.distanceToSqr(this) < 16 * 16).forEach(p -> p.sendSystemMessage(line));
+        world.playSound(null, getX(), getEyeY(), getZ(), WHISPERS[random.nextInt(WHISPERS.length)], SoundSource.NEUTRAL, 0.3f, 0.5f);
     }
 
-    private void talk(ServerWorld world) {
+    private void talk(ServerLevel world) {
         talkCooldown = 600 + random.nextInt(900);
-        if (world.getPlayers(p -> p.squaredDistanceTo(this) < 16 * 16).isEmpty()) {
+        if (world.getPlayers(p -> p.distanceToSqr(this) < 16 * 16).isEmpty()) {
             return;
         }
-        GhostEntity other = world.getEntitiesByClass(GhostEntity.class, getBoundingBox().expand(10), g -> g != this && g.reply == null && !g.isBabyGhost())
+        GhostEntity other = world.getEntitiesOfClass(GhostEntity.class, getBoundingBox().inflate(10), g -> g != this && g.reply == null && !g.isBabyGhost())
                 .stream().findAny().orElse(null);
         if (other == null) {
             BlockPos spot = place >= 0 && anchors != null ? anchors[place] : null;
-            if (spot != null && spot.getSquaredDistance(getPos()) < 14 * 14 && random.nextBoolean()) {
+            if (spot != null && spot.distToCenterSqr(position()) < 14 * 14 && random.nextBoolean()) {
                 say(world, "mca_vie.ghost.place." + PLACES[place] + "." + random.nextInt(PLACE_LINES));
                 return;
             }
@@ -232,34 +250,34 @@ public class GhostEntity extends PathAwareEntity {
         }
         int n = random.nextInt(TALKS);
         say(world, "mca_vie.ghost.talk." + n + ".a");
-        getLookControl().lookAt(other);
-        other.getLookControl().lookAt(this);
+        getLookControl().setLookAt(other);
+        other.getLookControl().setLookAt(this);
         other.reply = "mca_vie.ghost.talk." + n + ".b";
-        other.replyAt = other.age + 50 + random.nextInt(30);
+        other.replyAt = other.tickCount + 50 + random.nextInt(30);
         other.talkCooldown = Math.max(other.talkCooldown, 400);
     }
 
-    public static boolean natural(net.minecraft.block.BlockState state) {
-        return state.isIn(net.minecraft.registry.tag.BlockTags.BASE_STONE_OVERWORLD) || state.isIn(net.minecraft.registry.tag.BlockTags.DIRT)
-                || state.isIn(net.minecraft.registry.tag.BlockTags.SAND) || state.isIn(net.minecraft.registry.tag.BlockTags.BASE_STONE_NETHER)
-                || state.isIn(net.minecraft.registry.tag.BlockTags.NYLIUM) || state.isIn(net.minecraft.registry.tag.BlockTags.SNOW)
-                || state.isIn(net.minecraft.registry.tag.BlockTags.ICE) || state.isIn(net.minecraft.registry.tag.BlockTags.TERRACOTTA)
-                || state.isOf(net.minecraft.block.Blocks.GRAVEL) || state.isOf(net.minecraft.block.Blocks.CLAY) || state.isOf(net.minecraft.block.Blocks.BEDROCK)
-                || state.isOf(net.minecraft.block.Blocks.SANDSTONE) || state.isOf(net.minecraft.block.Blocks.RED_SANDSTONE)
-                || state.isIn(net.minecraft.registry.tag.BlockTags.COAL_ORES) || state.isIn(net.minecraft.registry.tag.BlockTags.IRON_ORES)
-                || state.isIn(net.minecraft.registry.tag.BlockTags.COPPER_ORES);
+    public static boolean natural(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || state.is(net.minecraft.tags.BlockTags.DIRT)
+                || state.is(net.minecraft.tags.BlockTags.SAND) || state.is(net.minecraft.tags.BlockTags.BASE_STONE_NETHER)
+                || state.is(net.minecraft.tags.BlockTags.NYLIUM) || state.is(net.minecraft.tags.BlockTags.SNOW)
+                || state.is(net.minecraft.tags.BlockTags.ICE) || state.is(net.minecraft.tags.BlockTags.TERRACOTTA)
+                || state.is(net.minecraft.world.level.block.Blocks.GRAVEL) || state.is(net.minecraft.world.level.block.Blocks.CLAY) || state.is(net.minecraft.world.level.block.Blocks.BEDROCK)
+                || state.is(net.minecraft.world.level.block.Blocks.SANDSTONE) || state.is(net.minecraft.world.level.block.Blocks.RED_SANDSTONE)
+                || state.is(net.minecraft.tags.BlockTags.COAL_ORES) || state.is(net.minecraft.tags.BlockTags.IRON_ORES)
+                || state.is(net.minecraft.tags.BlockTags.COPPER_ORES);
     }
 
     /** Les lieux de sa vie : sa maison, son travail, le centre du village. */
-    private BlockPos[] anchors(ServerWorld server) {
+    private BlockPos[] anchors(ServerLevel server) {
         if (anchors == null) {
             net.conczin.mca.server.world.data.Village village = VillageManager.get(server).findNearestVillage(altar, 0).orElse(null);
             BlockPos home = spot(Ghosts.HOME);
-            if (home == null || home.getSquaredDistance(altar) > 64 * 64) {
+            if (home == null || home.distSqr(altar) > 64 * 64) {
                 home = altar;
             }
             BlockPos work = spot(Ghosts.WORK);
-            if (work != null && work.getSquaredDistance(home) > 128 * 128) {
+            if (work != null && work.distSqr(home) > 128 * 128) {
                 work = null;
             }
             BlockPos center = village == null ? null : new BlockPos(village.getCenter());
@@ -276,8 +294,8 @@ public class GhostEntity extends PathAwareEntity {
 
     /** Un point où il peut se tenir, autour d'un des lieux de sa vie ; null si rien trouvé. */
     @Nullable
-    private Vec3d destination() {
-        if (!(getWorld() instanceof ServerWorld server)) {
+    private Vec3 destination() {
+        if (!(level() instanceof ServerLevel server)) {
             return null;
         }
         BlockPos[] spots = anchors(server);
@@ -299,11 +317,11 @@ public class GhostEntity extends PathAwareEntity {
         }
         place = pick;
         BlockPos anchor = spots[pick];
-        int feet = net.minecraft.util.math.MathHelper.floor(getY() + 0.01);
+        int feet = net.minecraft.util.Mth.floor(getY() + 0.01);
         for (int tries = 0; tries < 10; tries++) {
             int x = anchor.getX() - AROUND + random.nextInt(AROUND * 2 + 1);
             int z = anchor.getZ() - AROUND + random.nextInt(AROUND * 2 + 1);
-            if (!getWorld().isChunkLoaded(new BlockPos(x, feet, z))) {
+            if (!level().hasChunkAt(new BlockPos(x, feet, z))) {
                 continue;
             }
             // d'abord à la hauteur du lieu (étages, rues), puis à la sienne, sinon à la surface
@@ -311,42 +329,42 @@ public class GhostEntity extends PathAwareEntity {
                 for (int dy : new int[]{0, 1, -1, 2, -2, 3, -3}) {
                     BlockPos p = new BlockPos(x, base + dy, z);
                     if (standable(p)) {
-                        return Vec3d.ofBottomCenter(p);
+                        return Vec3.atBottomCenterOf(p);
                     }
                 }
             }
-            BlockPos top = getWorld().getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+            BlockPos top = level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
             if (standable(top)) {
-                return Vec3d.ofBottomCenter(top);
+                return Vec3.atBottomCenterOf(top);
             }
         }
         return null;
     }
 
     /** Les vivants réveillés qui le voient : peur et fuite, ou émotion pour ses proches. */
-    private void frighten(ServerWorld server) {
+    private void frighten(ServerLevel server) {
         if (person == null) {
             return;
         }
-        long now = server.getTime();
-        for (net.conczin.mca.entity.VillagerEntityMCA villager : server.getEntitiesByClass(net.conczin.mca.entity.VillagerEntityMCA.class,
-                getBoundingBox().expand(SEEN_RANGE), v -> v.isAlive() && !v.isSleeping() && !v.isBaby() && v.canSee(this))) {
-            Long last = SEEN.get(villager.getUuid());
+        long now = server.getGameTime();
+        for (net.conczin.mca.entity.VillagerEntityMCA villager : server.getEntitiesOfClass(net.conczin.mca.entity.VillagerEntityMCA.class,
+                getBoundingBox().inflate(SEEN_RANGE), v -> v.isAlive() && !v.isSleeping() && !v.isBaby() && v.hasLineOfSight(this))) {
+            Long last = SEEN.get(villager.getUUID());
             if (last != null && now - last < SEEN_GAP) {
                 continue;
             }
-            SEEN.put(villager.getUuid(), now);
-            villager.getLookControl().lookAt(this);
-            if (family(server).contains(villager.getUuid())) {
+            SEEN.put(villager.getUUID(), now);
+            villager.getLookControl().setLookAt(this);
+            if (family(server).contains(villager.getUUID())) {
                 com.maitreyoshi.mcavie.social.SocialConversation.remark(server, villager,
-                        Text.translatable("chat.mca_vie.ghost_seen.family." + random.nextInt(FAMILY_LINES), name()));
+                        Component.translatable("chat.mca_vie.ghost_seen.family." + random.nextInt(FAMILY_LINES), name()));
             } else {
                 com.maitreyoshi.mcavie.social.SocialConversation.remark(server, villager,
-                        Text.translatable("chat.mca_vie.ghost_seen.fear." + random.nextInt(FEAR_LINES), name()));
-                Vec3d away = net.minecraft.entity.ai.NoPenaltyTargeting.findFrom(villager, 12, 5, getPos());
+                        Component.translatable("chat.mca_vie.ghost_seen.fear." + random.nextInt(FEAR_LINES), name()));
+                Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(villager, 12, 5, position());
                 if (away != null) {
-                    villager.getBrain().remember(net.minecraft.entity.ai.brain.MemoryModuleType.WALK_TARGET,
-                            new net.minecraft.entity.ai.brain.WalkTarget(away, 0.9f, 1));
+                    villager.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+                            new net.minecraft.world.entity.ai.memory.WalkTarget(away, 0.9f, 1));
                 }
             }
             break;
@@ -356,10 +374,10 @@ public class GhostEntity extends PathAwareEntity {
         }
     }
 
-    private java.util.Set<UUID> family(ServerWorld server) {
+    private java.util.Set<UUID> family(ServerLevel server) {
         if (family == null) {
             java.util.Set<UUID> close = new java.util.HashSet<>();
-            net.conczin.mca.server.world.data.FamilyTree.get(server.getServer().getOverworld()).getOrEmpty(person).ifPresent(node -> {
+            net.conczin.mca.server.world.data.FamilyTree.get(server.getServer().overworld()).getOrEmpty(person).ifPresent(node -> {
                 close.addAll(node.children());
                 close.addAll(node.siblings());
                 node.getParents().forEach(parent -> close.add(parent.id()));
@@ -373,18 +391,18 @@ public class GhostEntity extends PathAwareEntity {
     }
 
     private boolean empty(BlockPos pos) {
-        World world = getWorld();
+        Level world = level();
         return world.getBlockState(pos).getCollisionShape(world, pos).isEmpty();
     }
 
     /** Pieds et tête libres, sol juste dessous (ou une marche plus bas). */
     private boolean standable(BlockPos feet) {
-        return empty(feet) && empty(feet.up()) && (!empty(feet.down()) || !empty(feet.down(2)));
+        return empty(feet) && empty(feet.above()) && (!empty(feet.below()) || !empty(feet.below(2)));
     }
 
-    private boolean openWithin(BlockPos column, net.minecraft.util.math.Direction dir) {
+    private boolean openWithin(BlockPos column, net.minecraft.core.Direction dir) {
         for (int k = 1; k <= 3; k++) {
-            if (standable(column.offset(dir, k))) {
+            if (standable(column.relative(dir, k))) {
                 return true;
             }
         }
@@ -398,17 +416,17 @@ public class GhostEntity extends PathAwareEntity {
      * Murs des bâtiments traversables seulement s'ils sont minces (2 blocs max) avec un espace libre de chaque côté ;
      * le sol sous ses pieds, le décor naturel et les masses pleines restent solides.
      */
-    public boolean passesThrough(net.minecraft.block.BlockState state, BlockPos pos) {
+    public boolean passesThrough(net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
         if (pos.getY() + 0.5 <= getY() || natural(state)) {
             return false;
         }
-        if (wallCacheAge != age) {
+        if (wallCacheAge != tickCount) {
             wallCache.clear();
-            wallCacheAge = age;
+            wallCacheAge = tickCount;
         }
         return wallCache.computeIfAbsent(pos.asLong(), key -> {
-            BlockPos column = new BlockPos(pos.getX(), net.minecraft.util.math.MathHelper.floor(getY() + 0.01), pos.getZ());
-            for (net.minecraft.util.math.Direction dir : new net.minecraft.util.math.Direction[]{net.minecraft.util.math.Direction.EAST, net.minecraft.util.math.Direction.SOUTH}) {
+            BlockPos column = new BlockPos(pos.getX(), net.minecraft.util.Mth.floor(getY() + 0.01), pos.getZ());
+            for (net.minecraft.core.Direction dir : new net.minecraft.core.Direction[]{net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.SOUTH}) {
                 if (openWithin(column, dir) && openWithin(column, dir.getOpposite())) {
                     return true;
                 }
@@ -418,13 +436,13 @@ public class GhostEntity extends PathAwareEntity {
     }
 
     @Override
-    public boolean isInsideWall() {
+    public boolean isInWall() {
         return false;
     }
 
     // Intouchable : on le traverse, on ne peut ni le frapper ni lui parler.
     @Override
-    public boolean canHit() {
+    public boolean isPickable() {
         return false;
     }
 
@@ -434,11 +452,11 @@ public class GhostEntity extends PathAwareEntity {
     }
 
     @Override
-    protected void pushAway(Entity entity) {
+    protected void doPush(Entity entity) {
     }
 
     @Override
-    protected void tickCramming() {
+    protected void pushEntities() {
     }
 
     @Override
@@ -447,38 +465,38 @@ public class GhostEntity extends PathAwareEntity {
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
-        return source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD) && super.damage(source, amount);
+    public boolean hurt(DamageSource source, float amount) {
+        return source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD) && super.hurt(source, amount);
     }
 
     @Override
-    protected ActionResult interactMob(PlayerEntity player, Hand hand) {
-        return ActionResult.PASS;
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        return InteractionResult.PASS;
     }
 
     @Override
-    public boolean canBeLeashedBy(PlayerEntity player) {
+    public boolean canBeLeashed() {
         return false;
     }
 
     @Override
-    public boolean canImmediatelyDespawn(double distanceSquared) {
+    public boolean removeWhenFarAway(double distanceSquared) {
         return false;
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource source) {
+    public boolean causeFallDamage(float fallDistance, float damageMultiplier, DamageSource source) {
         return false;
     }
 
     // Jamais sauvegardé : l'autel le fait revenir chaque nuit.
     @Override
-    public boolean saveNbt(NbtCompound nbt) {
+    public boolean save(CompoundTag output) {
         return false;
     }
 
     @Override
-    public boolean saveSelfNbt(NbtCompound nbt) {
+    public boolean saveAsPassenger(CompoundTag output) {
         return false;
     }
 }

@@ -5,23 +5,23 @@ import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.ServerPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
 import net.conczin.mca.network.c2s.GetVillageRequest;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 
 public final class VillageNetwork {
-    public static final Identifier WITHDRAW = MCAVie.id("treasury_withdraw");
-    public static final Identifier CONFIG = MCAVie.id("village_config");
-    public static final Identifier DECREE = MCAVie.id("village_decree");
-    public static final Identifier DEPOSIT = MCAVie.id("treasury_deposit");
-    public static final Identifier NATURE = MCAVie.id("tax_nature");
-    public static final Identifier ORDER = MCAVie.id("market_order");
-    public static final Identifier COLLECT = MCAVie.id("market_collect");
-    public static final Identifier JUDGE = MCAVie.id("justice_judge");
-    public static final Identifier MAP_REQUEST = MCAVie.id("plan_map_request");
-    public static final Identifier MAP_DATA = MCAVie.id("plan_map_data");
-    public static final Identifier MAP_DRAW = MCAVie.id("plan_map_draw");
-    public static final Identifier MAP_DRAW_RESULT = MCAVie.id("plan_map_draw_result");
-    public static final Identifier MAP_EDIT = MCAVie.id("plan_map_edit");
+    public static final ResourceLocation WITHDRAW = MCAVie.id("treasury_withdraw");
+    public static final ResourceLocation CONFIG = MCAVie.id("village_config");
+    public static final ResourceLocation DECREE = MCAVie.id("village_decree");
+    public static final ResourceLocation DEPOSIT = MCAVie.id("treasury_deposit");
+    public static final ResourceLocation NATURE = MCAVie.id("tax_nature");
+    public static final ResourceLocation ORDER = MCAVie.id("market_order");
+    public static final ResourceLocation COLLECT = MCAVie.id("market_collect");
+    public static final ResourceLocation JUDGE = MCAVie.id("justice_judge");
+    public static final ResourceLocation MAP_REQUEST = MCAVie.id("plan_map_request");
+    public static final ResourceLocation MAP_DATA = MCAVie.id("plan_map_data");
+    public static final ResourceLocation MAP_DRAW = MCAVie.id("plan_map_draw");
+    public static final ResourceLocation MAP_DRAW_RESULT = MCAVie.id("plan_map_draw_result");
+    public static final ResourceLocation MAP_EDIT = MCAVie.id("plan_map_edit");
 
     private VillageNetwork() {
     }
@@ -32,7 +32,7 @@ public final class VillageNetwork {
             int amount = buf.readInt();
             server.execute(() -> {
                 VillageEconomy.withdraw(player, villageId, amount);
-                new GetVillageRequest().receive(player);
+                new GetVillageRequest().handleServer(player);
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(DEPOSIT, (server, player, handler, buf, responseSender) -> {
@@ -40,7 +40,7 @@ public final class VillageNetwork {
             int amount = buf.readInt();
             server.execute(() -> {
                 VillageEconomy.deposit(player, villageId, amount);
-                new GetVillageRequest().receive(player);
+                new GetVillageRequest().handleServer(player);
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(NATURE, (server, player, handler, buf, responseSender) -> {
@@ -48,32 +48,32 @@ public final class VillageNetwork {
             int direction = buf.readInt();
             server.execute(() -> {
                 VillageEconomy.changeNature(player, villageId, direction);
-                new GetVillageRequest().receive(player);
+                new GetVillageRequest().handleServer(player);
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(ORDER, (server, player, handler, buf, responseSender) -> {
             int villageId = buf.readInt();
-            String item = buf.readString(128);
+            String item = buf.readUtf(128);
             int lots = buf.readInt();
             server.execute(() -> {
                 VillageMarket.order(player, villageId, item, lots);
-                new GetVillageRequest().receive(player);
+                new GetVillageRequest().handleServer(player);
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(COLLECT, (server, player, handler, buf, responseSender) -> {
             int villageId = buf.readInt();
             server.execute(() -> {
                 VillageMarket.collect(player, villageId);
-                new GetVillageRequest().receive(player);
+                new GetVillageRequest().handleServer(player);
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(JUDGE, (server, player, handler, buf, responseSender) -> {
             int villageId = buf.readInt();
-            java.util.UUID suspect = buf.readUuid();
+            java.util.UUID suspect = buf.readUUID();
             int verdict = buf.readInt();
             server.execute(() -> {
                 VillageJustice.judge(player, villageId, suspect, verdict);
-                new GetVillageRequest().receive(player);
+                new GetVillageRequest().handleServer(player);
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(DECREE, (server, player, handler, buf, responseSender) -> {
@@ -84,7 +84,7 @@ public final class VillageNetwork {
             }
             server.execute(() -> {
                 VillageDecrees.launch(player, villageId, decree);
-                new GetVillageRequest().receive(player);
+                new GetVillageRequest().handleServer(player);
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(MAP_REQUEST, (server, player, handler, buf, responseSender) -> {
@@ -94,12 +94,12 @@ public final class VillageNetwork {
                 if (!VillageConfig.get().terrainMap) {
                     return;
                 }
-                net.conczin.mca.server.world.data.VillageManager.get(player.getServerWorld()).getOrEmpty(villageId).ifPresent(village -> {
-                    TerrainMap.Data data = TerrainMap.request(player.getServerWorld(), player.getUuid(), village, layer);
+                net.conczin.mca.server.world.data.VillageManager.get(player.serverLevel()).getOrEmpty(villageId).ifPresent(village -> {
+                    TerrainMap.Data data = TerrainMap.request(player.serverLevel(), player.getUUID(), village, layer);
                     if (data == null) {
                         return;
                     }
-                    PacketByteBuf out = PacketByteBufs.create();
+                    FriendlyByteBuf out = PacketByteBufs.create();
                     out.writeInt(data.villageId());
                     out.writeInt(data.originX());
                     out.writeInt(data.originZ());
@@ -120,7 +120,7 @@ public final class VillageNetwork {
         ServerPlayNetworking.registerGlobalReceiver(MAP_DRAW, (server, player, handler, buf, responseSender) -> {
             int villageId = buf.readInt();
             boolean commit = buf.readBoolean();
-            String type = buf.readString(64);
+            String type = buf.readUtf(64);
             int count = buf.readVarInt();
             if (count < 1 || count > MapBuildings.MAX_RECTS) {
                 return;
@@ -132,16 +132,16 @@ public final class VillageNetwork {
             int layer = buf.isReadable() ? buf.readInt() : TerrainMap.SURFACE;
             server.execute(() -> {
                 MapBuildings.Result result = MapBuildings.draw(player, villageId, rects, commit, type, layer);
-                PacketByteBuf out = PacketByteBufs.create();
+                FriendlyByteBuf out = PacketByteBufs.create();
                 out.writeBoolean(result.ok());
                 out.writeBoolean(result.committed());
-                out.writeString(result.message());
-                out.writeString(result.detected());
+                out.writeUtf(result.message());
+                out.writeUtf(result.detected());
                 out.writeVarInt(result.types().size());
-                result.types().forEach(out::writeString);
+                result.types().forEach(out::writeUtf);
                 ServerPlayNetworking.send(player, MAP_DRAW_RESULT, out);
                 if (result.committed()) {
-                    new GetVillageRequest().receive(player);
+                    new GetVillageRequest().handleServer(player);
                 }
             });
         });
@@ -149,17 +149,17 @@ public final class VillageNetwork {
             int villageId = buf.readInt();
             int buildingId = buf.readInt();
             boolean remove = buf.readBoolean();
-            String type = buf.readString(64);
+            String type = buf.readUtf(64);
             server.execute(() -> {
                 String message = MapBuildings.edit(player, villageId, buildingId, remove, type);
-                player.sendMessage(net.minecraft.text.Text.translatable(message), true);
-                TerrainMap.forget(player.getServerWorld(), villageId);
-                new GetVillageRequest().receive(player);
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable(message), true);
+                TerrainMap.forget(player.serverLevel(), villageId);
+                new GetVillageRequest().handleServer(player);
             });
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            PacketByteBuf buf = PacketByteBufs.create();
-            buf.writeString(VillageConfig.get().toJson(), 1 << 20);
+            FriendlyByteBuf buf = PacketByteBufs.create();
+            buf.writeUtf(VillageConfig.get().toJson(), 1 << 20);
             sender.sendPacket(CONFIG, buf);
         });
     }

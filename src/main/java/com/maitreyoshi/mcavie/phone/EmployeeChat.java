@@ -18,21 +18,21 @@ import net.conczin.mca.entity.ai.relationship.RelationshipState;
 import net.conczin.mca.server.world.data.FamilyTree;
 import net.conczin.mca.server.world.data.FamilyTreeNode;
 import net.conczin.mca.server.world.data.Village;
-import net.minecraft.item.Item;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.registry.Registries;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableTextContent;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -46,9 +46,9 @@ import java.util.regex.Pattern;
 
 // Messagerie de l'appli Employés : réponses par mots-clés (EmployeeDialogues), ordres par texte, conséquences sur les cœurs.
 public final class EmployeeChat {
-    public static final Identifier REQUEST = MCAVie.id("employee_chat_request");
-    public static final Identifier SEND = MCAVie.id("employee_chat_send");
-    public static final Identifier LOG = MCAVie.id("employee_chat_log");
+    public static final ResourceLocation REQUEST = MCAVie.id("employee_chat_request");
+    public static final ResourceLocation SEND = MCAVie.id("employee_chat_send");
+    public static final ResourceLocation LOG = MCAVie.id("employee_chat_log");
     public static final int MAX_TEXT = 200;
     private static final int MAX_LOG = 30;
     private static final long SPAM_TICKS = 30;
@@ -69,7 +69,7 @@ public final class EmployeeChat {
 
     static void register() {
         ServerPlayNetworking.registerGlobalReceiver(REQUEST, (server, player, handler, buf, responseSender) -> {
-            UUID uuid = buf.readUuid();
+            UUID uuid = buf.readUUID();
             server.execute(() -> {
                 if (PhoneEmployees.allowed(player)) {
                     sendLog(player, uuid);
@@ -77,9 +77,9 @@ public final class EmployeeChat {
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(SEND, (server, player, handler, buf, responseSender) -> {
-            UUID uuid = buf.readUuid();
-            String text = buf.readString(MAX_TEXT);
-            String lang = buf.readString(16);
+            UUID uuid = buf.readUUID();
+            String text = buf.readUtf(MAX_TEXT);
+            String lang = buf.readUtf(16);
             server.execute(() -> {
                 if (!PhoneEmployees.allowed(player)) {
                     return;
@@ -100,51 +100,51 @@ public final class EmployeeChat {
         }
     }
 
-    private static NbtCompound chat(WorkRegistry.Record record) {
+    private static CompoundTag chat(WorkRegistry.Record record) {
         if (record.chat == null) {
-            record.chat = new NbtCompound();
+            record.chat = new CompoundTag();
         }
         return record.chat;
     }
 
-    private static void sendLog(ServerPlayerEntity player, UUID uuid) {
-        WorkRegistry.Record record = WorkRegistry.get(player.getServer()).get(uuid);
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeUuid(uuid);
-        NbtList log = record != null && player.getUuid().equals(record.employer) && record.chat != null
-                ? record.chat.getList("log", NbtElement.COMPOUND_TYPE) : new NbtList();
+    private static void sendLog(ServerPlayer player, UUID uuid) {
+        WorkRegistry.Record record = WorkRegistry.get(player.level().getServer()).get(uuid);
+        FriendlyByteBuf buf = PacketByteBufs.create();
+        buf.writeUUID(uuid);
+        ListTag log = record != null && player.getUUID().equals(record.employer) && record.chat != null
+                ? com.maitreyoshi.mcavie.util.Nbt.list(record.chat, "log", 10) : new ListTag();
         buf.writeVarInt(log.size());
         for (int i = 0; i < log.size(); i++) {
-            NbtCompound line = log.getCompound(i);
-            buf.writeBoolean(line.getBoolean("o"));
-            buf.writeString(line.getString("t"));
+            CompoundTag line = log.getCompound(i);
+            buf.writeBoolean(com.maitreyoshi.mcavie.util.Nbt.getBoolean(line, "o", false));
+            buf.writeUtf(com.maitreyoshi.mcavie.util.Nbt.getString(line, "t", ""));
         }
         ServerPlayNetworking.send(player, LOG, buf);
     }
 
-    public static List<Line> readLog(PacketByteBuf buf) {
+    public static List<Line> readLog(FriendlyByteBuf buf) {
         int size = buf.readVarInt();
         List<Line> lines = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
             boolean outgoing = buf.readBoolean();
-            String text = buf.readString();
+            String text = buf.readUtf();
             lines.add(new Line(outgoing, outgoing ? text : localize(text)));
         }
         return lines;
     }
 
     // le serveur dédié n'a pas les traductions : les noms traduisibles partent en jetons, résolus par le client
-    private static String token(Text text) {
-        return text.getContent() instanceof TranslatableTextContent content ? "{t:" + content.getKey() + "}" : text.getString();
+    private static String token(Component text) {
+        return text.getContents() instanceof TranslatableContents content ? "{t:" + content.getKey() + "}" : text.getString();
     }
 
     private static String localize(String text) {
-        return TOKEN.matcher(text).replaceAll(m -> Matcher.quoteReplacement(Text.translatable(m.group(1)).getString()));
+        return TOKEN.matcher(text).replaceAll(m -> Matcher.quoteReplacement(Component.translatable(m.group(1)).getString()));
     }
 
-    private static void log(NbtCompound chat, boolean outgoing, String text) {
-        NbtList log = chat.getList("log", NbtElement.COMPOUND_TYPE);
-        NbtCompound line = new NbtCompound();
+    private static void log(CompoundTag chat, boolean outgoing, String text) {
+        ListTag log = com.maitreyoshi.mcavie.util.Nbt.list(chat, "log", 10);
+        CompoundTag line = new CompoundTag();
         line.putBoolean("o", outgoing);
         line.putString("t", text);
         log.add(line);
@@ -154,34 +154,34 @@ public final class EmployeeChat {
         chat.put("log", log);
     }
 
-    private static void receive(ServerPlayerEntity player, UUID uuid, String raw, String lang) {
-        MinecraftServer server = player.getServer();
+    private static void receive(ServerPlayer player, UUID uuid, String raw, String lang) {
+        MinecraftServer server = player.level().getServer();
         WorkRegistry registry = WorkRegistry.get(server);
         WorkRegistry.Record record = registry.get(uuid);
-        if (record == null || !player.getUuid().equals(record.employer) || record.job == Job.NONE
+        if (record == null || !player.getUUID().equals(record.employer) || record.job == Job.NONE
                 || PhoneEmployees.isDead(server, uuid)) {
             return;
         }
         String text = raw.trim();
-        NbtCompound chat = chat(record);
+        CompoundTag chat = chat(record);
         EmployeeDialogues dialogues = EmployeeDialogues.get(lang);
-        long now = server.getOverworld().getTime();
+        long now = server.overworld().getGameTime();
         log(chat, true, text);
-        registry.markDirty();
+        registry.setDirty();
         if (dialogues == null) {
             return;
         }
         // la tension retombe avec le temps
-        long elapsed = now - chat.getLong("lastTime");
-        if (chat.getInt("tension") > 0 && elapsed > TENSION_DECAY_TICKS) {
-            chat.putInt("tension", Math.max(0, chat.getInt("tension") - (int) (elapsed / TENSION_DECAY_TICKS)));
+        long elapsed = now - com.maitreyoshi.mcavie.util.Nbt.getLong(chat, "lastTime", 0L);
+        if (com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "tension", 0) > 0 && elapsed > TENSION_DECAY_TICKS) {
+            chat.putInt("tension", Math.max(0, com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "tension", 0) - (int) (elapsed / TENSION_DECAY_TICKS)));
         }
         String normalized = EmployeeDialogues.normalize(text);
         // bouderie : messages ignorés jusqu'à la fin du blocage
-        long blocked = chat.getLong("blockedUntil");
+        long blocked = com.maitreyoshi.mcavie.util.Nbt.getLong(chat, "blockedUntil", 0L);
         if (blocked > now) {
             chat.putLong("lastTime", now);
-            if (!chat.getBoolean("blockNoticed")) {
+            if (!com.maitreyoshi.mcavie.util.Nbt.getBoolean(chat, "blockNoticed", false)) {
                 chat.putBoolean("blockNoticed", true);
                 answer(chat, "...");
             }
@@ -198,15 +198,15 @@ public final class EmployeeChat {
             return;
         }
         // anti-spam : trop rapide ou même message répété
-        boolean repeated = !normalized.isEmpty() && normalized.equals(chat.getString("lastText"));
+        boolean repeated = !normalized.isEmpty() && normalized.equals(com.maitreyoshi.mcavie.util.Nbt.getString(chat, "lastText", ""));
         if (elapsed < SPAM_TICKS || repeated) {
-            chat.putInt("spam", chat.getInt("spam") + 1);
+            chat.putInt("spam", com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "spam", 0) + 1);
         } else {
             chat.putInt("spam", 0);
         }
         chat.putLong("lastTime", now);
         chat.putString("lastText", normalized);
-        if (chat.getInt("spam") >= 3) {
+        if (com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "spam", 0) >= 3) {
             say(chat, dialogues, "spam", context);
             return;
         }
@@ -217,12 +217,12 @@ public final class EmployeeChat {
         EmployeeDialogues.Match match = dialogues.classify(normalized);
         String effect = match != null ? match.intent().effect() : "none";
         // confirmation de licenciement en attente
-        if (chat.getBoolean("fireAsk")) {
+        if (com.maitreyoshi.mcavie.util.Nbt.getBoolean(chat, "fireAsk", false)) {
             chat.putBoolean("fireAsk", false);
             if ("yes".equals(effect)) {
                 say(chat, dialogues, "fire_done", context);
                 String name = PhoneEmployees.dismiss(server, uuid, record);
-                player.sendMessage(Text.translatable("job.mca_vie.fired", name), true);
+                player.displayClientMessage(Component.translatable("job.mca_vie.fired", name), true);
                 return;
             }
             if ("no".equals(effect)) {
@@ -233,15 +233,15 @@ public final class EmployeeChat {
         EmployeeTopics.Topic topic = EmployeeTopics.analyze(normalized);
         if (topic != null && EmployeeTopics.ANAPHORA.equals(topic.subject())) {
             // « il a quel âge ? » : la personne dont on vient de parler
-            String lastSubject = chat.getString("lastSubject");
+            String lastSubject = com.maitreyoshi.mcavie.util.Nbt.getString(chat, "lastSubject", "");
             topic = EmployeeTopics.PERSONS.contains(lastSubject)
-                    ? new EmployeeTopics.Topic(lastSubject, topic.intent(), chat.getString("lastDetail"), false, true) : null;
+                    ? new EmployeeTopics.Topic(lastSubject, topic.intent(), com.maitreyoshi.mcavie.util.Nbt.getString(chat, "lastDetail", ""), false, true) : null;
         }
         if (topic != null && topicWins(topic, effect, normalized, dialogues)) {
             sayTopic(chat, dialogues, topic, context);
             return;
         }
-        if ("ask_you".equals(effect) && "topic".equals(chat.getString("lastIntent")) && normalized.split(" ").length <= 4) {
+        if ("ask_you".equals(effect) && "topic".equals(com.maitreyoshi.mcavie.util.Nbt.getString(chat, "lastIntent", "")) && normalized.split(" ").length <= 4) {
             say(chat, dialogues, "how_are_you", context);
             return;
         }
@@ -252,8 +252,8 @@ public final class EmployeeChat {
         String id = match.intent().id();
         // « pourquoi ? », « et toi ? » : suite du sujet précédent
         if (("ask_why".equals(effect) || "ask_you".equals(effect)) && normalized.split(" ").length <= 4) {
-            String follow = dialogues.followup(chat.getString("lastIntent"), "ask_why".equals(effect) ? "why" : "you",
-                    chat.getString("lastReply"), RANDOM);
+            String follow = dialogues.followup(com.maitreyoshi.mcavie.util.Nbt.getString(chat, "lastIntent", ""), "ask_why".equals(effect) ? "why" : "you",
+                    com.maitreyoshi.mcavie.util.Nbt.getString(chat, "lastReply", ""), RANDOM);
             if (follow != null) {
                 answer(chat, fill(follow, context));
                 return;
@@ -262,8 +262,8 @@ public final class EmployeeChat {
         switch (effect) {
             case "insult", "offensive", "threat" -> {
                 boolean strong = !"insult".equals(effect);
-                int tension = chat.getInt("tension") + (strong ? 2 : 1);
-                int streak = chat.getInt("streak") + 1;
+                int tension = com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "tension", 0) + (strong ? 2 : 1);
+                int streak = com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "streak", 0) + 1;
                 chat.putInt("tension", tension);
                 chat.putInt("streak", streak);
                 consequence(context, strong ? -6 : -3, strong ? -4 : -2);
@@ -272,7 +272,7 @@ public final class EmployeeChat {
                     chat.putInt("tension", 0);
                     chat.putInt("streak", 0);
                     String name = PhoneEmployees.dismiss(server, uuid, record);
-                    player.sendMessage(Text.translatable("msg.mca_vie.employee.resigned", name), true);
+                    player.displayClientMessage(Component.translatable("msg.mca_vie.employee.resigned", name), true);
                     return;
                 }
                 if (streak >= 4 || tension >= BLOCK_TENSION) {
@@ -286,7 +286,7 @@ public final class EmployeeChat {
             }
             case "apology" -> {
                 chat.putInt("streak", 0);
-                int tension = chat.getInt("tension");
+                int tension = com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "tension", 0);
                 if (tension > 0) {
                     chat.putInt("tension", Math.max(0, tension - 2));
                     consequence(context, 0, 1);
@@ -296,14 +296,14 @@ public final class EmployeeChat {
             }
             case "compliment", "thanks" -> {
                 chat.putInt("streak", 0);
-                chat.putInt("tension", Math.max(0, chat.getInt("tension") - 1));
+                chat.putInt("tension", Math.max(0, com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "tension", 0) - 1));
                 long day = PhoneEmployees.today(server);
-                if (chat.getLong("complDay") != day) {
+                if (com.maitreyoshi.mcavie.util.Nbt.getLong(chat, "complDay", 0L) != day) {
                     chat.putLong("complDay", day);
                     chat.putInt("complCount", 0);
                 }
-                if (now >= chat.getLong("complNext") && chat.getInt("complCount") < COMPLIMENTS_PER_DAY) {
-                    chat.putInt("complCount", chat.getInt("complCount") + 1);
+                if (now >= com.maitreyoshi.mcavie.util.Nbt.getLong(chat, "complNext", 0L) && com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "complCount", 0) < COMPLIMENTS_PER_DAY) {
+                    chat.putInt("complCount", com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "complCount", 0) + 1);
                     chat.putLong("complNext", now + COMPLIMENT_COOLDOWN);
                     consequence(context, 1, 1);
                 } else if ("compliment".equals(effect)) {
@@ -327,13 +327,13 @@ public final class EmployeeChat {
         say(chat, dialogues, id, context);
     }
 
-    private static void say(NbtCompound chat, EmployeeDialogues dialogues, String id, Context context) {
+    private static void say(CompoundTag chat, EmployeeDialogues dialogues, String id, Context context) {
         EmployeeLife life = EmployeeLife.get(context.lang);
         EmployeeLife.State state = context.life(chat);
         useWarmth(chat);
         EmployeeDialogues.Intent intent = dialogues.intent(id);
         boolean casual = intent != null && EmployeeLife.casual(id, intent.effect());
-        String last = chat.getString("lastReply");
+        String last = com.maitreyoshi.mcavie.util.Nbt.getString(chat, "lastReply", "");
         String contextual = life != null ? life.replace(id, casual, state, recent(chat), RANDOM) : null;
         String raw = contextual != null ? contextual : dialogues.reply(id, state.mood(), last, RANDOM);
         if (life != null && contextual == null && casual) {
@@ -361,7 +361,7 @@ public final class EmployeeChat {
         return other == null || !Set.of("insult", "offensive", "threat").contains(other.intent().effect());
     }
 
-    private static void sayTopic(NbtCompound chat, EmployeeDialogues dialogues, EmployeeTopics.Topic topic, Context context) {
+    private static void sayTopic(CompoundTag chat, EmployeeDialogues dialogues, EmployeeTopics.Topic topic, Context context) {
         EmployeeLife life = EmployeeLife.get(context.lang);
         EmployeeLife.State state = context.life(chat);
         useWarmth(chat);
@@ -371,7 +371,7 @@ public final class EmployeeChat {
             raw = life.relance(recent, RANDOM, state);
         }
         if (raw == null) {
-            raw = dialogues.reply("fallback", state.mood(), chat.getString("lastReply"), RANDOM);
+            raw = dialogues.reply("fallback", state.mood(), com.maitreyoshi.mcavie.util.Nbt.getString(chat, "lastReply", ""), RANDOM);
         }
         boolean declaration = Set.of("love", "miss", "likeme", "proposal").contains(topic.subject());
         if (declaration) {
@@ -384,12 +384,12 @@ public final class EmployeeChat {
         answer(chat, fill(raw, context));
     }
 
-    private static void useWarmth(NbtCompound chat) {
-        chat.putInt("warm", Math.max(0, chat.getInt("warm") - 1));
+    private static void useWarmth(CompoundTag chat) {
+        chat.putInt("warm", Math.max(0, com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "warm", 0) - 1));
     }
 
-    private static List<String> recent(NbtCompound chat) {
-        NbtList list = chat.getList("recent", NbtElement.STRING_TYPE);
+    private static List<String> recent(CompoundTag chat) {
+        ListTag list = com.maitreyoshi.mcavie.util.Nbt.list(chat, "recent", 8);
         List<String> out = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
             out.add(list.getString(i));
@@ -397,10 +397,10 @@ public final class EmployeeChat {
         return out;
     }
 
-    private static void answer(NbtCompound chat, String text) {
+    private static void answer(CompoundTag chat, String text) {
         chat.putString("lastReply", text);
-        NbtList recent = chat.getList("recent", NbtElement.STRING_TYPE);
-        recent.add(NbtString.of(text));
+        ListTag recent = com.maitreyoshi.mcavie.util.Nbt.list(chat, "recent", 8);
+        recent.add(StringTag.valueOf(text));
         while (recent.size() > 3) {
             recent.remove(0);
         }
@@ -423,34 +423,34 @@ public final class EmployeeChat {
         }
     }
 
-    private record Context(ServerPlayerEntity player, UUID uuid, WorkRegistry.Record record, @Nullable VillagerEntityMCA villager, String lang) {
-        EmployeeLife.State life(NbtCompound chat) {
-            MinecraftServer server = player.getServer();
-            int hour = (int) ((server.getOverworld().getTimeOfDay() + 6000) % 24000 / 1000);
+    private record Context(ServerPlayer player, UUID uuid, WorkRegistry.Record record, @Nullable VillagerEntityMCA villager, String lang) {
+        EmployeeLife.State life(CompoundTag chat) {
+            MinecraftServer server = player.level().getServer();
+            int hour = (int) ((server.overworld().getDayTime() + 6000) % 24000 / 1000);
             String part = EmployeeLife.partOfDay(hour);
             boolean working = villager != null ? WorkManager.isWorking(villager) : record.lastStatus >= 0;
             // PNJ non chargé : présumé endormi la nuit, sauf s'il travaillait à son dernier passage
             String activity = villager != null && villager.isSleeping() ? "sleeping" : working ? "working"
                     : villager == null && "night".equals(part) ? "sleeping" : "idle";
             int hearts = villager != null ? villager.getVillagerBrain().getMemoriesForPlayer(player).getHearts()
-                    : chat.contains("hearts") ? chat.getInt("hearts") : 20;
-            FamilyTree tree = FamilyTree.get(server.getOverworld());
+                    : chat.contains("hearts") ? com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "hearts", 0) : 20;
+            FamilyTree tree = FamilyTree.get(server.overworld());
             FamilyTreeNode node = tree.getOrEmpty(uuid).orElse(null);
             String kin = "";
             if (node != null) {
-                UUID self = player.getUuid();
+                UUID self = player.getUUID();
                 boolean promised = node.getRelationshipState() == RelationshipState.ENGAGED || node.getRelationshipState() == RelationshipState.PROMISED;
                 kin = node.partner().equals(self) ? (promised ? "fiance" : "spouse")
                         : node.father().equals(self) || node.mother().equals(self) ? "child"
                         : node.children().contains(self) ? "parent" : "";
             }
-            boolean warm = chat.getInt("warm") > 0 && chat.getInt("tension") < 2;
+            boolean warm = com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "warm", 0) > 0 && com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "tension", 0) < 2;
             String mood = warm ? "good" : EmployeeLife.adjustMood(mood(chat), EmployeeLife.State.relation(hearts, kin));
             return new EmployeeLife.State(activity, kin, hearts, part, record.job.name().toLowerCase(Locale.ROOT), mood, warm, profile(server, tree, node));
         }
 
         private EmployeeLife.Profile profile(MinecraftServer server, FamilyTree tree, @Nullable FamilyTreeNode node) {
-            ServerWorld world = server.getOverworld();
+            ServerLevel world = server.overworld();
             String weather = world.isThundering() ? "thunder" : world.isRaining() ? "rain" : "clear";
             String village = villager != null
                     ? villager.getResidency().getHomeVillage().map(Village::getName).orElse(null) : null;
@@ -489,9 +489,9 @@ public final class EmployeeChat {
                     birth == null ? null : LifeCycle.ageInYears(birth, today));
         }
 
-        String mood(NbtCompound chat) {
-            int value = villager != null ? villager.getVillagerBrain().getMoodValue() : chat.getInt("mood");
-            if (chat.getInt("tension") >= 2) {
+        String mood(CompoundTag chat) {
+            int value = villager != null ? villager.getVillagerBrain().getMoodValue() : com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "mood", 0);
+            if (com.maitreyoshi.mcavie.util.Nbt.getInt(chat, "tension", 0) >= 2) {
                 return "bad";
             }
             return value >= 5 ? "good" : value <= -5 ? "bad" : "neutral";
@@ -499,36 +499,36 @@ public final class EmployeeChat {
     }
 
     private static String fill(String source, Context c) {
-        boolean female = FamilyTree.get(c.player.getServer().getOverworld()).getOrEmpty(c.uuid)
+        boolean female = FamilyTree.get(c.player.level().getServer().overworld()).getOrEmpty(c.uuid)
                 .map(n -> n.gender() == Gender.FEMALE).orElse(false);
         String text = EmployeeLife.accord(source, female);
         if (!text.contains("{")) {
             return text;
         }
-        MinecraftServer server = c.player.getServer();
+        MinecraftServer server = c.player.level().getServer();
         WorkRegistry.Record r = c.record;
         String name = c.villager != null ? c.villager.getName().getString() : PhoneEmployees.nameOf(server, c.uuid, r);
-        BlockPos pos = c.villager != null ? c.villager.getBlockPos() : r.lastPos != null ? r.lastPos : r.center;
-        String dimension = c.villager != null ? c.villager.getWorld().getRegistryKey().getValue().toString()
+        BlockPos pos = c.villager != null ? c.villager.blockPosition() : r.lastPos != null ? r.lastPos : r.center;
+        String dimension = c.villager != null ? c.villager.level().dimension().location().toString()
                 : r.lastDimension != null ? r.lastDimension.toString() : "";
         String distance = "?";
-        if (pos != null && c.player.getWorld().getRegistryKey().getValue().toString().equals(dimension)) {
-            distance = String.valueOf((int) Math.sqrt(c.player.getBlockPos().getSquaredDistance(pos)));
+        if (pos != null && c.player.level().dimension().location().toString().equals(dimension)) {
+            distance = String.valueOf((int) Math.sqrt(c.player.blockPosition().distSqr(pos)));
         }
         float health = c.villager != null ? c.villager.getHealth() : r.lastHealth;
         float max = c.villager != null ? c.villager.getMaxHealth() : r.lastMaxHealth;
         int status = c.villager != null ? PhoneEmployees.statusOf(c.villager) : r.lastStatus;
-        long time = (server.getOverworld().getTimeOfDay() + 6000) % 24000;
-        FamilyTree tree = FamilyTree.get(server.getOverworld());
+        long time = (server.overworld().getDayTime() + 6000) % 24000;
+        FamilyTree tree = FamilyTree.get(server.overworld());
         FamilyTreeNode node = tree.getOrEmpty(c.uuid).orElse(null);
         String partner = node != null && !node.partner().equals(Util.NIL_UUID)
                 ? tree.getOrEmpty(node.partner()).map(FamilyTreeNode::getName).orElse("?")
-                : token(Text.translatable("gui.mca_vie.phone.employees.nobody"));
+                : token(Component.translatable("gui.mca_vie.phone.employees.nobody"));
         int children = node != null ? node.children().size() : 0;
         return text.replace("{joueur}", c.player.getName().getString())
                 .replace("{nom}", name)
                 .replace("{metier}", token(r.job.getName()))
-                .replace("{etat}", token(status < 0 ? Text.translatable("gui.mca_vie.phone.employees.resting")
+                .replace("{etat}", token(status < 0 ? Component.translatable("gui.mca_vie.phone.employees.resting")
                         : WorkStatus.byId(status).getText()))
                 .replace("{lieu}", pos != null ? pos.getX() + ", " + pos.getY() + ", " + pos.getZ() : "?")
                 .replace("{distance}", distance)
@@ -540,19 +540,19 @@ public final class EmployeeChat {
     }
 
     private static String harvest(MinecraftServer server, WorkRegistry.Record record) {
-        NbtCompound report = PhoneEmployees.report(server, record);
+        CompoundTag report = PhoneEmployees.report(server, record);
         if (report.isEmpty()) {
-            return token(Text.translatable("gui.mca_vie.phone.employees.report_none"));
+            return token(Component.translatable("gui.mca_vie.phone.employees.report_none"));
         }
-        List<String> keys = new ArrayList<>(report.getKeys());
-        keys.sort(Comparator.comparingInt(report::getInt).reversed());
+        List<String> keys = new ArrayList<>(report.getAllKeys());
+        keys.sort(Comparator.<String>comparingInt(k -> com.maitreyoshi.mcavie.util.Nbt.getInt(report, k, 0)).reversed());
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < Math.min(4, keys.size()); i++) {
-            Item item = Registries.ITEM.get(Identifier.tryParse(keys.get(i)));
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(keys.get(i)));
             if (b.length() > 0) {
                 b.append(", ");
             }
-            b.append(report.getInt(keys.get(i))).append(' ').append(token(item.getName()));
+            b.append(com.maitreyoshi.mcavie.util.Nbt.getInt(report, keys.get(i), 0)).append(' ').append(token(item.getName(new net.minecraft.world.item.ItemStack(item))));
         }
         return b.toString();
     }

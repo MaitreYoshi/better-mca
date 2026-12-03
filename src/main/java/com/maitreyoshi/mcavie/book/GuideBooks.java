@@ -2,21 +2,19 @@ package com.maitreyoshi.mcavie.book;
 
 import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.compat.Registration;
-import dev.architectury.registry.level.entity.trade.TradeRegistry;
 import net.conczin.mca.client.book.Book;
 import net.conczin.mca.client.book.pages.TextPage;
 import net.conczin.mca.client.book.pages.TitlePage;
 import net.conczin.mca.item.ExtendedWrittenBookItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.village.TradeOffer;
-import net.minecraft.village.TradeOffers;
-import net.minecraft.village.VillagerProfession;
-
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
 import java.util.function.Supplier;
 
 public final class GuideBooks {
@@ -30,25 +28,38 @@ public final class GuideBooks {
     }
 
     public static void register() {
-        Registration.register(RegistryKeys.ITEM, "memory_book",
-                () -> new ExtendedWrittenBookItem(new Item.Settings().maxCount(1), memoryBook()), item -> MEMORY_BOOK = item);
-        Registration.register(RegistryKeys.ITEM, "tombs_book",
-                () -> new ExtendedWrittenBookItem(new Item.Settings().maxCount(1), tombsBook()), item -> TOMBS_BOOK = item);
-        TradeOffers.Factory memory = sell(() -> MEMORY_BOOK);
-        TradeOffers.Factory tombs = sell(() -> TOMBS_BOOK);
-        TradeRegistry.registerVillagerTrade(VillagerProfession.CLERIC, 1, memory, tombs);
-        TradeRegistry.registerVillagerTrade(VillagerProfession.LIBRARIAN, 1, memory, tombs);
+        Registration.register(Registries.ITEM, "memory_book",
+                () -> new ExtendedWrittenBookItem(com.maitreyoshi.mcavie.compat.Registration.item("memory_book").stacksTo(1), memoryBook()), item -> MEMORY_BOOK = item);
+        Registration.register(Registries.ITEM, "tombs_book",
+                () -> new ExtendedWrittenBookItem(com.maitreyoshi.mcavie.compat.Registration.item("tombs_book").stacksTo(1), tombsBook()), item -> TOMBS_BOOK = item);
     }
 
-    private static TradeOffers.Factory sell(Supplier<Item> book) {
-        return (entity, random) -> new TradeOffer(new ItemStack(Items.EMERALD, 2), new ItemStack(book.get()), 12, 2, 0.05F);
+    /**
+     * Échanges vanilla en données depuis 26.x : clerc et bibliothécaire de niveau 1 proposent
+     * en plus chacun des deux livres avec une chance sur quatre (appelé par VillagerTradesMixin).
+     */
+    public static void addTrades(net.minecraft.world.entity.npc.Villager villager, net.minecraft.util.RandomSource random) {
+        var data = villager.getVillagerData();
+        if (data.getLevel() != 1 || !(data.getProfession() == VillagerProfession.CLERIC || data.getProfession() == VillagerProfession.LIBRARIAN)) {
+            return;
+        }
+        if (random.nextFloat() < 0.25F) {
+            villager.getOffers().add(sell(MEMORY_BOOK));
+        }
+        if (random.nextFloat() < 0.25F) {
+            villager.getOffers().add(sell(TOMBS_BOOK));
+        }
+    }
+
+    private static MerchantOffer sell(Item book) {
+        return new MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 2), new ItemStack(book), 12, 2, 0.05F);
     }
 
     private static Book memoryBook() {
-        return new Book("memory", Text.translatable(M + "author").formatted(Formatting.GRAY))
+        return new Book("memory", Component.translatable(M + "author").withStyle(ChatFormatting.GRAY))
                 .setBackground(MCAVie.id("textures/gui/books/happiness.png"))
                 .addPage(new TitlePage("item.mca_vie.memory_book", M + "author"))
-                .addPage(new TextPage("{\"translate\":\"" + M + "intro\"}"))
+                .addPage(new TextPage(Component.translatable(M + "intro")))
                 .addPage(new IllustratedPage(M + "build")
                         .recipe("mca_vie:ghost_altar",
                                 "minecraft:candle", "minecraft:gold_nugget", "minecraft:candle",
@@ -72,10 +83,10 @@ public final class GuideBooks {
     }
 
     private static Book tombsBook() {
-        return new Book("tombs", Text.translatable(T + "author").formatted(Formatting.GRAY))
+        return new Book("tombs", Component.translatable(T + "author").withStyle(ChatFormatting.GRAY))
                 .setBackground(MCAVie.id("textures/gui/books/happiness.png"))
                 .addPage(new TitlePage("item.mca_vie.tombs_book", T + "author"))
-                .addPage(new TextPage("{\"translate\":\"" + T + "intro\"}"))
+                .addPage(new TextPage(Component.translatable(T + "intro")))
                 .addPage(new IllustratedPage(T + "kinds")
                         .info("mca_vie:wooden_cross_tomb", T + "cross", "")
                         .info("mca_vie:stele_tomb", T + "stele", "")

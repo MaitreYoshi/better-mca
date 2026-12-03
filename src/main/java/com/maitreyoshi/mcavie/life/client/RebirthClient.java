@@ -4,29 +4,26 @@ import com.maitreyoshi.mcavie.compat.client.ClientPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.client.ClientPlayNetworking;
 import com.maitreyoshi.mcavie.compat.client.ClientTickEvents;
 import com.maitreyoshi.mcavie.life.Rebirth;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.option.Perspective;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import org.joml.Matrix4f;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 
 /** Côté client du mode génération : choix du corps à la réapparition, puis cinématique de réveil. */
 public final class RebirthClient {
-    public record Candidate(UUID id, String name, int generation, int years, boolean female, NbtCompound look) {
+    public record Candidate(UUID id, String name, int generation, int years, boolean female, CompoundTag look) {
     }
 
     @Nullable
@@ -39,7 +36,7 @@ public final class RebirthClient {
     private static String bodyName = "";
     private static boolean female;
     @Nullable
-    private static Perspective savedPerspective;
+    private static CameraType savedPerspective;
     private static float startYaw;
 
     private RebirthClient() {
@@ -50,13 +47,13 @@ public final class RebirthClient {
             int count = buf.readVarInt();
             List<Candidate> list = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
-                UUID id = buf.readUuid();
-                String name = buf.readString();
+                UUID id = buf.readUUID();
+                String name = buf.readUtf();
                 int generation = buf.readVarInt();
                 int years = buf.readVarInt();
                 boolean female = buf.readBoolean();
-                NbtCompound look = buf.readNbt();
-                list.add(new Candidate(id, name, generation, years, female, look == null ? new NbtCompound() : look));
+                CompoundTag look = buf.readNbt();
+                list.add(new Candidate(id, name, generation, years, female, look == null ? new CompoundTag() : look));
             }
             client.execute(() -> {
                 pending = list.isEmpty() ? null : list;
@@ -64,19 +61,19 @@ public final class RebirthClient {
             });
         });
         ClientPlayNetworking.registerGlobalReceiver(Rebirth.WAKE, (client, handler, buf, responseSender) -> {
-            String name = buf.readString();
+            String name = buf.readUtf();
             boolean cinematic = buf.readBoolean();
             boolean isFemale = buf.readBoolean();
             int generation = buf.isReadable() ? buf.readVarInt() : 0;
-            String fullName = buf.isReadable() ? buf.readString() : name;
+            String fullName = buf.isReadable() ? buf.readUtf() : name;
             int years = buf.isReadable() ? buf.readVarInt() : -1;
             client.execute(() -> {
                 chapter = generation > 0 ? (years >= 0
-                        ? Text.translatable("msg.mca_vie.rebirth.chapter", generation, fullName, years)
-                        : Text.translatable("msg.mca_vie.rebirth.chapter.no_age", generation, fullName)) : null;
+                        ? Component.translatable("msg.mca_vie.rebirth.chapter", generation, fullName, years)
+                        : Component.translatable("msg.mca_vie.rebirth.chapter.no_age", generation, fullName)) : null;
                 pending = null;
                 chosen = false;
-                if (client.currentScreen instanceof RebirthScreen) {
+                if (client.screen instanceof RebirthScreen) {
                     client.setScreen(null);
                 }
                 if (cinematic) {
@@ -86,7 +83,7 @@ public final class RebirthClient {
                 } else {
                     chapterTick = 0;
                     if (client.player != null) {
-                        client.player.sendMessage(Text.translatable("msg.mca_vie.rebirth.done", name), false);
+                        client.player.sendSystemMessage(Component.translatable("msg.mca_vie.rebirth.done", name));
                     }
                 }
             });
@@ -94,8 +91,8 @@ public final class RebirthClient {
         ClientPlayNetworking.registerGlobalReceiver(com.maitreyoshi.mcavie.life.PlayerAges.FINAL_SLEEP_OFFER, (client, handler, buf, responseSender) ->
                 client.execute(() -> {
                     finalSleep = true;
-                    if (client.currentScreen instanceof net.minecraft.client.gui.screen.SleepingChatScreen screen) {
-                        screen.resize(client, client.getWindow().getScaledWidth(), client.getWindow().getScaledHeight());
+                    if (client.screen instanceof net.minecraft.client.gui.screens.InBedChatScreen screen) {
+                        screen.resize(client, client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
                     }
                 }));
         ClientPlayNetworking.registerGlobalReceiver(com.maitreyoshi.mcavie.life.PlayerAges.ASK_AGE, (client, handler, buf, responseSender) ->
@@ -108,8 +105,8 @@ public final class RebirthClient {
                 }
                 generationMode = active;
                 // écran Destin déjà ouvert à la connexion : il se redessine avec ou sans la case Âge
-                if (client.currentScreen instanceof net.conczin.mca.client.gui.DestinyScreen screen) {
-                    screen.resize(client, client.getWindow().getScaledWidth(), client.getWindow().getScaledHeight());
+                if (client.screen instanceof net.conczin.mca.client.gui.DestinyScreen screen) {
+                    screen.resize(client, client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
                 }
             });
         });
@@ -149,7 +146,7 @@ public final class RebirthClient {
 
     /** Remplace le clic sur « Réapparaître » quand un choix de corps est possible. */
     public static boolean interceptRespawn() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if (pending == null || chosen) {
             return false;
         }
@@ -167,36 +164,38 @@ public final class RebirthClient {
         return wakeTick >= 0;
     }
 
-    private static void start(MinecraftClient client, String name) {
+    private static void start(Minecraft client, String name) {
         bodyName = name;
         wakeTick = 0;
-        savedPerspective = client.options.getPerspective();
-        client.options.setPerspective(Perspective.FIRST_PERSON);
+        savedPerspective = client.options.getCameraType();
+        client.options.setCameraType(CameraType.FIRST_PERSON);
         if (client.player != null) {
-            startYaw = client.player.getYaw();
+            startYaw = client.player.getYRot();
         }
     }
 
-    private static void stop(MinecraftClient client) {
+    private static void stop(Minecraft client) {
         if (wakeTick < 0) {
             return;
         }
         wakeTick = -1;
         if (savedPerspective != null) {
-            client.options.setPerspective(savedPerspective);
+            client.options.setCameraType(savedPerspective);
             savedPerspective = null;
         }
     }
 
-    private static void tick(MinecraftClient client) {
-        if (askAge && client.currentScreen == null && client.player != null && client.player.isAlive() && wakeTick < 0) {
+    private static void tick(Minecraft client) {
+        // l'écran Destin de MCA passe toujours avant : il contient déjà la case Âge
+        if (askAge && client.screen == null && client.player != null && client.player.isAlive() && wakeTick < 0
+                && !((com.maitreyoshi.mcavie.mixin.client.DestinyManagerAccessor) net.conczin.mca.MCAClient.getDestinyManager()).mcavie$openDestiny()) {
             askAge = false;
             client.setScreen(new AgeScreen());
         }
         if (finalSleep && (client.player == null || !client.player.isSleeping())) {
             finalSleep = false;
         }
-        if (client.currentScreen instanceof RebirthScreen && chosen && client.player != null && client.player.isAlive()) {
+        if (client.screen instanceof RebirthScreen && chosen && client.player != null && client.player.isAlive()) {
             client.setScreen(null);
         }
         if (chapterTick >= 0 && ++chapterTick >= CHAPTER_LENGTH) {
@@ -205,25 +204,25 @@ public final class RebirthClient {
         if (wakeTick < 0) {
             return;
         }
-        ClientPlayerEntity player = client.player;
-        if (player == null || player.isDead()) {
+        LocalPlayer player = client.player;
+        if (player == null || player.isDeadOrDying()) {
             stop(client);
             return;
         }
-        KeyBinding.unpressAll();
-        player.prevPitch = player.getPitch();
-        player.prevYaw = player.getYaw();
-        player.setPitch(pitchAt(wakeTick + 1));
-        player.setYaw(startYaw + yawAt(wakeTick + 1));
-        player.setHeadYaw(player.getYaw());
+        KeyMapping.releaseAll();
+        player.xRotO = player.getXRot();
+        player.yRotO = player.getYRot();
+        player.setXRot(pitchAt(wakeTick + 1));
+        player.setYRot(startYaw + yawAt(wakeTick + 1));
+        player.setYHeadRot(player.getYRot());
         switch (wakeTick) {
-            case 4, 24 -> sound(client, SoundEvents.ENTITY_WARDEN_HEARTBEAT, 0.55f, 0.6f);
-            case 40 -> sound(client, SoundEvents.ENTITY_PLAYER_BREATH, 0.75f, 0.5f);
-            case 80 -> sound(client, SoundEvents.ENTITY_PLAYER_BREATH, 0.9f, 0.7f);
-            case 112 -> sound(client, SoundEvents.ENTITY_PLAYER_BREATH, 1.0f, 0.9f);
-            case 140 -> sound(client, (female ? net.conczin.mca.SoundsMCA.VILLAGER_FEMALE_SURPRISE : net.conczin.mca.SoundsMCA.VILLAGER_MALE_SURPRISE).get(), 1.0f, 0.8f);
-            case 176 -> sound(client, (female ? net.conczin.mca.SoundsMCA.VILLAGER_FEMALE_SURPRISE : net.conczin.mca.SoundsMCA.VILLAGER_MALE_SURPRISE).get(), 0.9f, 0.5f);
-            case 204 -> sound(client, SoundEvents.ENTITY_PLAYER_BREATH, 1.1f, 0.5f);
+            case 4, 24 -> sound(client, SoundEvents.WARDEN_HEARTBEAT, 0.55f, 0.6f);
+            case 40 -> sound(client, SoundEvents.PLAYER_BREATH, 0.75f, 0.5f);
+            case 80 -> sound(client, SoundEvents.PLAYER_BREATH, 0.9f, 0.7f);
+            case 112 -> sound(client, SoundEvents.PLAYER_BREATH, 1.0f, 0.9f);
+            case 140 -> sound(client, (female ? net.conczin.mca.registry.SoundsMCA.VILLAGER_FEMALE_SURPRISE : net.conczin.mca.registry.SoundsMCA.VILLAGER_MALE_SURPRISE), 1.0f, 0.8f);
+            case 176 -> sound(client, (female ? net.conczin.mca.registry.SoundsMCA.VILLAGER_FEMALE_SURPRISE : net.conczin.mca.registry.SoundsMCA.VILLAGER_MALE_SURPRISE), 0.9f, 0.5f);
+            case 204 -> sound(client, SoundEvents.PLAYER_BREATH, 1.1f, 0.5f);
             default -> {
             }
         }
@@ -234,18 +233,18 @@ public final class RebirthClient {
         if (wakeTick >= LENGTH) {
             stop(client);
             if (chapter == null) {
-                client.inGameHud.setOverlayMessage(Text.translatable("msg.mca_vie.rebirth.done", bodyName), false);
+                client.gui.setOverlayMessage(Component.translatable("msg.mca_vie.rebirth.done", bodyName), false);
             }
         }
     }
 
-    private static void sound(MinecraftClient client, SoundEvent sound, float pitch, float volume) {
-        client.getSoundManager().play(PositionedSoundInstance.master(sound, pitch, volume));
+    private static void sound(Minecraft client, SoundEvent sound, float pitch, float volume) {
+        client.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }
 
     /** Passe de a à b entre t0 et t1, en douceur. */
     private static float ease(float t, float t0, float t1, float a, float b) {
-        return MathHelper.lerp(smooth((t - t0) / (t1 - t0)), a, b);
+        return Mth.lerp(smooth((t - t0) / (t1 - t0)), a, b);
     }
 
     /** Tête légèrement baissée, puis vers les mains, puis on la relève. */
@@ -313,10 +312,10 @@ public final class RebirthClient {
             return 0.55f * smooth((t - 76) / 16f);
         }
         if (t < 102) {
-            return MathHelper.lerp(smooth((t - 92) / 10f), 0.55f, 0.35f);
+            return Mth.lerp(smooth((t - 92) / 10f), 0.55f, 0.35f);
         }
         if (t < 126) {
-            return MathHelper.lerp(smooth((t - 102) / 24f), 0.35f, 1);
+            return Mth.lerp(smooth((t - 102) / 24f), 0.35f, 1);
         }
         return 1;
     }
@@ -337,24 +336,26 @@ public final class RebirthClient {
     }
 
     private static float smooth(float x) {
-        x = MathHelper.clamp(x, 0, 1);
+        x = Mth.clamp(x, 0, 1);
         return x * x * (3 - 2 * x);
     }
 
-    /** Paupières, voile sombre et nom du corps, en un seul tracé. Remplace le HUD pendant la cinématique. */
-    public static void render(DrawContext context, float tickDelta) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        int w = context.getScaledWindowWidth();
-        int h = context.getScaledWindowHeight();
+    private record Quad(float x1, float y1, float x2, float y2, int top, int bottom) {
+    }
+
+    /** Paupières, voile sombre et nom du corps. Remplace le HUD pendant la cinématique. */
+    public static void render(GuiGraphics context, float tickDelta) {
+        Minecraft client = Minecraft.getInstance();
+        int w = context.guiWidth();
+        int h = context.guiHeight();
         float t = wakeTick + tickDelta;
         float open = openness(t);
-        Matrix4f m = context.getMatrices().peek().getPositionMatrix();
-        VertexConsumer vc = context.getVertexConsumers().getBuffer(RenderLayer.getGui());
+        List<Quad> quads = new ArrayList<>();
 
-        float veil = t < 76 ? 0.75f : MathHelper.lerp(smooth((t - 76) / 90f), 0.75f, 0);
+        float veil = t < 76 ? 0.75f : Mth.lerp(smooth((t - 76) / 90f), 0.75f, 0);
         if (veil > 0.01f) {
             int c = (int) (veil * 255) << 24;
-            quad(vc, m, 0, 0, w, h, c, c);
+            quads.add(new Quad(0, 0, w, h, c, c));
         }
 
         // paupières en amande : plus fermées sur les côtés, bord adouci
@@ -369,23 +370,33 @@ public final class RebirthClient {
             float bottom = half + gap;
             float x2 = Math.min(w, x + strip);
             if (top > 0) {
-                quad(vc, m, x, 0, x2, top, 0xFF000000, 0xFF000000);
+                quads.add(new Quad(x, 0, x2, top, 0xFF000000, 0xFF000000));
             }
             if (bottom < h) {
-                quad(vc, m, x, bottom, x2, h, 0xFF000000, 0xFF000000);
+                quads.add(new Quad(x, bottom, x2, h, 0xFF000000, 0xFF000000));
             }
             if (gap > 0) {
-                quad(vc, m, x, top, x2, Math.min(half, top + soft), 0xFF000000, 0x00000000);
-                quad(vc, m, x, Math.max(half, bottom - soft), x2, bottom, 0x00000000, 0xFF000000);
+                quads.add(new Quad(x, top, x2, Math.min(half, top + soft), 0xFF000000, 0x00000000));
+                quads.add(new Quad(x, Math.max(half, bottom - soft), x2, bottom, 0x00000000, 0xFF000000));
             }
         }
-        context.draw();
+        if (!quads.isEmpty()) {
+            com.mojang.blaze3d.vertex.VertexConsumer vc = context.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
+            org.joml.Matrix4f pose = context.pose().last().pose();
+            for (Quad q : quads) {
+                vc.addVertex(pose, q.x1, q.y1, 0).setColor(q.top);
+                vc.addVertex(pose, q.x1, q.y2, 0).setColor(q.bottom);
+                vc.addVertex(pose, q.x2, q.y2, 0).setColor(q.bottom);
+                vc.addVertex(pose, q.x2, q.y1, 0).setColor(q.top);
+            }
+            context.flush();
+        }
 
         if (chapter == null && t > 225) {
             float alpha = Math.min(1, (t - 225) / 12f) * (t > LENGTH - 10 ? (LENGTH - t) / 10f : 1);
-            int a = MathHelper.clamp((int) (alpha * 255), 4, 255);
-            Text text = Text.translatable("msg.mca_vie.rebirth.done", bodyName);
-            context.drawCenteredTextWithShadow(client.textRenderer, text, w / 2, h - 60, (a << 24) | 0xF0E0C0);
+            int a = Mth.clamp((int) (alpha * 255), 4, 255);
+            Component text = Component.translatable("msg.mca_vie.rebirth.done", bodyName);
+            context.drawCenteredString(client.font, text, w / 2, h - 60, (a << 24) | 0xF0E0C0);
         }
         renderChapter(context, tickDelta);
     }
@@ -395,34 +406,27 @@ public final class RebirthClient {
     private static final int CHAPTER_START = 215;
     private static final int CHAPTER_LENGTH = 150;
     @Nullable
-    private static Text chapter;
+    private static Component chapter;
     private static int chapterTick = -1;
 
     /** « Génération N · Prénom NOM, X ans », discret, qui apparaît puis s'efface. */
-    public static void renderChapter(DrawContext context, float tickDelta) {
+    public static void renderChapter(GuiGraphics context, float tickDelta) {
         if (chapterTick < 0 || chapter == null) {
             return;
         }
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         float t = chapterTick + tickDelta;
         float alpha = Math.min(smooth(t / 25f), 1 - smooth((t - (CHAPTER_LENGTH - 45)) / 45f));
         int a = (int) (alpha * 255);
         if (a < 5) {
             return;
         }
-        int w = context.getScaledWindowWidth();
-        int y = context.getScaledWindowHeight() / 3;
-        int textW = client.textRenderer.getWidth(chapter);
+        int w = context.guiWidth();
+        int y = context.guiHeight() / 3;
+        int textW = client.font.width(chapter);
         // filet doré qui s'étire sous le titre
         int line = (int) ((textW / 2 + 12) * smooth(t / 40f));
         context.fill(w / 2 - line, y + 12, w / 2 + line, y + 13, ((a * 2 / 3) << 24) | 0xC8A870);
-        context.drawCenteredTextWithShadow(client.textRenderer, chapter, w / 2, y, (a << 24) | 0xF0E0C0);
-    }
-
-    private static void quad(VertexConsumer vc, Matrix4f m, float x1, float y1, float x2, float y2, int top, int bottom) {
-        vc.vertex(m, x1, y1, 0).color(top).next();
-        vc.vertex(m, x1, y2, 0).color(bottom).next();
-        vc.vertex(m, x2, y2, 0).color(bottom).next();
-        vc.vertex(m, x2, y1, 0).color(top).next();
+        context.drawCenteredString(client.font, chapter, w / 2, y, (a << 24) | 0xF0E0C0);
     }
 }

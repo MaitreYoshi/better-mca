@@ -2,73 +2,70 @@ package com.maitreyoshi.mcavie.phone.client;
 
 import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.phone.PhotoFrameEntity;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.RotationAxis;
-import org.joml.Matrix3f;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import org.joml.Matrix4f;
 
 import java.util.UUID;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 
 public class PhotoFrameRenderer extends EntityRenderer<PhotoFrameEntity> {
-    private static final Identifier PAPER = MCAVie.id("textures/entity/photo_paper.png");
+    private static final ResourceLocation PAPER = MCAVie.id("textures/entity/photo_paper.png");
 
-    public PhotoFrameRenderer(EntityRendererFactory.Context context) {
+    public PhotoFrameRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    public void render(PhotoFrameEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
-        matrices.push();
+    public void render(PhotoFrameEntity entity, float yaw, float tickDelta, PoseStack matrices, MultiBufferSource consumers, int light) {
+        matrices.pushPose();
         Direction facing = entity.facing();
         if (facing == Direction.UP) {
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-entity.top().asRotation()));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0f));
+            matrices.mulPose(Axis.YP.rotationDegrees(-entity.top().toYRot()));
+            matrices.mulPose(Axis.XP.rotationDegrees(90.0f));
         } else if (facing == Direction.DOWN) {
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - entity.top().asRotation()));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0f));
+            matrices.mulPose(Axis.YP.rotationDegrees(180.0f - entity.top().toYRot()));
+            matrices.mulPose(Axis.XP.rotationDegrees(-90.0f));
         } else {
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - entity.getYaw()));
+            matrices.mulPose(Axis.YP.rotationDegrees(180.0f - entity.getYRot()));
         }
-        float w = entity.getWidthPixels() / 16f;
-        float h = entity.getHeightPixels() / 16f;
-        MatrixStack.Entry entry = matrices.peek();
+        float w = entity.getWidth() / 16f;
+        float h = entity.getHeight() / 16f;
+        Matrix4f position = matrices.last().pose();
         UUID photo = entity.photo();
         PhonePhotos.Picture picture = photo == null ? null : PhonePhotos.print(photo, true);
         if (picture == null) {
-            quad(consumers.getBuffer(RenderLayer.getEntitySolid(PAPER)), entry.getPositionMatrix(), entry.getNormalMatrix(),
-                    w / 2, h / 2, 0, 0, 0, 1, 1, light);
+            quad(consumers.getBuffer(RenderType.entitySolid(PAPER)), position, w / 2, h / 2, 0, 0, 0, 1, 1, light);
         } else {
             float[] uv = PhotoItemRenderer.cover(picture, w / h);
-            quad(consumers.getBuffer(RenderLayer.getEntitySolid(picture.texture())), entry.getPositionMatrix(), entry.getNormalMatrix(),
-                    w / 2, h / 2, 0, uv[0], uv[1], uv[2], uv[3], light);
+            quad(consumers.getBuffer(RenderType.entitySolid(picture.texture())), position, w / 2, h / 2, 0, uv[0], uv[1], uv[2], uv[3], light);
         }
-        matrices.pop();
+        matrices.popPose();
         super.render(entity, yaw, tickDelta, matrices, consumers, light);
     }
 
-    private static void quad(VertexConsumer buffer, Matrix4f position, Matrix3f normal, float hw, float hh, float z,
+    private static void quad(VertexConsumer buffer, Matrix4f position, float hw, float hh, float z,
                              float u0, float v0, float u1, float v1, int light) {
-        vertex(buffer, position, normal, hw, -hh, z, u0, v1, light);
-        vertex(buffer, position, normal, -hw, -hh, z, u1, v1, light);
-        vertex(buffer, position, normal, -hw, hh, z, u1, v0, light);
-        vertex(buffer, position, normal, hw, hh, z, u0, v0, light);
+        vertex(buffer, position, hw, -hh, z, u0, v1, light);
+        vertex(buffer, position, -hw, -hh, z, u1, v1, light);
+        vertex(buffer, position, -hw, hh, z, u1, v0, light);
+        vertex(buffer, position, hw, hh, z, u0, v0, light);
     }
 
-    private static void vertex(VertexConsumer buffer, Matrix4f position, Matrix3f normal, float x, float y, float z, float u, float v, int light) {
-        buffer.vertex(position, x, y, z).color(255, 255, 255, 255).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(light)
-                .normal(normal, 0, 0, -1).next();
+    private static void vertex(VertexConsumer buffer, Matrix4f position, float x, float y, float z, float u, float v, int light) {
+        buffer.addVertex(position, x, y, z).setColor(255, 255, 255, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                .setNormal(0, 0, -1);
     }
 
     @Override
-    public Identifier getTexture(PhotoFrameEntity entity) {
+    public ResourceLocation getTextureLocation(PhotoFrameEntity entity) {
         return PAPER;
     }
 }

@@ -1,33 +1,33 @@
 package com.maitreyoshi.mcavie.calendar;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
+import com.maitreyoshi.mcavie.compat.Saved;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.PersistentState;
-
+import net.minecraft.world.level.saveddata.SavedData;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CalendarState extends PersistentState {
+public class CalendarState extends SavedData {
     private static final String DATA_ID = "mca_vie_calendar";
 
     private final List<WorldCalendar.Segment> segments = new ArrayList<>();
 
     public static CalendarState get(MinecraftServer server) {
-        return server.getOverworld().getPersistentStateManager().getOrCreate(CalendarState::fromNbt, CalendarState::new, DATA_ID);
+        return Saved.get(server.overworld(), CalendarState::fromNbt, CalendarState::new, CalendarState::save, DATA_ID);
     }
 
-    private static CalendarState fromNbt(NbtCompound nbt) {
+    private static CalendarState fromNbt(CompoundTag nbt) {
         CalendarState state = new CalendarState();
-        NbtList list = nbt.getList("segments", NbtElement.COMPOUND_TYPE);
+        ListTag list = com.maitreyoshi.mcavie.util.Nbt.list(nbt, "segments", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            NbtCompound entry = list.getCompound(i);
-            double speed = entry.getDouble("speed");
+            CompoundTag entry = list.getCompound(i);
+            double speed = com.maitreyoshi.mcavie.util.Nbt.getDouble(entry, "speed", 0d);
             if (speed > 0) {
                 // anciens mondes : segments en jours entiers ; désormais en ticks pour garder la date exacte au changement de vitesse
-                long game = entry.contains("gameTick") ? entry.getLong("gameTick") : entry.getLong("game") * WorldCalendar.TICKS_PER_DAY;
-                long calendar = entry.contains("calendarTick") ? entry.getLong("calendarTick") : entry.getLong("calendar") * WorldCalendar.TICKS_PER_DAY;
+                long game = entry.contains("gameTick") ? com.maitreyoshi.mcavie.util.Nbt.getLong(entry, "gameTick", 0L) : com.maitreyoshi.mcavie.util.Nbt.getLong(entry, "game", 0L) * WorldCalendar.TICKS_PER_DAY;
+                long calendar = entry.contains("calendarTick") ? com.maitreyoshi.mcavie.util.Nbt.getLong(entry, "calendarTick", 0L) : com.maitreyoshi.mcavie.util.Nbt.getLong(entry, "calendar", 0L) * WorldCalendar.TICKS_PER_DAY;
                 state.segments.add(new WorldCalendar.Segment(game, calendar, speed));
             }
         }
@@ -35,10 +35,14 @@ public class CalendarState extends PersistentState {
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt) {
-        NbtList list = new NbtList();
+    public CompoundTag save(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
+        return save(nbt);
+    }
+
+    public CompoundTag save(CompoundTag nbt) {
+        ListTag list = new ListTag();
         for (WorldCalendar.Segment segment : segments) {
-            NbtCompound entry = new NbtCompound();
+            CompoundTag entry = new CompoundTag();
             entry.putLong("gameTick", segment.gameStart());
             entry.putLong("calendarTick", segment.calendarStart());
             // compatibilité si le monde est rouvert avec une version précédente de l'addon
@@ -58,6 +62,6 @@ public class CalendarState extends PersistentState {
     public void setSegments(List<WorldCalendar.Segment> value) {
         segments.clear();
         segments.addAll(value);
-        markDirty();
+        setDirty();
     }
 }

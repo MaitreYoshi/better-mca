@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/inn_guest",
+  "display": {
+    "icon": {
+      "id": "mca_vie:forge"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.first_job.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.first_job.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

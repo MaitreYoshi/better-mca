@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/happy_village",
+  "display": {
+    "icon": {
+      "id": "minecraft:pink_tulip"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.couples.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.couples.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

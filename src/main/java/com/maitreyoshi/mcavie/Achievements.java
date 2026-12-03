@@ -16,61 +16,64 @@ import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.server.world.data.FamilyTree;
 import net.conczin.mca.server.world.data.FamilyTreeNode;
 import net.conczin.mca.server.world.data.Village;
-import net.minecraft.advancement.Advancement;
-import net.minecraft.block.Block;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Arbre de succès « Better MCA » : advancements mca_vie:better_mca/*, un critère « done » accordé par le serveur, par joueur. */
 public final class Achievements {
     private static final int INTERVAL = 100;
     private static final float HAPPY_VILLAGE = 75;
     private static final int HAPPY_VILLAGE_MIN = 5;
     private static final int LONG_LIFE_YEARS = 80;
+    private static final String[] BUILDINGS = {"school", "market", "chapel", "theater", "town_hall"};
 
     private Achievements() {
     }
 
     public static void register() {
         InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) -> {
-            if (player instanceof ServerPlayerEntity sp && entity instanceof VillagerEntityMCA) {
+            if (player instanceof ServerPlayer sp && entity instanceof VillagerEntityMCA) {
                 grant(sp, "meeting");
             }
             return EventResult.pass();
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTicks() % INTERVAL != 0) {
+            if (server.getTickCount() % INTERVAL != 0) {
                 return;
             }
-            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 family(player);
             }
         });
     }
 
-    public static void grant(ServerPlayerEntity player, String id) {
-        Advancement advancement = player.server.getAdvancementLoader().get(MCAVie.id("better_mca/" + id));
+    private static AdvancementHolder advancement(ServerPlayer player, String id) {
+        return player.level().getServer().getAdvancements().get(MCAVie.id("better_mca/" + id));
+    }
+
+    public static void grant(ServerPlayer player, String id) {
+        AdvancementHolder advancement = advancement(player, id);
         if (advancement == null) {
             return;
         }
-        var tracker = player.getAdvancementTracker();
-        if (!tracker.getProgress(advancement).isDone()) {
-            tracker.grantCriterion(advancement, "done");
+        var tracker = player.getAdvancements();
+        if (!tracker.getOrStartProgress(advancement).isDone()) {
+            tracker.award(advancement, "done");
         }
     }
 
-    /** Vrai si un des joueurs n'a pas encore l'un de ces succès (évite les calculs coûteux inutiles). */
-    private static boolean missing(List<ServerPlayerEntity> players, String... ids) {
-        for (ServerPlayerEntity player : players) {
+    private static boolean missing(List<ServerPlayer> players, String... ids) {
+        for (ServerPlayer player : players) {
             for (String id : ids) {
-                Advancement advancement = player.server.getAdvancementLoader().get(MCAVie.id("better_mca/" + id));
-                if (advancement != null && !player.getAdvancementTracker().getProgress(advancement).isDone()) {
+                AdvancementHolder advancement = advancement(player, id);
+                if (advancement != null && !player.getAdvancements().getOrStartProgress(advancement).isDone()) {
                     return true;
                 }
             }
@@ -78,17 +81,15 @@ public final class Achievements {
         return false;
     }
 
-    /** Joueurs à moins de {@code radius} blocs du point. */
-    public static void nearby(ServerWorld world, BlockPos pos, int radius, String id) {
-        for (ServerPlayerEntity player : world.getPlayers()) {
-            if (player.squaredDistanceTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) <= (double) radius * radius) {
+    public static void nearby(ServerLevel world, BlockPos pos, int radius, String id) {
+        for (ServerPlayer player : world.players()) {
+            if (player.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) <= (double) radius * radius) {
                 grant(player, id);
             }
         }
     }
 
-    /** Un bloc posé (par un joueur ou, pour les tombes, par la mort d'un villageois à proximité). */
-    public static void placed(ServerPlayerEntity player, Block block) {
+    public static void placed(ServerPlayer player, Block block) {
         if (block instanceof net.conczin.mca.block.TombstoneBlock) {
             grant(player, "first_tomb");
         }
@@ -103,30 +104,29 @@ public final class Achievements {
         }
     }
 
-    public static void tombAppeared(ServerWorld world, BlockPos pos, Block block) {
+    public static void tombAppeared(ServerLevel world, BlockPos pos, Block block) {
         nearby(world, pos, 48, "first_tomb");
         if (block == TombstoneBlocks.MARBLE) {
             nearby(world, pos, 48, "marble_tomb");
         }
     }
 
-    /** Mort d'un villageois : succès secrets selon son bonheur au dernier instant. */
-    public static void died(ServerWorld world, VillagerEntityMCA villager) {
-        WellbeingRegistry.Record record = WellbeingRegistry.get(world.getServer()).get(villager.getUuid());
+    public static void died(ServerLevel world, VillagerEntityMCA villager) {
+        WellbeingRegistry.Record record = WellbeingRegistry.get(world.getServer()).get(villager.getUUID());
         if (record == null) {
             return;
         }
         if (record.happiness <= 0.5F) {
-            nearby(world, villager.getBlockPos(), 48, "sad_death");
+            nearby(world, villager.blockPosition(), 48, "sad_death");
         } else if (record.happiness >= 99.5F) {
-            nearby(world, villager.getBlockPos(), 48, "happy_death");
+            nearby(world, villager.blockPosition(), 48, "happy_death");
         }
     }
 
-    private static void family(ServerPlayerEntity player) {
-        ServerWorld world = player.getServerWorld();
+    private static void family(ServerPlayer player) {
+        ServerLevel world = player.serverLevel();
         FamilyTree tree = FamilyTree.get(world);
-        FamilyTreeNode node = tree.getOrEmpty(player.getUuid()).orElse(null);
+        FamilyTreeNode node = tree.getOrEmpty(player.getUUID()).orElse(null);
         if (node == null) {
             return;
         }
@@ -183,11 +183,8 @@ public final class Achievements {
                 .mapToInt(c -> 1 + down(tree, c.get(), depth + 1)).max().orElse(0);
     }
 
-    /** Appelé toutes les 100 ticks par village : succès liés à la population, au bonheur et à l'amitié. */
-    private static final String[] BUILDINGS = {"school", "market", "chapel", "theater", "town_hall"};
-
-    public static void village(Village village, ServerWorld world) {
-        List<ServerPlayerEntity> players = world.getPlayers().stream().filter(village::isWithinBorder).toList();
+    public static void village(Village village, ServerLevel world) {
+        List<ServerPlayer> players = world.players().stream().filter(village::isWithinBorder).toList();
         if (players.isEmpty()) {
             return;
         }
@@ -222,11 +219,10 @@ public final class Achievements {
         WellbeingRegistry wellbeing = WellbeingRegistry.get(world.getServer());
         SocialRegistry social = SocialRegistry.get(world.getServer());
         List<UUID> residents = village.getResidentsUUIDs().toList();
-        java.util.Set<UUID> residentSet = new java.util.HashSet<>(residents);
+        Set<UUID> residentSet = new HashSet<>(residents);
         boolean allHappy = residents.size() >= HAPPY_VILLAGE_MIN && missing(players, "happy_village", "happy_town");
         for (int k = 0; k < residents.size() && allHappy; k++) {
-            UUID id = residents.get(k);
-            WellbeingRegistry.Record record = wellbeing.get(id);
+            WellbeingRegistry.Record record = wellbeing.get(residents.get(k));
             if (record == null) {
                 allHappy = false;
                 continue;

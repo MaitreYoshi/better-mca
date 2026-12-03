@@ -10,19 +10,18 @@ import net.conczin.mca.server.world.data.FamilyTree;
 import net.conczin.mca.server.world.data.FamilyTreeNode;
 import net.conczin.mca.server.world.data.PlayerSaveData;
 import net.conczin.mca.server.world.data.Village;
-import net.minecraft.entity.Entity;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 public final class VillageNews {
-    public static final Identifier PACKET = MCAVie.id("village_news");
+    public static final ResourceLocation PACKET = MCAVie.id("village_news");
     public static final int BIRTH_BOY = 0;
     public static final int BIRTH_GIRL = 1;
     public static final int MARRIAGE = 2;
@@ -44,11 +43,11 @@ public final class VillageNews {
     }
 
     public static void birth(VillagerEntityMCA child) {
-        if (muted > 0 || !(child.getWorld() instanceof ServerWorld world)) {
+        if (muted > 0 || !(child.level() instanceof ServerLevel world)) {
             return;
         }
         FamilyTree tree = FamilyTree.get(world);
-        FamilyTreeNode node = tree.getOrEmpty(child.getUuid()).orElse(null);
+        FamilyTreeNode node = tree.getOrEmpty(child.getUUID()).orElse(null);
         List<Object> parents = new ArrayList<>();
         List<Entity> subjects = new ArrayList<>();
         subjects.add(child);
@@ -78,35 +77,35 @@ public final class VillageNews {
             args[i + 1] = parents.get(i);
         }
         send(world, child.getGenetics().getGender() == Gender.FEMALE ? BIRTH_GIRL : BIRTH_BOY,
-                Text.translatable(key, args), subjects.toArray(new Entity[0]));
+                Component.translatable(key, args), subjects.toArray(new Entity[0]));
     }
 
-    public static void marriage(ServerWorld world, VillagerEntityMCA a, VillagerEntityMCA b) {
+    public static void marriage(ServerLevel world, VillagerEntityMCA a, VillagerEntityMCA b) {
         if (muted > 0) {
             return;
         }
-        send(world, MARRIAGE, Text.translatable("toast.mca_vie.marriage" + (female(a) && female(b) ? ".female" : ""), a.getName(), b.getName()), a, b);
+        send(world, MARRIAGE, Component.translatable("toast.mca_vie.marriage" + (female(a) && female(b) ? ".female" : ""), a.getName(), b.getName()), a, b);
     }
 
     public static void death(VillagerEntityMCA villager) {
-        if (muted > 0 || !(villager.getWorld() instanceof ServerWorld world)) {
+        if (muted > 0 || !(villager.level() instanceof ServerLevel world)) {
             return;
         }
-        send(world, DEATH, villager.getDamageTracker().getDeathMessage(), villager);
+        send(world, DEATH, villager.getCombatTracker().getDeathMessage(), villager);
     }
 
     public static void zombie(VillagerEntityMCA villager) {
-        if (muted > 0 || !(villager.getWorld() instanceof ServerWorld world)) {
+        if (muted > 0 || !(villager.level() instanceof ServerLevel world)) {
             return;
         }
-        send(world, ZOMBIE, Text.translatable("toast.mca_vie.zombie" + (female(villager) ? ".female" : ""), villager.getName()), villager);
+        send(world, ZOMBIE, Component.translatable("toast.mca_vie.zombie" + (female(villager) ? ".female" : ""), villager.getName()), villager);
     }
 
     private static boolean female(VillagerEntityMCA villager) {
         return villager.getGenetics().getGender() == Gender.FEMALE;
     }
 
-    private static void send(ServerWorld world, int kind, Text text, Entity... subjects) {
+    private static void send(ServerLevel world, int kind, Component text, Entity... subjects) {
         int villageId = -1;
         for (Entity subject : subjects) {
             if (subject instanceof VillagerEntityMCA villager) {
@@ -116,22 +115,22 @@ public final class VillageNews {
                 }
             }
         }
-        for (ServerPlayerEntity player : world.getPlayers()) {
+        for (ServerPlayer player : world.players()) {
             if (concerned(player, villageId, subjects)) {
-                PacketByteBuf buf = PacketByteBufs.create();
+                FriendlyByteBuf buf = PacketByteBufs.create();
                 buf.writeVarInt(kind);
-                buf.writeText(text);
+                com.maitreyoshi.mcavie.compat.Nbt.writeText(buf, text);
                 ServerPlayNetworking.send(player, PACKET, buf);
             }
         }
     }
 
-    private static boolean concerned(ServerPlayerEntity player, int villageId, Entity... subjects) {
+    private static boolean concerned(ServerPlayer player, int villageId, Entity... subjects) {
         if (villageId != -1 && PlayerSaveData.get(player).getLastSeenVillageId().orElse(-2) == villageId) {
             return true;
         }
         for (Entity subject : subjects) {
-            if (subject.squaredDistanceTo(player) < NEAR) {
+            if (subject.distanceToSqr(player) < NEAR) {
                 return true;
             }
             if (subject instanceof VillagerEntityMCA villager

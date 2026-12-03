@@ -1,29 +1,28 @@
 package com.maitreyoshi.mcavie.village.client;
 
 import com.maitreyoshi.mcavie.village.TerrainMap;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.resource.Resource;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-
+import com.mojang.blaze3d.platform.NativeImage;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 
 /** Couleur de carte d'un bloc : moyenne de la texture de sa face du dessus, teinte de biome par défaut comprise. Résultat en RGB. */
 final class BlockMapColors {
     private static final Map<BlockState, Integer> BY_STATE = new HashMap<>();
-    private static final Map<Identifier, Integer> BY_TEXTURE = new HashMap<>();
+    private static final Map<ResourceLocation, Integer> BY_TEXTURE = new HashMap<>();
     private static final float[] SHADE = {180 / 255f, 220 / 255f, 1f, 135 / 255f};
 
     private BlockMapColors() {
@@ -90,24 +89,24 @@ final class BlockMapColors {
     private static int compute(BlockState state) {
         FluidState fluid = state.getFluidState();
         if (!fluid.isEmpty()) {
-            return fluid.isIn(FluidTags.LAVA) ? 0xD96415 : 0x3F76E4;
+            return fluid.is(FluidTags.LAVA) ? 0xD96415 : 0x3F76E4;
         }
-        MinecraftClient client = MinecraftClient.getInstance();
-        int fallback = state.getBlock().getDefaultMapColor().color;
+        Minecraft client = Minecraft.getInstance();
+        int fallback = state.getBlock().defaultMapColor().col;
         try {
-            BakedModel model = client.getBlockRenderManager().getModel(state);
-            Random random = Random.create(42L);
+            BakedModel model = client.getBlockRenderer().getBlockModel(state);
+            RandomSource random = RandomSource.create(42L);
             List<BakedQuad> quads = model.getQuads(state, Direction.UP, random);
             if (quads.isEmpty()) {
                 quads = model.getQuads(state, null, random);
             }
-            Sprite sprite = quads.isEmpty() ? model.getParticleSprite() : quads.get(0).getSprite();
-            int rgb = average(sprite.getContents().getId());
+            TextureAtlasSprite sprite = quads.isEmpty() ? model.getParticleIcon() : quads.get(0).getSprite();
+            int rgb = average(sprite.contents().name());
             if (rgb < 0) {
                 return fallback;
             }
-            if (!quads.isEmpty() && quads.get(0).hasColor()) {
-                int tint = client.getBlockColors().getColor(state, null, null, quads.get(0).getColorIndex());
+            if (!quads.isEmpty() && quads.get(0).isTinted()) {
+                int tint = client.getBlockColors().getColor(state, null, null, quads.get(0).getTintIndex());
                 if (tint != -1) {
                     rgb = multiply(rgb, tint);
                 }
@@ -125,22 +124,22 @@ final class BlockMapColors {
         return r << 16 | g << 8 | bl;
     }
 
-    private static int average(Identifier sprite) {
+    private static int average(ResourceLocation sprite) {
         Integer cached = BY_TEXTURE.get(sprite);
         if (cached != null) {
             return cached;
         }
         int result = -1;
-        Identifier file = new Identifier(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
-        Optional<Resource> resource = MinecraftClient.getInstance().getResourceManager().getResource(file);
+        ResourceLocation file = ResourceLocation.fromNamespaceAndPath(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
+        Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file);
         if (resource.isPresent()) {
-            try (InputStream in = resource.get().getInputStream(); NativeImage image = NativeImage.read(in)) {
+            try (InputStream in = resource.get().open(); NativeImage image = NativeImage.read(in)) {
                 int w = image.getWidth();
                 int h = Math.min(image.getHeight(), w);
                 long r = 0, g = 0, b = 0, n = 0;
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
-                        int c = image.getColor(x, y);
+                        int c = image.getPixelRGBA(x, y);
                         if ((c >>> 24) < 32) {
                             continue;
                         }

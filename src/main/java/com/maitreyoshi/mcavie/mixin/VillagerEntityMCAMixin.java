@@ -10,9 +10,9 @@ import com.maitreyoshi.mcavie.social.Social;
 import com.maitreyoshi.mcavie.social.SocialChat;
 import com.maitreyoshi.mcavie.work.WorkManager;
 import net.conczin.mca.entity.VillagerEntityMCA;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -39,7 +39,7 @@ public abstract class VillagerEntityMCAMixin implements AgeHolder {
     @Inject(method = "tick", at = @At("TAIL"))
     private void mcavie$checkSurname(CallbackInfo ci) {
         VillagerEntityMCA self = (VillagerEntityMCA) (Object) this;
-        if (self.getWorld().isClient || self.isDead()) {
+        if (self.level().isClientSide() || self.isDeadOrDying()) {
             return;
         }
         WorkManager.keepWorking(self);
@@ -63,21 +63,21 @@ public abstract class VillagerEntityMCAMixin implements AgeHolder {
     }
 
     @Inject(method = "convertTo", at = @At("HEAD"))
-    private void mcavie$zombified(net.minecraft.entity.EntityType<?> type, boolean keepInventory, CallbackInfoReturnable<?> cir) {
+    private void mcavie$zombified(net.minecraft.world.entity.EntityType<?> type, boolean keepEquipment, CallbackInfoReturnable<?> cir) {
         VillagerEntityMCA self = (VillagerEntityMCA) (Object) this;
-        if (type == net.minecraft.entity.EntityType.ZOMBIE_VILLAGER && self.getWorld() instanceof ServerWorld world) {
+        if (type == net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER && self.level() instanceof ServerLevel world) {
             com.maitreyoshi.mcavie.village.CivilRegistry.zombified(self, world);
-            com.maitreyoshi.mcavie.life.LifeRegistry.get(world.getServer()).setZombified(self.getUuid(),
+            com.maitreyoshi.mcavie.life.LifeRegistry.get(world.getServer()).setZombified(self.getUUID(),
                     com.maitreyoshi.mcavie.calendar.WorldCalendar.now(world).dayIndex());
-            WorkManager.forget(self.getUuid());
+            WorkManager.forget(self.getUUID());
         }
     }
 
-    @Inject(method = "onDeath", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "die", at = @At("HEAD"), cancellable = true)
     private void mcavie$riseAsZombie(DamageSource source, CallbackInfo ci) {
         VillagerEntityMCA self = (VillagerEntityMCA) (Object) this;
-        if (!(self.getWorld() instanceof ServerWorld world) || self.isRemoved()
-                || !(source.getAttacker() instanceof net.minecraft.entity.mob.ZombieEntity)
+        if (!(self.level() instanceof ServerLevel world) || self.isRemoved()
+                || !(source.getEntity() instanceof net.minecraft.world.entity.monster.Zombie)
                 || !com.maitreyoshi.mcavie.village.VillageConfig.get().zombieKillConverts) {
             return;
         }
@@ -86,45 +86,44 @@ public abstract class VillagerEntityMCAMixin implements AgeHolder {
                 && (difficulty != net.minecraft.world.Difficulty.NORMAL || self.getRandom().nextBoolean())) {
             return;
         }
-        if (self.convertTo(net.minecraft.entity.EntityType.ZOMBIE_VILLAGER, false) == null) {
+        if (self.convertTo(net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER, false) == null) {
             return;
         }
         if (!self.isSilent()) {
-            world.syncWorldEvent(null, net.minecraft.world.WorldEvents.ZOMBIE_INFECTS_VILLAGER, self.getBlockPos(), 0);
+            world.levelEvent(null, net.minecraft.world.level.block.LevelEvent.SOUND_ZOMBIE_INFECTED, self.blockPosition(), 0);
         }
         com.maitreyoshi.mcavie.village.VillageNews.zombie(self);
-        self.discard();
         ci.cancel();
     }
 
-    @Inject(method = "onDeath", at = @At("HEAD"))
+    @Inject(method = "die", at = @At("HEAD"))
     private void mcavie$announceDeath(DamageSource source, CallbackInfo ci) {
         com.maitreyoshi.mcavie.village.VillageNews.death((VillagerEntityMCA) (Object) this);
     }
 
-    @Inject(method = "initialize(Lnet/minecraft/world/ServerWorldAccess;Lnet/minecraft/world/LocalDifficulty;Lnet/minecraft/entity/SpawnReason;Lnet/minecraft/entity/EntityData;Lnet/minecraft/nbt/NbtCompound;)Lnet/minecraft/entity/EntityData;",
-            at = @At("RETURN"), remap = true)
-    private void mcavie$announceBirth(net.minecraft.world.ServerWorldAccess world, net.minecraft.world.LocalDifficulty difficulty,
-                                      net.minecraft.entity.SpawnReason reason, net.minecraft.entity.EntityData data,
-                                      net.minecraft.nbt.NbtCompound nbt, CallbackInfoReturnable<net.minecraft.entity.EntityData> cir) {
-        if (reason == net.minecraft.entity.SpawnReason.BREEDING) {
+    @Inject(method = "finalizeSpawn(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/entity/MobSpawnType;Lnet/minecraft/world/entity/SpawnGroupData;)Lnet/minecraft/world/entity/SpawnGroupData;",
+            at = @At("RETURN"))
+    private void mcavie$announceBirth(net.minecraft.world.level.ServerLevelAccessor world, net.minecraft.world.DifficultyInstance difficulty,
+                                      net.minecraft.world.entity.MobSpawnType reason, net.minecraft.world.entity.SpawnGroupData data,
+                                      CallbackInfoReturnable<net.minecraft.world.entity.SpawnGroupData> cir) {
+        if (reason == net.minecraft.world.entity.MobSpawnType.BREEDING) {
             com.maitreyoshi.mcavie.village.VillageNews.birth((VillagerEntityMCA) (Object) this);
         }
     }
 
-    @Inject(method = "damage", at = @At("RETURN"))
+    @Inject(method = "hurt", at = @At("RETURN"))
     private void mcavie$hurtFeelings(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         VillagerEntityMCA self = (VillagerEntityMCA) (Object) this;
-        if (cir.getReturnValueZ() && amount > 0 && source.getAttacker() != null && self.isAlive()
-                && self.getWorld() instanceof ServerWorld world) {
-            Wellbeing.addHappiness(world, self.getUuid(), source.getAttacker() instanceof PlayerEntity ? Wellbeing.HIT_BY_PLAYER : Wellbeing.HIT);
-            if (source.getAttacker() instanceof VillagerEntityMCA attacker) {
-                Social.hit(world, self.getUuid(), attacker.getUuid());
+        if (cir.getReturnValueZ() && amount > 0 && source.getEntity() != null && self.isAlive()
+                && self.level() instanceof ServerLevel world) {
+            Wellbeing.addHappiness(world, self.getUUID(), source.getEntity() instanceof Player ? Wellbeing.HIT_BY_PLAYER : Wellbeing.HIT);
+            if (source.getEntity() instanceof VillagerEntityMCA attacker) {
+                Social.hit(world, self.getUUID(), attacker.getUUID());
             }
         }
     }
 
-    @Inject(method = "getSoundPitch", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getVoicePitch", at = @At("RETURN"), cancellable = true)
     private void mcavie$olderVoice(CallbackInfoReturnable<Float> cir) {
         float drop = Aging.voicePitchDrop((VillagerEntityMCA) (Object) this);
         if (drop > 0) {
@@ -133,22 +132,23 @@ public abstract class VillagerEntityMCAMixin implements AgeHolder {
     }
 
     // apparence MCA d'un joueur : son âge voyage dans les données (cheveux blancs, canne)
-    @Inject(method = "readCustomDataFromNbt", at = @At("TAIL"))
-    private void mcavie$readPlayerAge(net.minecraft.nbt.NbtCompound nbt, CallbackInfo ci) {
-        if (nbt.contains(com.maitreyoshi.mcavie.life.PlayerAges.YEARS_KEY)) {
-            mcavie$ageYears = nbt.getInt(com.maitreyoshi.mcavie.life.PlayerAges.YEARS_KEY);
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void mcavie$readPlayerAge(net.minecraft.nbt.CompoundTag input, CallbackInfo ci) {
+        if (input.contains(com.maitreyoshi.mcavie.life.PlayerAges.YEARS_KEY, net.minecraft.nbt.Tag.TAG_ANY_NUMERIC)) {
+            mcavie$ageYears = input.getInt(com.maitreyoshi.mcavie.life.PlayerAges.YEARS_KEY);
         }
     }
 
     // position connue de chaque villageois à l'enregistrement (déchargement du chunk compris) :
     // MCA ne la note que pour ceux avec qui on a parlé ; le mode génération en a besoin pour la famille éloignée
-    @Inject(method = "writeCustomDataToNbt", at = @At("TAIL"))
-    private void mcavie$trackPosition(net.minecraft.nbt.NbtCompound nbt, CallbackInfo ci) {
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    private void mcavie$trackPosition(net.minecraft.nbt.CompoundTag output, CallbackInfo ci) {
         VillagerEntityMCA self = (VillagerEntityMCA) (Object) this;
-        if (self.isAlive() && self.getWorld() instanceof ServerWorld world) {
+        // un corps jamais placé (apparence de joueur recalculée) n'a pas de position à retenir
+        if (self.isAlive() && !self.position().equals(net.minecraft.world.phys.Vec3.ZERO) && self.level() instanceof ServerLevel world) {
             net.conczin.mca.server.world.data.VillagerTrackerManager tracker = net.conczin.mca.server.world.data.VillagerTrackerManager.get(world);
             tracker.set(self);
-            tracker.markDirty();
+            tracker.setDirty();
         }
     }
 

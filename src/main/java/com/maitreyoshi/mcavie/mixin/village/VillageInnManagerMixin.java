@@ -4,7 +4,7 @@ import com.maitreyoshi.mcavie.Surnames;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.VillagerLike;
 import net.conczin.mca.server.world.data.villageComponents.VillageInnManager;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,11 +19,13 @@ public abstract class VillageInnManagerMixin {
         if (adventurer == null) {
             return;
         }
-        com.maitreyoshi.mcavie.Achievements.nearby((net.minecraft.server.world.ServerWorld) adventurer.getWorld(), adventurer.getBlockPos(), 64, "inn_guest");
+        if (adventurer.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            com.maitreyoshi.mcavie.Achievements.nearby(level, adventurer.blockPosition(), 64, "inn_guest");
+        }
         Surnames.update(adventurer);
-        String full = adventurer.getTrackedValue(VillagerLike.VILLAGER_NAME);
+        String full = (adventurer.getCustomName() == null ? "" : adventurer.getCustomName().getString());
         if (full != null && !full.isBlank() && (adventurer.getCustomName() == null || !full.equals(adventurer.getCustomName().getString()))) {
-            adventurer.setCustomName(Text.literal(full));
+            adventurer.setCustomName(Component.literal(full));
         }
     }
 }

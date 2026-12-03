@@ -2,43 +2,43 @@ package com.maitreyoshi.mcavie.life.client;
 
 import com.maitreyoshi.mcavie.life.GhostEntity;
 import com.maitreyoshi.mcavie.mixin.client.LimbAnimatorAccessor;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.screen.PlayerScreenHandler;
-import net.minecraft.util.Identifier;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
 
 /** Dessine le fantôme avec le rendu MCA du défunt, blanchâtre et translucide. */
 public class GhostRenderer extends EntityRenderer<GhostEntity> {
-    /** Lu par le mixin de VillagerLayer : les couches MCA passent en translucide. */
+    /** Lus par le mixin de VillagerLayer : les couches MCA passent en translucide et pâlissent. */
     public static boolean active;
+    public static float alpha = 0.45f;
     private static final float ALPHA = 0.45f;
     private static boolean warned;
 
-    public GhostRenderer(EntityRendererFactory.Context context) {
+    public GhostRenderer(EntityRendererProvider.Context context) {
         super(context);
         shadowRadius = 0;
     }
 
     @Override
-    public Identifier getTexture(GhostEntity entity) {
-        return PlayerScreenHandler.BLOCK_ATLAS_TEXTURE;
+    public ResourceLocation getTextureLocation(GhostEntity entity) {
+        return InventoryMenu.BLOCK_ATLAS;
     }
 
     private static LivingEntity body(GhostEntity ghost) {
-        NbtCompound look = ghost.look();
+        CompoundTag look = ghost.look();
         if (look.isEmpty()) {
+            com.maitreyoshi.mcavie.life.Ghosts.debug("client : apparence vide (données synchronisées trop grosses ou illisibles)");
             return null;
         }
         if (ghost.clientBody instanceof LivingEntity body && look == ghost.clientLook) {
@@ -46,61 +46,63 @@ public class GhostRenderer extends EntityRenderer<GhostEntity> {
         }
         ghost.clientLook = look;
         ghost.clientBody = null;
-        NbtCompound nbt = look.copy();
+        CompoundTag nbt = look.copy();
         nbt.remove("isPanicking"); // mort en panique : le fantôme revient apaisé
-        Entity entity = EntityType.getEntityFromNbt(nbt, ghost.getWorld()).orElse(null);
+        Entity entity = EntityType.create(nbt, ghost.level()).orElse(null);
         if (entity instanceof LivingEntity body) {
+            body.setId(com.maitreyoshi.mcavie.compat.client.GuiEntity.fakeId());
             for (EquipmentSlot slot : EquipmentSlot.values()) {
-                body.equipStack(slot, ItemStack.EMPTY);
+                body.setItemSlot(slot, ItemStack.EMPTY);
             }
             body.setCustomName(null);
             ghost.clientBody = body;
             return body;
         }
+        com.maitreyoshi.mcavie.life.Ghosts.debug("client : corps non recréé depuis l'apparence (id " + com.maitreyoshi.mcavie.util.Nbt.getString(look, "id", "?") + ")");
         return null;
     }
 
     private static void sync(GhostEntity ghost, LivingEntity body) {
-        body.setPos(ghost.getX(), ghost.getY(), ghost.getZ());
-        body.prevX = ghost.prevX;
-        body.prevY = ghost.prevY;
-        body.prevZ = ghost.prevZ;
-        body.lastRenderX = ghost.lastRenderX;
-        body.lastRenderY = ghost.lastRenderY;
-        body.lastRenderZ = ghost.lastRenderZ;
-        body.setYaw(ghost.getYaw());
-        body.prevYaw = ghost.prevYaw;
-        body.setPitch(ghost.getPitch());
-        body.prevPitch = ghost.prevPitch;
-        body.bodyYaw = ghost.bodyYaw;
-        body.prevBodyYaw = ghost.prevBodyYaw;
-        body.headYaw = ghost.headYaw;
-        body.prevHeadYaw = ghost.prevHeadYaw;
-        body.age = ghost.age;
-        body.setOnGround(ghost.isOnGround());
-        LimbAnimatorAccessor from = (LimbAnimatorAccessor) ghost.limbAnimator;
-        LimbAnimatorAccessor to = (LimbAnimatorAccessor) body.limbAnimator;
+        body.setPosRaw(ghost.getX(), ghost.getY(), ghost.getZ());
+        body.xo = ghost.xo;
+        body.yo = ghost.yo;
+        body.zo = ghost.zo;
+        body.xOld = ghost.xOld;
+        body.yOld = ghost.yOld;
+        body.zOld = ghost.zOld;
+        body.setYRot(ghost.getYRot());
+        body.yRotO = ghost.yRotO;
+        body.setXRot(ghost.getXRot());
+        body.xRotO = ghost.xRotO;
+        body.yBodyRot = ghost.yBodyRot;
+        body.yBodyRotO = ghost.yBodyRotO;
+        body.yHeadRot = ghost.yHeadRot;
+        body.yHeadRotO = ghost.yHeadRotO;
+        body.tickCount = ghost.tickCount;
+        body.setOnGround(ghost.onGround());
+        LimbAnimatorAccessor from = (LimbAnimatorAccessor) ghost.walkAnimation;
+        LimbAnimatorAccessor to = (LimbAnimatorAccessor) body.walkAnimation;
         to.mcavie$setPrevSpeed(from.mcavie$getPrevSpeed());
         to.mcavie$setSpeed(from.mcavie$getSpeed());
         to.mcavie$setPos(from.mcavie$getPos());
     }
 
     @Override
-    public void render(GhostEntity ghost, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+    @SuppressWarnings("unchecked")
+    public void render(GhostEntity ghost, float yaw, float tickDelta, PoseStack matrices, MultiBufferSource consumers, int light) {
         LivingEntity body = body(ghost);
         if (body == null) {
             return;
         }
         sync(ghost, body);
+        alpha = ALPHA * Math.min(1f, (ghost.tickCount + tickDelta) / 30f);
         active = true;
-        // pile isolée : si le rendu MCA lève une exception après un push(), la pile du monde
-        // reste équilibrée (sinon crash « Pose stack not empty »)
-        MatrixStack isolated = new MatrixStack();
-        isolated.peek().getPositionMatrix().set(matrices.peek().getPositionMatrix());
-        isolated.peek().getNormalMatrix().set(matrices.peek().getNormalMatrix());
+        PoseStack isolated = new PoseStack();
+        isolated.last().pose().set(matrices.last().pose());
+        isolated.last().normal().set(matrices.last().normal());
         try {
-            MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(body)
-                    .render(body, yaw, tickDelta, isolated, new Ghostly(consumers, ALPHA * Math.min(1f, (ghost.age + tickDelta) / 30f)), LightmapTextureManager.MAX_LIGHT_COORDINATE);
+            ((EntityRenderer<LivingEntity>) (EntityRenderer<?>) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(body))
+                    .render(body, yaw, tickDelta, isolated, consumers, LightTexture.FULL_BRIGHT);
         } catch (RuntimeException e) {
             if (!warned) {
                 warned = true;
@@ -112,75 +114,16 @@ public class GhostRenderer extends EntityRenderer<GhostEntity> {
         }
     }
 
-    private record Ghostly(VertexConsumerProvider inner, float alpha) implements VertexConsumerProvider {
-        @Override
-        public VertexConsumer getBuffer(RenderLayer layer) {
-            return new Pale(inner.getBuffer(layer), alpha);
-        }
+    /** Couleur ARVB tirée vers un blanc bleuté, avec l'alpha du fantôme. */
+    public static int pale(int color) {
+        int r = color >> 16 & 0xFF;
+        int g = color >> 8 & 0xFF;
+        int b = color & 0xFF;
+        int a = (int) (255 * alpha);
+        return a << 24 | pale(r, 0) << 16 | pale(g, 5) << 8 | pale(b, 20);
     }
 
-    /** Couleurs tirées vers un blanc bleuté, alpha réduit. */
-    private record Pale(VertexConsumer delegate, float alpha) implements VertexConsumer {
-        private static int pale(int c, int extra) {
-            return Math.min(255, 140 + c * 115 / 255 + extra);
-        }
-
-        @Override
-        public VertexConsumer vertex(double x, double y, double z) {
-            delegate.vertex(x, y, z);
-            return this;
-        }
-
-        @Override
-        public VertexConsumer color(int red, int green, int blue, int alpha) {
-            delegate.color(pale(red, 0), pale(green, 5), pale(blue, 20), (int) (alpha * this.alpha));
-            return this;
-        }
-
-        @Override
-        public VertexConsumer texture(float u, float v) {
-            delegate.texture(u, v);
-            return this;
-        }
-
-        @Override
-        public VertexConsumer overlay(int u, int v) {
-            delegate.overlay(u, v);
-            return this;
-        }
-
-        @Override
-        public VertexConsumer light(int u, int v) {
-            delegate.light(u, v);
-            return this;
-        }
-
-        @Override
-        public VertexConsumer normal(float x, float y, float z) {
-            delegate.normal(x, y, z);
-            return this;
-        }
-
-        @Override
-        public void next() {
-            delegate.next();
-        }
-
-        @Override
-        public void fixedColor(int red, int green, int blue, int alpha) {
-            delegate.fixedColor(pale(red, 0), pale(green, 5), pale(blue, 20), (int) (alpha * this.alpha));
-        }
-
-        @Override
-        public void unfixColor() {
-            delegate.unfixColor();
-        }
-
-        @Override
-        public void vertex(float x, float y, float z, float red, float green, float blue, float alpha, float u, float v, int overlay, int light,
-                           float normalX, float normalY, float normalZ) {
-            delegate.vertex(x, y, z, pale((int) (red * 255), 0) / 255f, pale((int) (green * 255), 5) / 255f, pale((int) (blue * 255), 20) / 255f,
-                    alpha * this.alpha, u, v, overlay, light, normalX, normalY, normalZ);
-        }
+    private static int pale(int c, int extra) {
+        return Math.min(255, 140 + c * 115 / 255 + extra);
     }
 }

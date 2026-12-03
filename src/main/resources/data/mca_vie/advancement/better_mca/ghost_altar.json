@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/first_tomb",
+  "display": {
+    "icon": {
+      "id": "mca_vie:ghost_altar"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.ghost_altar.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.ghost_altar.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

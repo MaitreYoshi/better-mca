@@ -1,31 +1,31 @@
 package com.maitreyoshi.mcavie.life;
 
 import com.maitreyoshi.mcavie.MCAVie;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.PersistentState;
+import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class OrientationRegistry extends PersistentState {
+public class OrientationRegistry extends SavedData {
     private static final String DATA_ID = "mca_vie_orientation";
     private static final int OBSERVED = 0x10;
 
     private final Map<UUID, Integer> entries = new HashMap<>();
 
     public static OrientationRegistry get(MinecraftServer server) {
-        return server.getOverworld().getPersistentStateManager().getOrCreate(OrientationRegistry::fromNbt, OrientationRegistry::new, DATA_ID);
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(OrientationRegistry::new, (nbt, registries) -> fromNbt(nbt), null), DATA_ID);
     }
 
-    private static OrientationRegistry fromNbt(NbtCompound nbt) {
+    private static OrientationRegistry fromNbt(CompoundTag nbt) {
         OrientationRegistry registry = new OrientationRegistry();
-        NbtCompound villagers = nbt.getCompound("villagers");
-        for (String key : villagers.getKeys()) {
+        CompoundTag villagers = com.maitreyoshi.mcavie.util.Nbt.compound(nbt, "villagers");
+        for (String key : villagers.getAllKeys()) {
             try {
-                registry.entries.put(UUID.fromString(key), (int) villagers.getByte(key));
+                registry.entries.put(UUID.fromString(key), (int) com.maitreyoshi.mcavie.util.Nbt.getByte(villagers, key, (byte) 0));
             } catch (IllegalArgumentException e) {
                 MCAVie.LOGGER.warn("UUID invalide dans le registre des orientations : {}", key);
             }
@@ -34,8 +34,12 @@ public class OrientationRegistry extends PersistentState {
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt) {
-        NbtCompound villagers = new NbtCompound();
+    public CompoundTag save(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
+        return save(nbt);
+    }
+
+    public CompoundTag save(CompoundTag nbt) {
+        CompoundTag villagers = new CompoundTag();
         entries.forEach((uuid, value) -> villagers.putByte(uuid.toString(), value.byteValue()));
         nbt.put("villagers", villagers);
         return nbt;
@@ -56,7 +60,7 @@ public class OrientationRegistry extends PersistentState {
         int value = orientation.ordinal() | (observed ? OBSERVED : 0);
         Integer old = entries.put(uuid, value);
         if (old == null || old != value) {
-            markDirty();
+            setDirty();
         }
     }
 }

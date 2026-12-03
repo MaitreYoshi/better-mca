@@ -4,7 +4,7 @@ Better MCA
 
 An addon for **MCA Reborn** (1.20.1 Fabric/Forge, 1.21.1 and 26.2 Fabric/NeoForge). Singleplayer and multiplayer.
 
-This branch holds the 1.20.1 sources.
+This branch holds the 1.21.1 sources.
 
 ## Features
 
@@ -80,8 +80,8 @@ Hire a jobless adult from the **Job** tab of their menu. Each job has its own wo
 
 ## Requirements
 
-*   MCA Reborn 7.7.3 or newer 7.7.x (1.20.1)
-*   Fabric API 0.92.6 (if you playing on fabric)
-*   Architectury API 9.2.14
+*   MCA Reborn 7.7.36-beta.3 or newer 7.7.x (1.21.1)
+*   Fabric API (if you playing on fabric)
+*   Architectury API 13.0.8
 
 Bug reports and ideas are very welcome!

@@ -1,25 +1,20 @@
 package com.maitreyoshi.mcavie.path;
 
+import com.maitreyoshi.mcavie.compat.ServerLifecycleEvents;
 import com.maitreyoshi.mcavie.compat.ServerTickEvents;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.server.world.data.Building;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
-import net.minecraft.block.FenceGateBlock;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ai.brain.Activity;
-import net.minecraft.entity.ai.brain.Brain;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.ai.brain.WalkTarget;
-import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.GlobalPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.schedule.Activity;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -44,7 +39,7 @@ public final class HomeEntrance {
     private static boolean DEBUG = Boolean.getBoolean("mcavie.debugPath");
     private static final Map<UUID, Recording> WAKING = new HashMap<>();
     private static final Set<UUID> SLEPT = new HashSet<>();
-    private static final Map<ServerWorld, Map<UUID, State>> STATES = new WeakHashMap<>();
+    private static final Map<ServerLevel, Map<UUID, State>> STATES = new WeakHashMap<>();
 
     private static final class State {
         double best = Double.MAX_VALUE;
@@ -84,7 +79,7 @@ public final class HomeEntrance {
 
     public static void register() {
         ServerTickEvents.END_WORLD_TICK.register(HomeEntrance::tick);
-        dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPING.register(server -> {
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             JOBS.clear();
             QUEUED.clear();
             WAKING.clear();
@@ -107,18 +102,18 @@ public final class HomeEntrance {
         }
     }
 
-    private record Job(ServerWorld world, UUID id, PathSearch search, BlockPos bed, String name) {
+    private record Job(ServerLevel world, UUID id, PathSearch search, BlockPos bed, String name) {
     }
 
-    private static void tick(ServerWorld world) {
+    private static void tick(ServerLevel world) {
         runJob(world);
-        long time = world.getTime();
+        long time = world.getGameTime();
         if (time % INTERVAL != 0) {
             return;
         }
         Map<UUID, State> states = STATES.computeIfAbsent(world, w -> new HashMap<>());
         RouteStore store = RouteStore.get(world);
-        for (Entity entity : world.iterateEntities()) {
+        for (Entity entity : world.getAllEntities()) {
             if (entity instanceof VillagerEntityMCA villager && villager.isAlive()) {
                 check(world, villager, states, store, time);
             }
@@ -127,7 +122,7 @@ public final class HomeEntrance {
         WAKING.values().removeIf(r -> time - r.seen > 200);
     }
 
-    private static void runJob(ServerWorld world) {
+    private static void runJob(ServerLevel world) {
         Job job = JOBS.peek();
         if (job == null || job.world() != world) {
             return;
@@ -141,7 +136,7 @@ public final class HomeEntrance {
         QUEUED.remove(job.id());
         State state = STATES.computeIfAbsent(world, w -> new HashMap<>()).get(job.id());
         List<BlockPos> points = job.search().result();
-        if (DEBUG) dbg(job.name() + " A* " + (points == null ? "échec" : points.size() + " points") + " nœuds=" + job.search().expanded()
+        dbg(job.name() + " A* " + (points == null ? "échec" : points.size() + " points") + " nœuds=" + job.search().expanded()
                 + " dernière tranche=" + (System.nanoTime() - start) / 1000 + "µs" + (points == null ? " " + job.search().diagnostic() : ""));
         if (state == null) {
             return;
@@ -151,7 +146,7 @@ public final class HomeEntrance {
             return;
         }
         state.backoff = COOLDOWN + 40;
-        state.plan = new Plan(points, false, world.getTime());
+        state.plan = new Plan(points, false, world.getGameTime());
         RouteStore store = RouteStore.get(world);
         if (store.get(job.id(), job.bed()) == null) {
             List<BlockPos> route = new ArrayList<>();
@@ -165,46 +160,46 @@ public final class HomeEntrance {
         }
     }
 
-    private static void check(ServerWorld world, VillagerEntityMCA villager, Map<UUID, State> states, RouteStore store, long time) {
-        Brain<VillagerEntity> brain = villager.getBrain();
-        GlobalPos home = brain.getOptionalMemory(MemoryModuleType.HOME).orElse(null);
-        UUID id = villager.getUuid();
+    private static void check(ServerLevel world, VillagerEntityMCA villager, Map<UUID, State> states, RouteStore store, long time) {
+        Brain<Villager> brain = villager.getBrain();
+        GlobalPos home = brain.getMemoryInternal(MemoryModuleType.HOME).orElse(null);
+        UUID id = villager.getUUID();
         if (villager.isSleeping()) {
             SLEPT.add(id);
             WAKING.remove(id);
             State done = states.remove(id);
-            if (done != null && home != null && done.arrive.size() >= 3 && !complete(store.get(id, home.getPos()), home.getPos())) {
+            if (done != null && home != null && done.arrive.size() >= 3 && !complete(store.get(id, home.pos()), home.pos())) {
                 List<BlockPos> route = new ArrayList<>();
-                route.add(home.getPos());
+                route.add(home.pos());
                 for (int i = done.arrive.size() - 1; i >= 0; i--) {
                     route.add(done.arrive.get(i));
                 }
-                if (complete(route, home.getPos())) {
-                    store.put(id, home.getPos(), route);
+                if (complete(route, home.pos())) {
+                    store.put(id, home.pos(), route);
                 }
             }
             return;
         }
-        if (SLEPT.remove(id) && home != null && home.getDimension() == world.getRegistryKey()
-                && !complete(store.get(id, home.getPos()), home.getPos())) {
-            WAKING.put(id, new Recording(time, home.getPos()));
+        if (SLEPT.remove(id) && home != null && home.dimension() == world.dimension()
+                && !complete(store.get(id, home.pos()), home.pos())) {
+            WAKING.put(id, new Recording(time, home.pos()));
         }
         Recording waking = WAKING.get(id);
         if (waking != null) {
             waking.seen = time;
-            if (home == null || !record(villager, waking, home.getPos(), store, time)) {
+            if (home == null || !record(villager, waking, home.pos(), store, time)) {
                 WAKING.remove(id);
             }
         }
-        if (villager.hasVehicle() || home == null || home.getDimension() != world.getRegistryKey()) {
+        if (villager.isPassenger() || home == null || home.dimension() != world.dimension()) {
             states.remove(id);
             return;
         }
-        BlockPos bed = home.getPos();
+        BlockPos bed = home.pos();
         State known = states.get(id);
-        boolean ordered = brain.getOptionalMemory(MemoryModuleType.WALK_TARGET)
-                .map(t -> t.getLookTarget().getBlockPos().getSquaredDistance(bed) <= 4).orElse(false);
-        if (!brain.hasActivity(Activity.REST)) {
+        boolean ordered = brain.getMemoryInternal(MemoryModuleType.WALK_TARGET)
+                .map(t -> t.getTarget().currentBlockPosition().distSqr(bed) <= 4).orElse(false);
+        if (!brain.isActive(Activity.REST)) {
             if (ordered) {
                 known = states.computeIfAbsent(id, u -> new State());
                 known.forcedUntil = time + 1200;
@@ -215,18 +210,18 @@ public final class HomeEntrance {
             }
         }
         WAKING.remove(id);
-        BlockPos pos = villager.getBlockPos();
-        double dist = Math.sqrt(pos.getSquaredDistance(bed));
+        BlockPos pos = villager.blockPosition();
+        double dist = Math.sqrt(pos.distSqr(bed));
         State state = states.computeIfAbsent(id, u -> new State());
         state.seen = time;
         List<BlockPos> route = store.get(id, bed);
-        if (route == null && dist <= 48 && (state.arrive.isEmpty() || pos.getSquaredDistance(state.arrive.get(state.arrive.size() - 1)) >= 12)) {
+        if (route == null && dist <= 48 && (state.arrive.isEmpty() || pos.distSqr(state.arrive.get(state.arrive.size() - 1)) >= 12)) {
             state.arrive.add(pos);
             if (state.arrive.size() > MAX_POINTS) {
                 state.arrive.remove(0);
             }
         }
-        if (world.getClosestPlayer(villager, PLAYER_RANGE) == null) {
+        if (world.getNearestPlayer(villager, PLAYER_RANGE) == null) {
             state.plan = null;
             return;
         }
@@ -247,16 +242,16 @@ public final class HomeEntrance {
             return;
         }
         long stuck = time - state.progressAt;
-        Optional<Long> cantReach = brain.getOptionalMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+        Optional<Long> cantReach = brain.getMemoryInternal(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         if (cantReach != null && cantReach.isPresent()) {
             stuck = Math.max(stuck, time - cantReach.get() + STUCK_TICKS / 2);
         }
-        if (stuck < STUCK_TICKS || dist > RANGE || time - state.lastAction < state.backoff || QUEUED.contains(id) || !world.isChunkLoaded(bed)) {
+        if (stuck < STUCK_TICKS || dist > RANGE || time - state.lastAction < state.backoff || QUEUED.contains(id) || !world.hasChunkAt(bed)) {
             return;
         }
         state.lastAction = time;
         List<BlockPos> near = route == null ? null : fromRoute(route, pos);
-        if (DEBUG) dbg(villager.getName().getString() + " bloquée pos=" + pos + " lit=" + bed + " dist=" + (int) dist + " stuck=" + stuck
+        dbg(villager.getName().getString() + " bloquée pos=" + pos + " lit=" + bed + " dist=" + (int) dist + " stuck=" + stuck
                 + " trajet=" + (route == null ? "non" : near != null ? "suivi" : "trop loin"));
         if (near != null) {
             state.plan = new Plan(near, true, time);
@@ -289,7 +284,7 @@ public final class HomeEntrance {
 
     private static boolean follow(VillagerEntityMCA villager, State state, RouteStore store, BlockPos bed, long time) {
         Plan plan = state.plan;
-        BlockPos pos = villager.getBlockPos();
+        BlockPos pos = villager.blockPosition();
         while (plan.index < plan.points.size()) {
             BlockPos target = plan.points.get(plan.index);
             double dx = target.getX() - pos.getX();
@@ -307,14 +302,14 @@ public final class HomeEntrance {
         }
         if (time - plan.since > 200) {
             if (plan.route) {
-                store.remove(villager.getUuid());
+                store.remove(villager.getUUID());
                 return false;
             }
             plan.index++;
             plan.since = time;
             if (++plan.skips >= 3 || plan.index >= plan.points.size()) {
                 if (plan.route) {
-                    store.remove(villager.getUuid());
+                    store.remove(villager.getUUID());
                 }
                 return false;
             }
@@ -324,32 +319,32 @@ public final class HomeEntrance {
     }
 
     private static boolean complete(List<BlockPos> route, BlockPos bed) {
-        return route != null && route.size() >= 3 && route.get(route.size() - 1).getSquaredDistance(bed) >= 100;
+        return route != null && route.size() >= 3 && route.get(route.size() - 1).distSqr(bed) >= 100;
     }
 
     private static boolean record(VillagerEntityMCA villager, Recording rec, BlockPos bed, RouteStore store, long time) {
-        BlockPos pos = villager.getBlockPos();
-        if (rec.points.size() == 1 || pos.getSquaredDistance(rec.points.get(rec.points.size() - 1)) >= 12) {
+        BlockPos pos = villager.blockPosition();
+        if (rec.points.size() == 1 || pos.distSqr(rec.points.get(rec.points.size() - 1)) >= 12) {
             rec.points.add(pos);
         }
         Building building = villager.getResidency().getHomeVillage().flatMap(v -> v.getBuildingAt(bed)).orElse(null);
-        boolean outside = building != null ? !building.containsPos(pos) : pos.getSquaredDistance(bed) >= 144;
+        boolean outside = building != null ? !building.containsPos(pos) : pos.distSqr(bed) >= 144;
         if (outside && rec.exit == null) {
             rec.exit = pos;
         }
         boolean full = rec.points.size() >= MAX_POINTS;
-        boolean done = full || (rec.exit != null && pos.getSquaredDistance(rec.exit) >= 64);
+        boolean done = full || (rec.exit != null && pos.distSqr(rec.exit) >= 64);
         if (done) {
             if (complete(rec.points, bed)) {
-                store.put(villager.getUuid(), bed, rec.points);
+                store.put(villager.getUUID(), bed, rec.points);
             }
             return false;
         }
         return time - rec.start <= 1200;
     }
 
-    private static void go(Brain<VillagerEntity> brain, BlockPos target) {
-        brain.forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        brain.remember(MemoryModuleType.WALK_TARGET, new WalkTarget(target, 0.5f, 1));
+    private static void go(Brain<Villager> brain, BlockPos target) {
+        brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, 0.5f, 1));
     }
 }

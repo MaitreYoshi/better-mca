@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/family_of_five",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_carrot"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.big_family.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.big_family.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

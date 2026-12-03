@@ -3,30 +3,37 @@ package com.maitreyoshi.mcavie.work;
 import com.google.common.collect.ImmutableSet;
 import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.compat.Registration;
-import dev.architectury.registry.level.entity.trade.TradeRegistry;
 import com.maitreyoshi.mcavie.mixin.VillagerEntityInvoker;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.potion.PotionUtil;
-import net.minecraft.potion.Potions;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.village.TradeOffer;
-import net.minecraft.village.TradeOffers;
-import net.minecraft.village.VillagerData;
-import net.minecraft.village.VillagerProfession;
-import net.minecraft.world.poi.PointOfInterestType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerData;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
+import java.util.ArrayList;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.trading.MerchantOffer;
 
 public final class JobProfessions {
     private static final Map<Job, VillagerProfession> BY_JOB = new EnumMap<>(Job.class);
     private static final int[] TRADE_XP = {2, 10, 20, 30, 30};
+    private static final Map<Job, List<List<Factory>>> TRADES = new EnumMap<>(Job.class);
 
     private JobProfessions() {
     }
@@ -48,8 +55,9 @@ public final class JobProfessions {
             if (!job.isCraft()) {
                 continue;
             }
-            Registration.register(RegistryKeys.VILLAGER_PROFESSION, job.id(), () -> new VillagerProfession(MCAVie.MOD_ID + "." + job.id(),
-                    PointOfInterestType.NONE, PointOfInterestType.NONE, ImmutableSet.of(), ImmutableSet.of(), null), profession -> {
+            Registration.register(Registries.VILLAGER_PROFESSION, job.id(), () -> new VillagerProfession(
+                    MCAVie.MOD_ID + "." + job.id(),
+                    holder -> false, holder -> false, ImmutableSet.of(), ImmutableSet.of(), null), profession -> {
                 BY_JOB.put(job, profession);
                 if (BY_JOB.size() == total) {
                     registerTrades();
@@ -84,8 +92,8 @@ public final class JobProfessions {
                 List.of(sell(Items.LEAD, 1, 2)),
                 List.of(sell(Items.SADDLE, 1, 6)));
         trades(Job.DOCTOR,
-                List.of(buy(Items.ROTTEN_FLESH, 32, 1), sell(potion(Potions.HEALING), 3)),
-                List.of(buy(Items.GLASS_BOTTLE, 9, 1), sell(potion(Potions.REGENERATION), 5)),
+                List.of(buy(Items.ROTTEN_FLESH, 32, 1), sell(() -> potion(Potions.HEALING), 3)),
+                List.of(buy(Items.GLASS_BOTTLE, 9, 1), sell(() -> potion(Potions.REGENERATION), 5)),
                 List.of(buy(Items.SUGAR, 20, 1), sell(Items.GOLDEN_APPLE, 1, 8)),
                 List.of(sell(Items.MILK_BUCKET, 1, 2)),
                 List.of(sell(Items.GLISTERING_MELON_SLICE, 3, 4)));
@@ -125,9 +133,9 @@ public final class JobProfessions {
      * Aligne le niveau d'échange vanilla sur le niveau de métier (Apprenti 1 ... Maître 5) :
      * chaque niveau gagné ajoute les offres de ce niveau, comme une montée de niveau vanilla.
      */
-    public static void syncTradeLevel(VillagerEntity villager, Job job, int jobLevel) {
+    public static void syncTradeLevel(Villager villager, Job job, int jobLevel) {
         VillagerProfession profession = BY_JOB.get(job);
-        if (profession == null || villager.getWorld().isClient() || villager.getVillagerData().getProfession() != profession) {
+        if (profession == null || villager.level().isClientSide() || villager.getVillagerData().getProfession() != profession) {
             return;
         }
         int target = Math.max(1, Math.min(5, jobLevel));
@@ -138,41 +146,59 @@ public final class JobProfessions {
         villager.getOffers();
         while (current < target) {
             current++;
-            villager.setVillagerData(villager.getVillagerData().withLevel(current));
+            villager.setVillagerData(villager.getVillagerData().setLevel(current));
             ((VillagerEntityInvoker) villager).mcavie$fillRecipes();
         }
-        villager.setExperience(Math.max(villager.getExperience(), VillagerData.getLowerLevelExperience(target)));
+        villager.setVillagerXp(Math.max(villager.getVillagerXp(), VillagerData.getMinXpPerLevel(target)));
     }
 
     @SafeVarargs
     private static void trades(Job job, List<Factory>... levels) {
-        VillagerProfession profession = BY_JOB.get(job);
-        for (int i = 0; i < levels.length; i++) {
-            int level = i + 1;
-            List<Factory> offers = levels[i];
-            TradeRegistry.registerVillagerTrade(profession, level, offers.stream()
-                    .<TradeOffers.Factory>map(offer -> (entity, random) -> offer.create(TRADE_XP[level - 1]))
-                    .toArray(TradeOffers.Factory[]::new));
+        TRADES.put(job, List.of(levels));
+    }
+
+    /**
+     * Offres de nos métiers (les échanges vanilla 26.x sont en données, on garde les nôtres en code) :
+     * appelé par le mixin de Villager.updateTrades ; renvoie false si ce n'est pas un de nos métiers.
+     */
+    public static boolean addTrades(Villager villager, RandomSource random) {
+        VillagerProfession profession = villager.getVillagerData().getProfession();
+        for (Map.Entry<Job, VillagerProfession> entry : BY_JOB.entrySet()) {
+            if (entry.getValue() != profession) {
+                continue;
+            }
+            List<List<Factory>> levels = TRADES.get(entry.getKey());
+            int level = villager.getVillagerData().getLevel();
+            if (levels == null || level < 1 || level > levels.size()) {
+                return true;
+            }
+            List<Factory> pool = new ArrayList<>(levels.get(level - 1));
+            MerchantOffers offers = villager.getOffers();
+            for (int i = 0; i < 2 && !pool.isEmpty(); i++) {
+                offers.add(pool.remove(random.nextInt(pool.size())).create(TRADE_XP[level - 1]));
+            }
+            return true;
         }
+        return false;
     }
 
     private interface Factory {
-        TradeOffer create(int xp);
+        MerchantOffer create(int xp);
     }
 
     private static Factory buy(Item item, int count, int emeralds) {
-        return xp -> new TradeOffer(new ItemStack(item, count), new ItemStack(Items.EMERALD, emeralds), 16, xp, 0.05F);
+        return xp -> new MerchantOffer(new ItemCost(item, count), new ItemStack(Items.EMERALD, emeralds), 16, xp, 0.05F);
     }
 
     private static Factory sell(Item item, int count, int emeralds) {
-        return sell(new ItemStack(item, count), emeralds);
+        return sell(() -> new ItemStack(item, count), emeralds);
     }
 
-    private static Factory sell(ItemStack stack, int emeralds) {
-        return xp -> new TradeOffer(new ItemStack(Items.EMERALD, emeralds), stack.copy(), 12, xp, 0.05F);
+    private static Factory sell(java.util.function.Supplier<ItemStack> stack, int emeralds) {
+        return xp -> new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), stack.get(), 12, xp, 0.05F);
     }
 
-    private static ItemStack potion(net.minecraft.potion.Potion potion) {
-        return PotionUtil.setPotion(new ItemStack(Items.POTION), potion);
+    private static ItemStack potion(Holder<Potion> potion) {
+        return PotionContents.createItemStack(Items.POTION, potion);
     }
 }

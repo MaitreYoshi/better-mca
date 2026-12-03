@@ -7,39 +7,49 @@ import net.conczin.mca.client.model.VillagerEntityModelMCA;
 import net.conczin.mca.client.render.layer.VillagerLayer;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.relationship.Gender;
-import net.minecraft.client.model.Dilation;
-import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.feature.FeatureRendererContext;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 public class AgingLayer extends VillagerLayer<VillagerEntityMCA, VillagerEntityModelMCA<VillagerEntityMCA>> {
-    private static final Identifier LIGHT_MALE = texture("wrinkles_light_male");
-    private static final Identifier STRONG_MALE = texture("wrinkles_strong_male");
-    private static final Identifier LIGHT_FEMALE = texture("wrinkles_light_female");
-    private static final Identifier STRONG_FEMALE = texture("wrinkles_strong_female");
-    private static final Identifier BEARD_FULL = texture("beard_full");
-    private static final Identifier BEARD_STUBBLE = texture("beard_stubble");
+    private static final ResourceLocation LIGHT_MALE = texture("wrinkles_light_male");
+    private static final ResourceLocation STRONG_MALE = texture("wrinkles_strong_male");
+    private static final ResourceLocation LIGHT_FEMALE = texture("wrinkles_light_female");
+    private static final ResourceLocation STRONG_FEMALE = texture("wrinkles_strong_female");
+    private static final ResourceLocation BEARD_FULL = texture("beard_full");
+    private static final ResourceLocation BEARD_STUBBLE = texture("beard_stubble");
 
-    public AgingLayer(FeatureRendererContext<VillagerEntityMCA, VillagerEntityModelMCA<VillagerEntityMCA>> renderer) {
-        super(renderer, new VillagerEntityModelMCA<VillagerEntityMCA>(
-                TexturedModelData.of(VillagerEntityModelMCA.bodyData(new Dilation(0.03F)), 64, 64).createModel()).hideWears());
+    public AgingLayer(RenderLayerParent<VillagerEntityMCA, VillagerEntityModelMCA<VillagerEntityMCA>> renderer) {
+        super(renderer, model());
     }
 
-    private static Identifier texture(String name) {
+    private static VillagerEntityModelMCA<VillagerEntityMCA> model() {
+        return new VillagerEntityModelMCA<VillagerEntityMCA>(
+                LayerDefinition.create(VillagerEntityModelMCA.bodyData(new CubeDeformation(0.03F)), 64, 64).bakeRoot()).hideWears();
+    }
+
+    private static ResourceLocation texture(String name) {
         return MCAVie.id("textures/entity/aging/" + name + ".png");
     }
 
     @Override
-    public void render(MatrixStack transform, VertexConsumerProvider provider, int light, VillagerEntityMCA villager, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+    public void render(PoseStack transform, MultiBufferSource provider, int light, VillagerEntityMCA villager, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
         if (getSkin(villager) == null && getOverlay(villager) == null) {
             return;
         }
-        model.setVisible(false);
+        model.setAllVisible(false);
         model.head.visible = true;
         super.render(transform, provider, light, villager, limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
+    }
+
+    // MCA trace la surcouche (barbe) avec un alpha nul : on la rend opaque
+    @Override
+    protected void renderModel(PoseStack pose, MultiBufferSource collector, int light, VillagerEntityModelMCA<VillagerEntityMCA> model, int color, ResourceLocation texture, int overlay, boolean visible, boolean glowing) {
+        super.renderModel(pose, collector, light, model, color | 0xFF000000, texture, overlay, visible, glowing);
     }
 
     @Override
@@ -49,7 +59,7 @@ public class AgingLayer extends VillagerLayer<VillagerEntityMCA, VillagerEntityM
 
     @Nullable
     @Override
-    public Identifier getSkin(VillagerEntityMCA villager) {
+    public ResourceLocation getSkin(VillagerEntityMCA villager) {
         AgingConfig config = AgingConfig.get();
         int years = Aging.years(villager);
         if (!config.wrinkles || years < config.lightWrinklesAge) {
@@ -64,12 +74,12 @@ public class AgingLayer extends VillagerLayer<VillagerEntityMCA, VillagerEntityM
 
     @Nullable
     @Override
-    protected Identifier getOverlay(VillagerEntityMCA villager) {
+    protected ResourceLocation getOverlay(VillagerEntityMCA villager) {
         AgingConfig config = AgingConfig.get();
         if (villager.getGenetics().getGender() != Gender.MALE || Aging.years(villager) < config.greyBeardAge
-                || AgingClient.hash(villager.getUuid(), 1) >= config.greyBeardChance) {
+                || AgingClient.hash(villager.getUUID(), 1) >= config.greyBeardChance) {
             return null;
         }
-        return AgingClient.hash(villager.getUuid(), 2) < 0.5f ? BEARD_FULL : BEARD_STUBBLE;
+        return AgingClient.hash(villager.getUUID(), 2) < 0.5f ? BEARD_FULL : BEARD_STUBBLE;
     }
 }

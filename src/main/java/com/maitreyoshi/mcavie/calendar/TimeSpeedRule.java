@@ -1,13 +1,15 @@
 package com.maitreyoshi.mcavie.calendar;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.level.GameRules;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiConsumer;
 
 public interface TimeSpeedRule {
     String NAME = "mcaVieTimeSpeed";
+    /** Identifiant 26.x de la règle (mca_vie:time_speed). */
+    String ID = "time_speed";
 
     void register(TimeSpeed defaultValue, BiConsumer<MinecraftServer, TimeSpeed> onChanged);
 
