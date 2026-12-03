@@ -1,8 +1,7 @@
 package com.maitreyoshi.mcavie.village;
 
 import net.conczin.mca.server.world.data.Building;
-import net.minecraft.world.World;
-
+import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +24,7 @@ public final class BuildingShape {
         void mcavie$setLayer(int layer);
 
         /** Recalcule hauteur, intérieur et blocs dans la forme ; ne touche à rien si un chunk de la forme n'est pas chargé. */
-        Building.validationResult mcavie$scanShape(World world);
+        Building.validationResult mcavie$scanShape(Level world);
     }
 
     public static int[] of(Building building) {

@@ -1,24 +1,26 @@
 package com.maitreyoshi.mcavie.path;
 
-import net.minecraft.block.AbstractFireBlock;
-import net.minecraft.block.BedBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.CactusBlock;
-import net.minecraft.block.DoorBlock;
-import net.minecraft.block.MagmaBlock;
-import net.minecraft.block.SweetBerryBushBlock;
-import net.minecraft.block.TrapdoorBlock;
-import net.minecraft.block.enums.BedPart;
-import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.chunk.WorldChunk;
 import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.MagmaBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,14 +55,14 @@ final class PathSearch {
         }
     }
 
-    private final ServerWorld world;
+    private final ServerLevel world;
     private final BlockPos target;
     private static final long SLICE_NANOS = 2_000_000L;
     private final LongOpenHashSet goals = new LongOpenHashSet();
     private final PriorityQueue<Node> open = new PriorityQueue<>();
     private final Long2DoubleOpenHashMap bestG = new Long2DoubleOpenHashMap();
-    private final Long2ObjectOpenHashMap<WorldChunk> chunks = new Long2ObjectOpenHashMap<>();
-    private final BlockPos.Mutable cursor = new BlockPos.Mutable();
+    private final Long2ObjectOpenHashMap<LevelChunk> chunks = new Long2ObjectOpenHashMap<>();
+    private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     private final int budget;
     private int expanded;
     private BlockPos startPos;
@@ -69,7 +71,7 @@ final class PathSearch {
     private List<BlockPos> result;
     private boolean finished;
 
-    PathSearch(ServerWorld world, BlockPos start, BlockPos bed, int budget) {
+    PathSearch(ServerLevel world, BlockPos start, BlockPos bed, int budget) {
         this.world = world;
         this.target = bed;
         this.budget = budget;
@@ -77,34 +79,42 @@ final class PathSearch {
         goals(bed);
         BlockPos from = start;
         for (int i = 0; i < 3 && !support(from.getX(), from.getY() - 1, from.getZ()); i++) {
-            from = from.down();
+            from = from.below();
         }
         if (!support(from.getX(), from.getY() - 1, from.getZ())) {
             from = start;
         }
         if (!passable(from.getX(), from.getY(), from.getZ()) && support(from.getX(), from.getY(), from.getZ())
                 && passable(from.getX(), from.getY() + 1, from.getZ()) && passable(from.getX(), from.getY() + 2, from.getZ())) {
-            from = from.up();
+            from = from.above();
         }
         startPos = from;
         open.add(new Node(from.getX(), from.getY(), from.getZ(), null, 0, 0));
         bestG.put(from.asLong(), 0.0);
     }
 
+    private int minY() {
+        return world.getMinY();
+    }
+
+    private int maxY() {
+        return world.getMinY() + world.getHeight();
+    }
+
     private void goals(BlockPos bed) {
         List<BlockPos> beds = new ArrayList<>();
         beds.add(bed);
         BlockState state = world.getBlockState(bed);
-        if (state.getBlock() instanceof BedBlock && state.contains(BedBlock.PART) && state.contains(BedBlock.FACING)) {
-            Direction facing = state.get(BedBlock.FACING);
-            beds.add(state.get(BedBlock.PART) == BedPart.HEAD ? bed.offset(facing.getOpposite()) : bed.offset(facing));
+        if (state.getBlock() instanceof BedBlock && state.hasProperty(BedBlock.PART) && state.hasProperty(BedBlock.FACING)) {
+            Direction facing = state.getValue(BedBlock.FACING);
+            beds.add(state.getValue(BedBlock.PART) == BedPart.HEAD ? bed.relative(facing.getOpposite()) : bed.relative(facing));
         }
         for (BlockPos b : beds) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     for (int dy = -1; dy <= 1; dy++) {
-                        BlockPos p = b.add(dx, dy, dz);
-                        if (!beds.contains(p) && !beds.contains(p.up()) && (dx != 0 || dz != 0)) {
+                        BlockPos p = b.offset(dx, dy, dz);
+                        if (!beds.contains(p) && !beds.contains(p.above()) && (dx != 0 || dz != 0)) {
                             goals.add(p.asLong());
                         }
                     }
@@ -126,8 +136,8 @@ final class PathSearch {
                 .append(startPos != null && support(startPos.getX(), startPos.getY() - 1, startPos.getZ())).append(" buts=").append(goals.size());
         if (closest != null) {
             sb.append(" plusProche=").append(closest.x).append(',').append(closest.y).append(',').append(closest.z)
-                    .append(" haut=").append(net.minecraft.registry.Registries.BLOCK.getId(state(closest.x, closest.y + 1, closest.z).getBlock()))
-                    .append(" bas=").append(net.minecraft.registry.Registries.BLOCK.getId(state(closest.x, closest.y - 1, closest.z).getBlock()));
+                    .append(" haut=").append(BuiltInRegistries.BLOCK.getKey(state(closest.x, closest.y + 1, closest.z).getBlock()))
+                    .append(" bas=").append(BuiltInRegistries.BLOCK.getKey(state(closest.x, closest.y - 1, closest.z).getBlock()));
         }
         if (startPos != null) {
             sb.append(" voisinsDépart=").append(around(startPos.getX(), startPos.getY(), startPos.getZ()));
@@ -148,7 +158,7 @@ final class PathSearch {
                 if (dy > 0) {
                     sb.append('/');
                 }
-                sb.append(net.minecraft.registry.Registries.BLOCK.getId(state(x + DX[i], y + dy, z + DZ[i]).getBlock()).getPath());
+                sb.append(BuiltInRegistries.BLOCK.getKey(state(x + DX[i], y + dy, z + DZ[i]).getBlock()).getPath());
             }
         }
         return sb.append(']').toString();
@@ -214,14 +224,12 @@ final class PathSearch {
             } else if (headroom && support(nx, y, nz) && passable(nx, y + 1, nz) && passable(nx, y + 2, nz)) {
                 add(node, nx, y + 1, nz, 1.5);
             }
-            // entrer de côté dans un puits d'échelle (même hauteur, ou puits qui commence dans le plancher)
             if (shaft(nx, y, nz) && passable(nx, y + 1, nz)) {
                 add(node, nx, y, nz, 1.5);
             } else if (shaft(nx, y - 1, nz) && passable(nx, y, nz) && passable(nx, y + 1, nz)) {
                 add(node, nx, y - 1, nz, 1.5);
             }
         }
-        // monter / descendre dans un puits (échelle, trappe en bois au-dessus ou au-dessous d'une échelle)
         if (shaft(x, y, z) && passable(x, y + 1, z) && passable(x, y + 2, z)) {
             add(node, x, y + 1, z, 1.5);
         }
@@ -231,20 +239,19 @@ final class PathSearch {
     }
 
     private boolean climbable(int x, int y, int z) {
-        return loaded(x, z) && y >= world.getBottomY() && y < world.getTopY() && state(x, y, z).isIn(BlockTags.CLIMBABLE);
+        return loaded(x, z) && y >= minY() && y < maxY() && state(x, y, z).is(BlockTags.CLIMBABLE);
     }
 
     private boolean trapdoor(BlockState state) {
-        return state.isIn(BlockTags.TRAPDOORS) && (state.isIn(BlockTags.WOODEN_TRAPDOORS) || state.contains(TrapdoorBlock.OPEN) && state.get(TrapdoorBlock.OPEN));
+        return state.is(BlockTags.TRAPDOORS) && (state.is(BlockTags.WOODEN_TRAPDOORS) || state.hasProperty(TrapDoorBlock.OPEN) && state.getValue(TrapDoorBlock.OPEN));
     }
 
-    /** Case d'un puits : échelle, ou trappe franchissable juste au-dessus ou au-dessous d'une échelle. */
     private boolean shaft(int x, int y, int z) {
-        if (y < world.getBottomY() || y >= world.getTopY() || !loaded(x, z)) {
+        if (y < minY() || y >= maxY() || !loaded(x, z)) {
             return false;
         }
         BlockState state = state(x, y, z);
-        if (state.isIn(BlockTags.CLIMBABLE)) {
+        if (state.is(BlockTags.CLIMBABLE)) {
             return true;
         }
         return trapdoor(state) && (climbable(x, y - 1, z) || climbable(x, y + 1, z));
@@ -278,12 +285,11 @@ final class PathSearch {
             BlockPos before = cells.get(i - 1);
             boolean inShaft = shaft(p.getX(), p.getY(), p.getZ());
             boolean wasShaft = shaft(before.getX(), before.getY(), before.getZ());
-            // pied et sommet d'un puits d'échelle, et chaque trappe : un point de passage pour la navigation courte
-            boolean ladder = (inShaft != wasShaft) || (inShaft && state(p.getX(), p.getY(), p.getZ()).isIn(BlockTags.TRAPDOORS));
+            boolean ladder = (inShaft != wasShaft) || (inShaft && state(p.getX(), p.getY(), p.getZ()).is(BlockTags.TRAPDOORS));
             if (ladder) {
                 BlockPos entry = inShaft ? before : p;
                 if (!points.isEmpty() && !points.get(points.size() - 1).equals(entry) && !wasShaft && i - 1 > last) {
-                    points.add(entry.toImmutable());
+                    points.add(entry.immutable());
                 }
             }
             if (i == cells.size() - 1 || i - last >= 6 || door || turn || ladder) {
@@ -295,11 +301,11 @@ final class PathSearch {
         return points;
     }
 
-    private WorldChunk chunk(int x, int z) {
-        long key = ChunkPos.toLong(x >> 4, z >> 4);
-        WorldChunk c = chunks.get(key);
+    private LevelChunk chunk(int x, int z) {
+        long key = ChunkPos.pack(x >> 4, z >> 4);
+        LevelChunk c = chunks.get(key);
         if (c == null && !chunks.containsKey(key)) {
-            c = world.getChunkManager().getWorldChunk(x >> 4, z >> 4);
+            c = world.getChunkSource().getChunkNow(x >> 4, z >> 4);
             chunks.put(key, c);
         }
         return c;
@@ -310,34 +316,34 @@ final class PathSearch {
     }
 
     private BlockState state(int x, int y, int z) {
-        WorldChunk c = chunk(x, z);
-        return c == null ? net.minecraft.block.Blocks.AIR.getDefaultState() : c.getBlockState(cursor.set(x, y, z));
+        LevelChunk c = chunk(x, z);
+        return c == null ? Blocks.AIR.defaultBlockState() : c.getBlockState(cursor.set(x, y, z));
     }
 
     private boolean passable(int x, int y, int z) {
-        if (y < world.getBottomY() || y >= world.getTopY() || !loaded(x, z)) {
+        if (y < minY() || y >= maxY() || !loaded(x, z)) {
             return false;
         }
         BlockState state = state(x, y, z);
         if (state.getBlock() instanceof DoorBlock door) {
-            return door.getBlockSetType().canOpenByHand();
+            return door.type().canOpenByHand();
         }
         if (!state.getFluidState().isEmpty()) {
             return false;
         }
         Object block = state.getBlock();
-        if (block instanceof AbstractFireBlock || block instanceof CactusBlock || block instanceof SweetBerryBushBlock) {
+        if (block instanceof BaseFireBlock || block instanceof CactusBlock || block instanceof SweetBerryBushBlock) {
             return false;
         }
-        if (state.isIn(BlockTags.CLIMBABLE) || trapdoor(state)) {
+        if (state.is(BlockTags.CLIMBABLE) || trapdoor(state)) {
             return true;
         }
         VoxelShape shape = state.getCollisionShape(world, cursor);
-        return shape.isEmpty() || shape.getMax(net.minecraft.util.math.Direction.Axis.Y) <= 0.6;
+        return shape.isEmpty() || shape.max(Direction.Axis.Y) <= 0.6;
     }
 
     private boolean support(int x, int y, int z) {
-        if (y < world.getBottomY() || y >= world.getTopY() || !loaded(x, z)) {
+        if (y < minY() || y >= maxY() || !loaded(x, z)) {
             return false;
         }
         BlockState state = state(x, y, z);
@@ -349,7 +355,7 @@ final class PathSearch {
         if (shape.isEmpty()) {
             return false;
         }
-        double top = shape.getMax(net.minecraft.util.math.Direction.Axis.Y);
+        double top = shape.max(Direction.Axis.Y);
         return top >= 0.5 && top <= 1.01;
     }
 }

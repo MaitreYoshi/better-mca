@@ -4,10 +4,9 @@ import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.phone.PortraitRegistry;
 import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.util.Identifier;
-
 import java.util.UUID;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.Identifier;
 
 public final class TombstonePortraits {
     public static final Identifier REQUEST = MCAVie.id("tombstone_portrait_request");
@@ -18,14 +17,14 @@ public final class TombstonePortraits {
 
     public static void register() {
         ServerPlayNetworking.registerGlobalReceiver(REQUEST, (server, player, handler, buf, responseSender) -> {
-            UUID person = buf.readUuid();
+            UUID person = buf.readUUID();
             server.execute(() -> {
                 UUID image = PortraitRegistry.get(server).get(person);
-                PacketByteBuf out = PacketByteBufs.create();
-                out.writeUuid(person);
+                FriendlyByteBuf out = PacketByteBufs.create();
+                out.writeUUID(person);
                 out.writeBoolean(image != null);
                 if (image != null) {
-                    out.writeUuid(image);
+                    out.writeUUID(image);
                 }
                 ServerPlayNetworking.send(player, RESULT, out);
             });

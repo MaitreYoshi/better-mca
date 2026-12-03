@@ -1,14 +1,13 @@
 package com.maitreyoshi.mcavie.mixin;
 
 import net.conczin.mca.item.VillagerTrackerItem;
+import net.conczin.mca.registry.DataComponentsMCA;
 import net.conczin.mca.server.world.data.VillagerTrackerManager;
-import net.conczin.mca.util.NbtHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.GlobalPos;
-import net.minecraft.world.World;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,20 +17,19 @@ import java.util.UUID;
 
 @Mixin(VillagerTrackerItem.class)
 public abstract class VillagerTrackerItemMixin {
-    @Inject(method = "inventoryTick", at = @At("TAIL"))
-    private void mcavie$trackLoadedTarget(ItemStack stack, World world, Entity holder, int slot, boolean selected, CallbackInfo ci) {
-        if (!(world instanceof ServerWorld serverWorld) || world.getTime() % 20 != 0) {
+    @Inject(method = "inventoryTick", at = @At("HEAD"))
+    private void mcavie$trackLoadedTarget(ItemStack stack, ServerLevel world, Entity holder, EquipmentSlot slot, CallbackInfo ci) {
+        if (world.getGameTime() % 20 != 0) {
             return;
         }
-        NbtCompound nbt = stack.getNbt();
-        if (nbt == null || !nbt.containsUuid("targetUUID")) {
+        UUID target = stack.get(DataComponentsMCA.TRACKER_UUID);
+        if (target == null) {
             return;
         }
-        UUID target = nbt.getUuid("targetUUID");
-        for (ServerWorld candidate : serverWorld.getServer().getWorlds()) {
+        for (ServerLevel candidate : world.getServer().getAllLevels()) {
             Entity entity = candidate.getEntity(target);
             if (entity != null) {
-                nbt.put("position", NbtHelper.encodeGlobalPosition(GlobalPos.create(candidate.getRegistryKey(), entity.getBlockPos())));
+                stack.set(DataComponentsMCA.TRACKER_POS, GlobalPos.of(candidate.dimension(), entity.blockPosition()));
                 VillagerTrackerManager.get(candidate).set(entity);
                 return;
             }

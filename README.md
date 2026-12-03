@@ -4,7 +4,7 @@ Better MCA
 
 An addon for **MCA Reborn** (1.20.1 Fabric/Forge, 1.21.1 and 26.2 Fabric/NeoForge). Singleplayer and multiplayer.
 
-This branch holds the 1.20.1 sources.
+This branch holds the 26.2 sources.
 
 ## Features
 
@@ -70,7 +70,7 @@ Hire a jobless adult from the **Job** tab of their menu. Each job has its own wo
 *   `/villagerank <hamlet|village|town|city|metropolis>` (op): set the rank of the village you're in (it can drop back if prestige is too low).
 *   `/villagemarket` (op): sell the Market stalls right now (normally done on Saturday at 6 PM).
 *   `/time add <ticks>` (op): skip time, villagers live through it (max 100 years).
-*   `/gamerule mcaVieTimeSpeed <day|week|month|season|year>` (op): change the time speed.
+*   `/gamerule mca_vie:time_speed <value>` (op): change the time speed (Fabric: day, week, month, season or year; NeoForge: a number, 0 = day to 4 = year).
 *   `/age set [targets] <years>` (op): set a villager's age (no target = the villager you're looking at).
 *   `/age get [targets]` (op): see a villager's age.
 *   `/generation on|off` (op): turn generation mode on or off (players age and live on through a descendant).
@@ -80,8 +80,8 @@ Hire a jobless adult from the **Job** tab of their menu. Each job has its own wo
 
 ## Requirements
 
-*   MCA Reborn 7.7.3 or newer 7.7.x (1.20.1)
-*   Fabric API 0.92.6 (if you playing on fabric)
-*   Architectury API 9.2.14
+*   MCA Reborn 8.1.11 or newer (26.2)
+*   Fabric API (if you playing on fabric)
+*   Architectury API 21.0.5 (Fabric) or 21.0.7 (NeoForge)
 
 Bug reports and ideas are very welcome!

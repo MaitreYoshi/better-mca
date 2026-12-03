@@ -1,24 +1,26 @@
 package com.maitreyoshi.mcavie.village.client;
 
 import com.maitreyoshi.mcavie.village.TerrainMap;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.resource.Resource;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-
+import com.mojang.blaze3d.platform.NativeImage;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 
 /** Couleur de carte d'un bloc : moyenne de la texture de sa face du dessus, teinte de biome par défaut comprise. Résultat en RGB. */
 final class BlockMapColors {
@@ -90,32 +92,43 @@ final class BlockMapColors {
     private static int compute(BlockState state) {
         FluidState fluid = state.getFluidState();
         if (!fluid.isEmpty()) {
-            return fluid.isIn(FluidTags.LAVA) ? 0xD96415 : 0x3F76E4;
+            return fluid.is(FluidTags.LAVA) ? 0xD96415 : 0x3F76E4;
         }
-        MinecraftClient client = MinecraftClient.getInstance();
-        int fallback = state.getBlock().getDefaultMapColor().color;
+        Minecraft client = Minecraft.getInstance();
+        int fallback = state.getBlock().defaultMapColor().col;
         try {
-            BakedModel model = client.getBlockRenderManager().getModel(state);
-            Random random = Random.create(42L);
-            List<BakedQuad> quads = model.getQuads(state, Direction.UP, random);
-            if (quads.isEmpty()) {
-                quads = model.getQuads(state, null, random);
+            BlockStateModelSet models = client.getModelManager().getBlockStateModelSet();
+            List<BlockStateModelPart> parts = new ArrayList<>();
+            models.get(state).collectParts(RandomSource.create(42L), parts);
+            BakedQuad quad = first(parts, Direction.UP);
+            if (quad == null) {
+                quad = first(parts, null);
             }
-            Sprite sprite = quads.isEmpty() ? model.getParticleSprite() : quads.get(0).getSprite();
-            int rgb = average(sprite.getContents().getId());
+            TextureAtlasSprite sprite = quad == null ? models.getParticleMaterial(state).sprite() : quad.materialInfo().sprite();
+            int rgb = average(sprite.contents().name());
             if (rgb < 0) {
                 return fallback;
             }
-            if (!quads.isEmpty() && quads.get(0).hasColor()) {
-                int tint = client.getBlockColors().getColor(state, null, null, quads.get(0).getColorIndex());
-                if (tint != -1) {
-                    rgb = multiply(rgb, tint);
+            if (quad != null && quad.materialInfo().isTinted()) {
+                BlockTintSource tint = client.getBlockColors().getTintSource(state, quad.materialInfo().tintIndex());
+                if (tint != null) {
+                    rgb = multiply(rgb, tint.color(state));
                 }
             }
             return rgb;
         } catch (RuntimeException e) {
             return fallback;
         }
+    }
+
+    private static BakedQuad first(List<BlockStateModelPart> parts, Direction side) {
+        for (BlockStateModelPart part : parts) {
+            List<BakedQuad> quads = part.getQuads(side);
+            if (!quads.isEmpty()) {
+                return quads.get(0);
+            }
+        }
+        return null;
     }
 
     private static int multiply(int a, int b) {
@@ -131,22 +144,22 @@ final class BlockMapColors {
             return cached;
         }
         int result = -1;
-        Identifier file = new Identifier(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
-        Optional<Resource> resource = MinecraftClient.getInstance().getResourceManager().getResource(file);
+        Identifier file = Identifier.fromNamespaceAndPath(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
+        Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file);
         if (resource.isPresent()) {
-            try (InputStream in = resource.get().getInputStream(); NativeImage image = NativeImage.read(in)) {
+            try (InputStream in = resource.get().open(); NativeImage image = NativeImage.read(in)) {
                 int w = image.getWidth();
                 int h = Math.min(image.getHeight(), w);
                 long r = 0, g = 0, b = 0, n = 0;
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
-                        int c = image.getColor(x, y);
+                        int c = image.getPixel(x, y);
                         if ((c >>> 24) < 32) {
                             continue;
                         }
-                        r += c & 0xFF;
+                        r += (c >> 16) & 0xFF;
                         g += (c >> 8) & 0xFF;
-                        b += (c >> 16) & 0xFF;
+                        b += c & 0xFF;
                         n++;
                     }
                 }

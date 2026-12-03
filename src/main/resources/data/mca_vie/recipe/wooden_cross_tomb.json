@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "PSP",
+    " S "
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "P": "minecraft:oak_planks"
+  },
+  "result": {
+    "id": "mca_vie:wooden_cross_tomb"
+  }
+}

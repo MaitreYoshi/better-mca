@@ -1,21 +1,21 @@
 package com.maitreyoshi.mcavie.life;
 
+import net.minecraft.server.permissions.Permissions;
 import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.maitreyoshi.mcavie.compat.ServerPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
 import com.maitreyoshi.mcavie.compat.ServerTickEvents;
-import net.conczin.mca.cobalt.network.NetworkHandler;
-import net.conczin.mca.entity.EntitiesMCA;
+import net.conczin.mca.network.Network;
+import net.conczin.mca.registry.EntitiesMCA;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.network.s2c.PlayerDataMessage;
 import net.conczin.mca.server.world.data.PlayerSaveData;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
@@ -60,72 +60,72 @@ public final class PlayerAges {
             });
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
-            HINTED.remove(handler.player.getUuid());
+            HINTED.remove(handler.player.getUUID());
             sendMode(handler.player, modeActive(server));
             apply(handler.player);
         }));
         dev.architectury.event.events.common.CommandRegistrationEvent.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-                net.minecraft.server.command.CommandManager.literal("generation").requires(src -> src.hasPermissionLevel(2))
-                        .then(net.minecraft.server.command.CommandManager.literal("on").executes(ctx -> setGeneration(ctx.getSource(), true)))
-                        .then(net.minecraft.server.command.CommandManager.literal("off").executes(ctx -> setGeneration(ctx.getSource(), false)))));
+                net.minecraft.commands.Commands.literal("generation").requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                        .then(net.minecraft.commands.Commands.literal("on").executes(ctx -> setGeneration(ctx.getSource(), true)))
+                        .then(net.minecraft.commands.Commands.literal("off").executes(ctx -> setGeneration(ctx.getSource(), false)))));
         dev.architectury.event.events.common.CommandRegistrationEvent.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-                net.minecraft.server.command.CommandManager.literal("myage")
+                net.minecraft.commands.Commands.literal("myage")
                         .executes(ctx -> {
-                            ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
                             int years = years(player);
-                            ctx.getSource().sendFeedback(() -> years < 0
-                                    ? net.minecraft.text.Text.translatable("command.mca_vie.myage.none")
-                                    : net.minecraft.text.Text.translatable("command.mca_vie.myage.current", years), false);
+                            ctx.getSource().sendSuccess(() -> years < 0
+                                    ? net.minecraft.network.chat.Component.translatable("command.mca_vie.myage.none")
+                                    : net.minecraft.network.chat.Component.translatable("command.mca_vie.myage.current", years), false);
                             return Math.max(0, years);
                         })
-                        .then(net.minecraft.server.command.CommandManager.argument("years", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, MAX_AGE))
+                        .then(net.minecraft.commands.Commands.argument("years", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, MAX_AGE))
                                 .executes(ctx -> {
-                                    ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
                                     int years = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "years");
-                                    if (!modeActive(player.getServer())) {
-                                        ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.mca_vie.myage.off"));
+                                    if (!modeActive(player.level().getServer())) {
+                                        ctx.getSource().sendFailure(net.minecraft.network.chat.Component.translatable("command.mca_vie.myage.off"));
                                         return 0;
                                     }
                                     // sans être opérateur : une seule fois, tant qu'aucun âge n'est enregistré
-                                    if (!ctx.getSource().hasPermissionLevel(2) && years(player) >= 0) {
-                                        ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.mca_vie.myage.already"));
+                                    if (!ctx.getSource().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) && years(player) >= 0) {
+                                        ctx.getSource().sendFailure(net.minecraft.network.chat.Component.translatable("command.mca_vie.myage.already"));
                                         return 0;
                                     }
                                     setAge(player, years);
                                     apply(player);
-                                    ctx.getSource().sendFeedback(() -> net.minecraft.text.Text.translatable("command.mca_vie.myage.set", years), false);
+                                    ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable("command.mca_vie.myage.set", years), false);
                                     return 1;
                                 })
-                                .then(net.minecraft.server.command.CommandManager.argument("targets", net.minecraft.command.argument.EntityArgumentType.players())
-                                        .requires(src -> src.hasPermissionLevel(2))
+                                .then(net.minecraft.commands.Commands.argument("targets", net.minecraft.commands.arguments.EntityArgument.players())
+                                        .requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                                         .executes(ctx -> {
                                             if (!modeActive(ctx.getSource().getServer())) {
-                                                ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.mca_vie.myage.off"));
+                                                ctx.getSource().sendFailure(net.minecraft.network.chat.Component.translatable("command.mca_vie.myage.off"));
                                                 return 0;
                                             }
                                             int years = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "years");
-                                            java.util.Collection<ServerPlayerEntity> targets = net.minecraft.command.argument.EntityArgumentType.getPlayers(ctx, "targets");
-                                            for (ServerPlayerEntity target : targets) {
+                                            java.util.Collection<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets");
+                                            for (ServerPlayer target : targets) {
                                                 setAge(target, years);
                                                 apply(target);
                                             }
-                                            ctx.getSource().sendFeedback(() -> net.minecraft.text.Text.translatable("command.mca_vie.myage.set_others", targets.size(), years), true);
+                                            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable("command.mca_vie.myage.set_others", targets.size(), years), true);
                                             return targets.size();
                                         })))));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTicks() % 200 == 0) {
-                server.getPlayerManager().getPlayerList().forEach(PlayerAges::apply);
+            if (server.getTickCount() % 200 == 0) {
+                server.getPlayerList().getPlayers().forEach(PlayerAges::apply);
             }
-            if (server.getTicks() % 20 == 0) {
+            if (server.getTickCount() % 20 == 0) {
                 boolean mode = modeActive(server);
                 if (mode != sentMode) {
                     sentMode = mode;
-                    server.getPlayerManager().getPlayerList().forEach(player -> sendMode(player, mode));
+                    server.getPlayerList().getPlayers().forEach(player -> sendMode(player, mode));
                 }
-                server.getPlayerManager().getPlayerList().forEach(PlayerAges::hint);
+                server.getPlayerList().getPlayers().forEach(PlayerAges::hint);
             }
-            if (server.getTicks() % 10 == 0) {
-                server.getPlayerManager().getPlayerList().forEach(PlayerAges::offerFinalSleep);
+            if (server.getTickCount() % 10 == 0) {
+                server.getPlayerList().getPlayers().forEach(PlayerAges::offerFinalSleep);
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(FINAL_SLEEP, (server, player, handler, buf, responseSender) ->
@@ -138,27 +138,27 @@ public final class PlayerAges {
 
     /** Pas d'âge de joueur hors mode génération : il réapparaîtrait sans fin en vieillissant. */
     public static boolean modeActive(MinecraftServer server) {
-        return server.getGameRules().getBoolean(Rebirth.RULE);
+        return server.overworld().getGameRules().get(Rebirth.RULE);
     }
 
-    private static void sendMode(ServerPlayerEntity player, boolean active) {
+    private static void sendMode(ServerPlayer player, boolean active) {
         var buf = com.maitreyoshi.mcavie.compat.PacketByteBufs.create();
         buf.writeBoolean(active);
         ServerPlayNetworking.send(player, MODE, buf);
     }
 
-    public static void setAge(ServerPlayerEntity player, int years) {
-        ServerWorld world = player.getServerWorld();
+    public static void setAge(ServerPlayer player, int years) {
+        ServerLevel world = player.level();
         // comme pour les PNJ : anniversaire au milieu de l'année d'âge
         long now = WorldCalendar.exactCalendarDay(world);
         LocalDate born = WorldCalendar.dateOfCalendarDay(now).minusYears(years).minusMonths(6);
         long exact = ChronoUnit.DAYS.between(WorldCalendar.dateOfCalendarDay(0), born);
-        LifeRegistry.get(world.getServer()).recordBirth(player.getUuid(), WorldCalendar.gameDayOf(exact), exact);
+        LifeRegistry.get(world.getServer()).recordBirth(player.getUUID(), WorldCalendar.gameDayOf(exact), exact);
     }
 
     /** Date de naissance du joueur, créée avec l'âge par défaut s'il n'en a pas. */
-    public static void ensureBirth(ServerPlayerEntity player) {
-        if (LifeRegistry.get(player.getServer()).getBirthDay(player.getUuid()) == null) {
+    public static void ensureBirth(ServerPlayer player) {
+        if (LifeRegistry.get(player.level().getServer()).getBirthDay(player.getUUID()) == null) {
             setAge(player, DEFAULT_AGE);
         }
     }
@@ -179,17 +179,17 @@ public final class PlayerAges {
     }
 
     /** Met l'apparence MCA du joueur au stade de son âge (bébé, enfant, ado, adulte). */
-    public static void apply(ServerPlayerEntity player) {
-        MinecraftServer server = player.getServer();
+    public static void apply(ServerPlayer player) {
+        MinecraftServer server = player.level().getServer();
         if (server == null) {
             return;
         }
-        Long birth = LifeRegistry.get(server).getBirthDay(player.getUuid());
+        Long birth = LifeRegistry.get(server).getBirthDay(player.getUUID());
         PlayerSaveData data = PlayerSaveData.get(player);
         if (birth == null || !data.isEntityDataSet() || data.getEntityData() == null) {
             return;
         }
-        ServerWorld world = player.getServerWorld();
+        ServerLevel world = player.level();
         // mode désactivé : l'âge enregistré reste gardé mais le corps est celui d'un adulte ordinaire
         int years = modeActive(server) ? LifeCycle.ageInYears(birth, WorldCalendar.now(world).dayIndex()) : DEFAULT_AGE;
         com.maitreyoshi.mcavie.aging.Aging.applyAttributes(player, years);
@@ -199,26 +199,29 @@ public final class PlayerAges {
         }
         // jamais au stade bébé : MCA dessine les bébés couchés, les jambes passaient dans le sol
         int target = breedingAgeFor(years);
-        NbtCompound look = data.getEntityData().copy();
-        VillagerEntityMCA body = EntitiesMCA.MALE_VILLAGER.get().create(world);
+        CompoundTag look = data.getEntityData().copy();
+        VillagerEntityMCA body = EntitiesMCA.MALE_VILLAGER.create(world, net.minecraft.world.entity.EntitySpawnReason.LOAD);
         if (body == null) {
             return;
         }
-        body.readCustomDataFromNbt(look);
-        int current = body.getBreedingAge();
-        boolean sameYears = look.contains(YEARS_KEY) && look.getInt(YEARS_KEY) == years;
+        body.readAdditionalSaveData(com.maitreyoshi.mcavie.compat.Nbt.input(look, world.registryAccess()));
+        int current = body.getAge();
+        boolean sameYears = look.contains(YEARS_KEY) && look.getIntOr(YEARS_KEY, 0) == years;
         if (sameYears && (current == target || (target < 0 && Math.abs(current - target) <= TOLERANCE && body.getAgeState() == net.conczin.mca.entity.ai.relationship.AgeState.byCurrentAge(target)))) {
             return;
         }
-        body.setBreedingAge(target);
-        NbtCompound written = new NbtCompound();
-        body.writeCustomDataToNbt(written);
+        body.setAge(target);
+        net.minecraft.world.level.storage.TagValueOutput output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                net.minecraft.util.ProblemReporter.DISCARDING, world.registryAccess());
+        body.addAdditionalSaveData(output);
+        CompoundTag written = output.buildResult();
         written.remove("Inventory");
-        look.copyFrom(written);
+        written.getCompound("MCAData").ifPresent(mca -> mca.remove("Inventory"));
+        look.merge(written);
         look.putInt(YEARS_KEY, years);
         data.setEntityData(look);
-        for (ServerPlayerEntity other : server.getPlayerManager().getPlayerList()) {
-            NetworkHandler.sendToPlayer(new PlayerDataMessage(player.getUuid(), look), other);
+        for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+            Network.sendToPlayer(new PlayerDataMessage(player.getUUID(), look), other);
         }
     }
 
@@ -227,58 +230,58 @@ public final class PlayerAges {
         return years >= ADULT_YEARS ? 0 : LifeCycle.targetBreedingAge(Math.max(2.5, years + 0.5));
     }
 
-    public static int years(ServerPlayerEntity player) {
-        Long birth = LifeRegistry.get(player.getServer()).getBirthDay(player.getUuid());
-        return birth == null ? -1 : LifeCycle.ageInYears(birth, WorldCalendar.now(player.getServerWorld()).dayIndex());
+    public static int years(ServerPlayer player) {
+        Long birth = LifeRegistry.get(player.level().getServer()).getBirthDay(player.getUUID());
+        return birth == null ? -1 : LifeCycle.ageInYears(birth, WorldCalendar.now(player.level()).dayIndex());
     }
 
-    private static boolean canSleepForever(ServerPlayerEntity player) {
+    private static boolean canSleepForever(ServerPlayer player) {
         return Rebirth.possible(player) && years(player) >= FINAL_SLEEP_AGE;
     }
 
     /** Couché dans son lit et assez âgé : le client affiche « S'endormir pour la dernière fois ». */
-    private static void offerFinalSleep(ServerPlayerEntity player) {
+    private static void offerFinalSleep(ServerPlayer player) {
         boolean can = player.isSleeping() && canSleepForever(player);
-        if (can && OFFERED.add(player.getUuid())) {
+        if (can && OFFERED.add(player.getUUID())) {
             ServerPlayNetworking.send(player, FINAL_SLEEP_OFFER, com.maitreyoshi.mcavie.compat.PacketByteBufs.create());
         } else if (!can) {
-            OFFERED.remove(player.getUuid());
+            OFFERED.remove(player.getUUID());
         }
     }
 
     /** Mort paisible (sommeil, grand âge) : la renaissance suit comme pour toute mort. */
-    private static void die(ServerPlayerEntity player, String message) {
-        OFFERED.remove(player.getUuid());
-        player.getServer().getPlayerManager().broadcast(net.minecraft.text.Text.translatable(message, player.getDisplayName()), false);
+    private static void die(ServerPlayer player, String message) {
+        OFFERED.remove(player.getUUID());
+        player.level().getServer().getPlayerList().broadcastSystemMessage(net.minecraft.network.chat.Component.translatable(message, player.getDisplayName()), false);
         if (player.isSleeping()) {
-            player.wakeUp();
+            player.stopSleeping();
         }
-        boolean shown = player.getServerWorld().getGameRules().getBoolean(net.minecraft.world.GameRules.SHOW_DEATH_MESSAGES);
-        player.getServerWorld().getGameRules().get(net.minecraft.world.GameRules.SHOW_DEATH_MESSAGES).set(false, player.getServer());
+        boolean shown = player.level().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.SHOW_DEATH_MESSAGES);
+        player.level().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SHOW_DEATH_MESSAGES, false, player.level().getServer());
         try {
-            player.damage(player.getDamageSources().outOfWorld(), Float.MAX_VALUE);
+            player.hurtServer(player.level(), player.damageSources().fellOutOfWorld(), Float.MAX_VALUE);
         } finally {
-            player.getServerWorld().getGameRules().get(net.minecraft.world.GameRules.SHOW_DEATH_MESSAGES).set(shown, player.getServer());
+            player.level().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SHOW_DEATH_MESSAGES, shown, player.level().getServer());
         }
     }
 
     /** Mode génération activé (création du monde, /generation ou /gamerule) : demande son âge à qui n'en a pas. */
-    private static void hint(ServerPlayerEntity player) {
-        if (!player.isAlive() || !Rebirth.possible(player) || years(player) >= 0 || !HINTED.add(player.getUuid())) {
+    private static void hint(ServerPlayer player) {
+        if (!player.isAlive() || !Rebirth.possible(player) || years(player) >= 0 || !HINTED.add(player.getUUID())) {
             return;
         }
         ServerPlayNetworking.send(player, ASK_AGE, com.maitreyoshi.mcavie.compat.PacketByteBufs.create());
     }
 
     /** /generation on|off : active le mode et demande tout de suite leur âge aux joueurs connectés. */
-    public static int setGeneration(net.minecraft.server.command.ServerCommandSource source, boolean on) {
+    public static int setGeneration(net.minecraft.commands.CommandSourceStack source, boolean on) {
         MinecraftServer server = source.getServer();
-        server.getGameRules().get(Rebirth.RULE).set(on, server);
+        server.overworld().getGameRules().set(Rebirth.RULE, on, server);
         HINTED.clear();
         if (on) {
-            server.getPlayerManager().getPlayerList().forEach(PlayerAges::hint);
+            server.getPlayerList().getPlayers().forEach(PlayerAges::hint);
         }
-        source.sendFeedback(() -> net.minecraft.text.Text.translatable(on ? "command.mca_vie.generation.on" : "command.mca_vie.generation.off"), true);
+        source.sendSuccess(() -> net.minecraft.network.chat.Component.translatable(on ? "command.mca_vie.generation.on" : "command.mca_vie.generation.off"), true);
         return 1;
     }
 }

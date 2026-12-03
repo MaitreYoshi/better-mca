@@ -3,24 +3,23 @@ package com.maitreyoshi.mcavie.aging.client;
 import com.maitreyoshi.mcavie.MCAVie;
 import com.maitreyoshi.mcavie.aging.Aging;
 import com.maitreyoshi.mcavie.aging.AgingConfig;
-import net.conczin.mca.client.model.CommonVillagerModel;
-import net.conczin.mca.client.model.PlayerEntityExtendedModel;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.conczin.mca.client.model.VillagerEntityModelMCA;
+import net.conczin.mca.client.model.PlayerEntityExtendedModel;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.conczin.mca.client.render.layer.VillagerLayer;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.relationship.Gender;
-import net.minecraft.client.model.Dilation;
-import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.feature.FeatureRendererContext;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 /** Rides et barbe grise des joueurs âgés (apparence MCA), comme AgingLayer pour les villageois. */
-public class PlayerAgingLayer extends VillagerLayer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
+public class PlayerAgingLayer extends VillagerLayer<AvatarRenderState, PlayerModel> {
     private static final Identifier LIGHT_MALE = texture("wrinkles_light_male");
     private static final Identifier STRONG_MALE = texture("wrinkles_strong_male");
     private static final Identifier LIGHT_FEMALE = texture("wrinkles_light_female");
@@ -28,28 +27,30 @@ public class PlayerAgingLayer extends VillagerLayer<AbstractClientPlayerEntity, 
     private static final Identifier BEARD_FULL = texture("beard_full");
     private static final Identifier BEARD_STUBBLE = texture("beard_stubble");
 
-    public PlayerAgingLayer(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> renderer) {
-        super(renderer, new PlayerEntityExtendedModel<>(
-                TexturedModelData.of(VillagerEntityModelMCA.bodyData(new Dilation(0.03F)), 64, 64).createModel()));
+    public PlayerAgingLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
+        super(renderer, model());
+    }
+
+    private static PlayerModel model() {
+        return new PlayerEntityExtendedModel<>(
+                LayerDefinition.create(VillagerEntityModelMCA.bodyData(new CubeDeformation(0.03F)), 64, 64).bakeRoot())
+                .receiveDeferredAnimationPose().hideWears();
     }
 
     private static Identifier texture(String name) {
         return MCAVie.id("textures/entity/aging/" + name + ".png");
     }
 
-    @Nullable
-    private static VillagerEntityMCA look(AbstractClientPlayerEntity player) {
-        return CommonVillagerModel.getVillager(player) instanceof VillagerEntityMCA villager && Aging.years(villager) >= 0 ? villager : null;
+    @Override
+    protected void prepareModel(AvatarRenderState state) {
+        setAllVisible(model, false);
+        model.head.visible = true;
     }
 
+    // MCA trace la surcouche (barbe) avec un alpha nul : on la rend opaque
     @Override
-    public void render(MatrixStack transform, VertexConsumerProvider provider, int light, AbstractClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
-        if (!(getContextModel() instanceof PlayerEntityExtendedModel<?>) || (getSkin(player) == null && getOverlay(player) == null)) {
-            return;
-        }
-        model.setVisible(false);
-        model.head.visible = true;
-        super.render(transform, provider, light, player, limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
+    protected void renderModel(PoseStack pose, SubmitNodeCollector collector, int light, PlayerModel model, int color, Identifier texture, int overlay, boolean visible, boolean glowing, AvatarRenderState state) {
+        super.renderModel(pose, collector, light, model, color | 0xFF000000, texture, overlay, visible, glowing, state);
     }
 
     @Override
@@ -59,13 +60,17 @@ public class PlayerAgingLayer extends VillagerLayer<AbstractClientPlayerEntity, 
 
     @Nullable
     @Override
-    public Identifier getSkin(AbstractClientPlayerEntity player) {
-        VillagerEntityMCA villager = look(player);
+    public Identifier getSkin(AvatarRenderState state) {
+        VillagerEntityMCA villager = AgingClient.look(AgingClient.player(state));
         AgingConfig config = AgingConfig.get();
-        if (villager == null || !config.wrinkles || Aging.years(villager) < config.lightWrinklesAge) {
+        if (villager == null || !config.wrinkles) {
             return null;
         }
-        boolean strong = Aging.years(villager) >= config.strongWrinklesAge;
+        int years = Aging.years(villager);
+        if (years < config.lightWrinklesAge) {
+            return null;
+        }
+        boolean strong = years >= config.strongWrinklesAge;
         if (villager.getGenetics().getGender() == Gender.FEMALE) {
             return strong ? STRONG_FEMALE : LIGHT_FEMALE;
         }
@@ -74,13 +79,13 @@ public class PlayerAgingLayer extends VillagerLayer<AbstractClientPlayerEntity, 
 
     @Nullable
     @Override
-    protected Identifier getOverlay(AbstractClientPlayerEntity player) {
-        VillagerEntityMCA villager = look(player);
+    protected Identifier getOverlay(AvatarRenderState state) {
+        VillagerEntityMCA villager = AgingClient.look(AgingClient.player(state));
         AgingConfig config = AgingConfig.get();
         if (villager == null || villager.getGenetics().getGender() != Gender.MALE || Aging.years(villager) < config.greyBeardAge
-                || AgingClient.hash(player.getUuid(), 1) >= config.greyBeardChance) {
+                || AgingClient.hash(AgingClient.player(state).getUUID(), 1) >= config.greyBeardChance) {
             return null;
         }
-        return AgingClient.hash(player.getUuid(), 2) < 0.5f ? BEARD_FULL : BEARD_STUBBLE;
+        return AgingClient.hash(AgingClient.player(state).getUUID(), 2) < 0.5f ? BEARD_FULL : BEARD_STUBBLE;
     }
 }

@@ -6,10 +6,10 @@ import net.conczin.mca.resources.data.BuildingType;
 import net.conczin.mca.server.world.data.Building;
 import net.conczin.mca.server.world.data.Village;
 import net.conczin.mca.server.world.data.VillageManager;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,15 +26,15 @@ import java.util.Optional;
 public abstract class VillageManagerMixin {
     @Shadow
     @Final
-    private ServerWorld world;
+    private ServerLevel world;
 
-    @Inject(method = "processBuilding(Lnet/minecraft/util/math/BlockPos;ZZ)Lnet/conczin/mca/server/world/data/Building$validationResult;", at = @At("HEAD"), cancellable = true, remap = true)
-    private void mcavie$drawnBuildings(BlockPos pos, boolean enforce, boolean strictScan, CallbackInfoReturnable<Building.validationResult> cir) {
+    @Inject(method = "processBuilding(Lnet/minecraft/core/BlockPos;ZZLjava/lang/String;)Lnet/conczin/mca/server/world/data/Building$validationResult;", at = @At("HEAD"), cancellable = true, remap = true)
+    private void mcavie$drawnBuildings(BlockPos pos, boolean enforce, boolean strictScan, String forcedType, CallbackInfoReturnable<Building.validationResult> cir) {
         Optional<Village> village = ((VillageManager) (Object) this).findNearestVillage(pos, Village.MERGE_MARGIN);
         if (village.isEmpty()) {
             return;
         }
-        Identifier blockId = Registries.BLOCK.getId(world.getBlockState(pos).getBlock());
+        Identifier blockId = BuiltInRegistries.BLOCK.getKey(world.getBlockState(pos).getBlock());
         for (BuildingType bt : BuildingTypes.getInstance()) {
             if (bt.grouped() && bt.matchesBlock(blockId)) {
                 return;
@@ -50,11 +50,15 @@ public abstract class VillageManagerMixin {
             return;
         }
         for (Building b : drawn) {
-            if ((enforce || world.getTime() - b.getLastScan() > Building.SCAN_COOLDOWN) && b.validateBuilding(world, java.util.Set.of()) != Building.validationResult.SUCCESS) {
+            if (forcedType != null) {
+                b.setTypeForced(true);
+                b.setType(forcedType);
+            }
+            if ((enforce || forcedType != null || world.getGameTime() - b.getLastScan() > Building.SCAN_COOLDOWN) && b.validateBuilding(world, java.util.Set.of()) != Building.validationResult.SUCCESS) {
                 village.get().removeBuilding(b.getId());
             }
         }
-        ((VillageManager) (Object) this).markDirty();
+        ((VillageManager) (Object) this).setDirty();
         cir.setReturnValue(Building.validationResult.SUCCESS);
     }
 }

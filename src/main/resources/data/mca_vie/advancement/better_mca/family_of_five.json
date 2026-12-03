@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/child",
+  "display": {
+    "icon": {
+      "id": "minecraft:cake"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.family_of_five.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.family_of_five.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

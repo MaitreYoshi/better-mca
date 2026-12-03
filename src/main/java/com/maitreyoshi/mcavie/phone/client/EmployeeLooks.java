@@ -1,16 +1,16 @@
 package com.maitreyoshi.mcavie.phone.client;
 
 import com.maitreyoshi.mcavie.phone.PhoneEmployees;
-import net.conczin.mca.entity.EntitiesMCA;
+import net.conczin.mca.registry.EntitiesMCA;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.relationship.Gender;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
@@ -21,12 +21,12 @@ import java.util.UUID;
 // Appli Employés : entité à afficher pour un employé. Celle du monde client si elle est chargée,
 // sinon un villageois MCA factice reconstruit depuis l'apparence envoyée par le serveur (cache par UUID).
 public final class EmployeeLooks {
-    private record Cached(NbtCompound look, VillagerEntityMCA entity) {
+    private record Cached(CompoundTag look, VillagerEntityMCA entity) {
     }
 
     private static final Map<UUID, Cached> CACHE = new HashMap<>();
     @Nullable
-    private static ClientWorld cacheWorld;
+    private static ClientLevel cacheWorld;
 
     private EmployeeLooks() {
     }
@@ -38,12 +38,12 @@ public final class EmployeeLooks {
 
     @Nullable
     public static LivingEntity get(PhoneEmployees.Employee employee) {
-        ClientWorld world = MinecraftClient.getInstance().world;
+        ClientLevel world = Minecraft.getInstance().level;
         if (world == null) {
             return null;
         }
-        for (Entity entity : world.getEntities()) {
-            if (entity instanceof LivingEntity living && entity.getUuid().equals(employee.uuid()) && living.isAlive()) {
+        for (Entity entity : world.entitiesForRendering()) {
+            if (entity instanceof LivingEntity living && entity.getUUID().equals(employee.uuid()) && living.isAlive()) {
                 return living;
             }
         }
@@ -66,22 +66,23 @@ public final class EmployeeLooks {
     }
 
     @Nullable
-    private static VillagerEntityMCA build(ClientWorld world, NbtCompound look) {
+    private static VillagerEntityMCA build(ClientLevel world, CompoundTag look) {
         try {
-            VillagerEntityMCA villager = EntitiesMCA.MALE_VILLAGER.get().create(world);
+            VillagerEntityMCA villager = EntitiesMCA.MALE_VILLAGER.create(world, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (villager == null) {
                 return null;
             }
             villager.getTypeDataManager().load(villager, look);
             if (villager.getGenetics().getGender() == Gender.FEMALE) {
-                VillagerEntityMCA female = EntitiesMCA.FEMALE_VILLAGER.get().create(world);
+                VillagerEntityMCA female = EntitiesMCA.FEMALE_VILLAGER.create(world, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if (female != null) {
                     female.getTypeDataManager().load(female, look);
                     villager = female;
                 }
             }
-            villager.setBreedingAge(look.getInt("Age"));
-            villager.calculateDimensions();
+            villager.setId(com.maitreyoshi.mcavie.compat.client.GuiEntity.fakeId());
+            villager.setAge(look.getIntOr("Age", 0));
+            villager.refreshDimensions();
             return villager;
         } catch (RuntimeException e) {
             return null;
@@ -89,38 +90,17 @@ public final class EmployeeLooks {
     }
 
     // corps entier, pieds en bas du cadre ; le regard suit la souris comme dans l'inventaire
-    public static void drawBody(DrawContext context, LivingEntity entity, int x, int y, int w, int h, int mouseX, int mouseY) {
-        float height = Math.max(0.5f, entity.getHeight());
+    public static void drawBody(GuiGraphicsExtractor context, LivingEntity entity, int x, int y, int w, int h, int mouseX, int mouseY) {
+        float height = Math.max(0.5f, entity.getBbHeight());
         int size = Math.max(1, Math.round((h - 8) / height));
-        int cx = x + w / 2;
-        int feet = y + h - 4;
-        entity.age = (int) (System.currentTimeMillis() / 50L);
-        InventoryScreen.drawEntity(context, cx, feet, size, cx - mouseX, feet - Math.round(height * size * 0.85f) - mouseY, entity);
+        entity.tickCount = (int) (System.currentTimeMillis() / 50L);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(context, x, y, x + w, y + h, size, 0.0625f, mouseX, mouseY, entity);
     }
 
     // tête seule, de face, dans un carré (le rognage est à la charge de l'appelant)
-    public static void drawHead(DrawContext context, LivingEntity entity, int x, int y, int box) {
-        float height = Math.max(0.5f, entity.getHeight());
+    public static void drawHead(GuiGraphicsExtractor context, LivingEntity entity, int x, int y, int box) {
+        float height = Math.max(0.5f, entity.getBbHeight());
         int scale = Math.max(1, Math.round(box / (height * 0.25f)));
-        float bodyYaw = entity.bodyYaw;
-        float yaw = entity.getYaw();
-        float pitch = entity.getPitch();
-        float headYaw = entity.headYaw;
-        float prevHeadYaw = entity.prevHeadYaw;
-        entity.bodyYaw = 180;
-        entity.setYaw(180);
-        entity.setPitch(0);
-        entity.headYaw = 180;
-        entity.prevHeadYaw = 180;
-        try {
-            InventoryScreen.drawEntity(context, x + box / 2, y + Math.round(height * scale) - Math.round(box * 0.05f), scale,
-                    new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), entity);
-        } finally {
-            entity.bodyYaw = bodyYaw;
-            entity.setYaw(yaw);
-            entity.setPitch(pitch);
-            entity.headYaw = headYaw;
-            entity.prevHeadYaw = prevHeadYaw;
-        }
+        com.maitreyoshi.mcavie.compat.client.GuiEntity.head(context, entity, x, y, x + box, y + box, scale);
     }
 }

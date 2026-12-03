@@ -5,9 +5,9 @@ import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.MoveState;
 import net.conczin.mca.entity.interaction.EntityCommandHandler;
 import net.conczin.mca.entity.interaction.VillagerCommandHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,9 +20,9 @@ public abstract class VillagerCommandHandlerMixin extends EntityCommandHandler<V
     }
 
     @Inject(method = "handle", at = @At("HEAD"), cancellable = true)
-    private void mcavie$noFollowInPrison(ServerPlayerEntity player, String command, CallbackInfoReturnable<Boolean> cir) {
+    private void mcavie$noFollowInPrison(ServerPlayer player, String command, CallbackInfoReturnable<Boolean> cir) {
         if (MoveState.byCommand(command).filter(s -> s == MoveState.FOLLOW).isPresent() && VillageJustice.isImprisoned(entity)) {
-            player.sendMessage(Text.translatable("msg.mca_vie.prisoner.no_follow", entity.getName()).formatted(Formatting.RED), true);
+            player.sendOverlayMessage(Component.translatable("msg.mca_vie.prisoner.no_follow", entity.getName()).withStyle(ChatFormatting.RED));
             cir.setReturnValue(true);
         }
     }

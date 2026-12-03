@@ -1,11 +1,11 @@
 package com.maitreyoshi.mcavie.mixin;
 
-import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin(VillagerEntity.class)
+@Mixin(Villager.class)
 public interface VillagerEntityInvoker {
-    @Invoker("fillRecipes")
-    void mcavie$fillRecipes();
+    @Invoker("updateTrades")
+    void mcavie$fillRecipes(net.minecraft.server.level.ServerLevel level);
 }

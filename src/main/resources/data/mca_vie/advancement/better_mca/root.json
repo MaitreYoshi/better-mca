@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "mca:bouquet"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.root.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.root.description"
+    },
+    "background": "minecraft:block/honeycomb_block",
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "auto": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

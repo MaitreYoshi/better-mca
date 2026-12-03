@@ -5,10 +5,9 @@ import net.conczin.mca.resources.data.BuildingType;
 import net.conczin.mca.server.world.data.Building;
 import net.conczin.mca.server.world.data.Village;
 import net.conczin.mca.server.world.data.VillageManager;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -47,8 +46,8 @@ public final class MapBuildings {
     private MapBuildings() {
     }
 
-    public static Result draw(ServerPlayerEntity player, int villageId, List<Rect> rects, boolean commit, String type, int layer) {
-        ServerWorld world = player.getServerWorld();
+    public static Result draw(ServerPlayer player, int villageId, List<Rect> rects, boolean commit, String type, int layer) {
+        ServerLevel world = player.level();
         VillageManager manager = VillageManager.get(world);
         Optional<Village> village = manager.getOrEmpty(villageId);
         if (village.isEmpty() || rects.isEmpty() || rects.size() > MAX_RECTS) {
@@ -72,7 +71,7 @@ public final class MapBuildings {
         }
         for (int x = minX >> 4; x <= maxX >> 4; x++) {
             for (int z = minZ >> 4; z <= maxZ >> 4; z++) {
-                if (!world.isChunkLoaded(x, z)) {
+                if (!world.hasChunk(x, z)) {
                     return Result.fail("msg.mca_vie.map.unloaded");
                 }
             }
@@ -86,7 +85,7 @@ public final class MapBuildings {
             return Result.fail("msg.mca_vie.map.invalid");
         }
         int[] shape = BuildingShape.flatten(parts);
-        Building candidate = new Building(new BlockPos((minX + maxX) / 2, world.getTopY(), (minZ + maxZ) / 2), false);
+        Building candidate = new Building(new BlockPos((minX + maxX) / 2, world.getMaxY(), (minZ + maxZ) / 2), false);
         BuildingShape.set(candidate, shape);
         BuildingShape.setLayer(candidate, layer);
         Building.validationResult scanned = ((BuildingShape.Holder) candidate).mcavie$scanShape(world);
@@ -125,14 +124,14 @@ public final class MapBuildings {
         village.get().getBuildings().put(id, candidate);
         village.get().calculateDimensions();
         village.get().markDirty();
-        manager.markDirty();
+        manager.setDirty();
         TerrainMap.forget(world, villageId);
         return new Result(true, true, "blueprint.scan.success", detected, types);
     }
 
     /** Retire un bâtiment ou change son type depuis la carte. Renvoie la clé du message à afficher. */
-    public static String edit(ServerPlayerEntity player, int villageId, int buildingId, boolean remove, String type) {
-        VillageManager manager = VillageManager.get(player.getServerWorld());
+    public static String edit(ServerPlayer player, int villageId, int buildingId, boolean remove, String type) {
+        VillageManager manager = VillageManager.get(player.level());
         Optional<Village> village = manager.getOrEmpty(villageId);
         Optional<Building> building = village.flatMap(v -> v.getBuilding(buildingId));
         if (building.isEmpty()) {
@@ -140,7 +139,7 @@ public final class MapBuildings {
         }
         if (remove) {
             village.get().removeBuilding(buildingId);
-            manager.markDirty();
+            manager.setDirty();
             return "msg.mca_vie.map.removed";
         }
         Building b = building.get();
@@ -150,7 +149,7 @@ public final class MapBuildings {
         if (!apply(b, type)) {
             return "msg.mca_vie.force.missing";
         }
-        manager.markDirty();
+        manager.setDirty();
         return "msg.mca_vie.map.retyped";
     }
 

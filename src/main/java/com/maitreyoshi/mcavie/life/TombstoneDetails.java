@@ -1,5 +1,6 @@
 package com.maitreyoshi.mcavie.life;
 
+import com.maitreyoshi.mcavie.compat.Nbt;
 import com.maitreyoshi.mcavie.SurnameRegistry;
 import com.maitreyoshi.mcavie.SurnameText;
 import com.maitreyoshi.mcavie.aging.AgingConfig;
@@ -10,9 +11,9 @@ import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.VillagerLike;
 import net.conczin.mca.entity.ai.relationship.EntityRelationship;
 import net.conczin.mca.entity.ai.relationship.Gender;
-import net.minecraft.entity.Entity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
@@ -31,11 +32,10 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
         @Nullable
         TombstoneDetails mcavie$details();
 
-        /** Remplace les détails (correction de date par /age birth) et le texte des années. */
-        void mcavie$setDetails(TombstoneDetails details, @Nullable String years);
-
         @Nullable
         String mcavie$vaultTitle();
+
+        void mcavie$setDetails(TombstoneDetails details, @Nullable String years);
 
         void mcavie$setVaultTitle(@Nullable String title);
 
@@ -45,9 +45,9 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
         void mcavie$setVaultOwner(@Nullable UUID owner);
     }
 
-    public static TombstoneDetails of(Entity entity, ServerWorld world, @Nullable Long birth, long death) {
+    public static TombstoneDetails of(Entity entity, ServerLevel world, @Nullable Long birth, long death) {
         String name = entity.getName().getString();
-        String canonical = SurnameRegistry.get(world.getServer()).get(entity.getUuid());
+        String canonical = SurnameRegistry.get(world.getServer()).get(entity.getUUID());
         String surname = "";
         if (canonical != null) {
             Gender gender = EntityRelationship.of(entity).map(EntityRelationship::getGender).orElse(Gender.MALE);
@@ -59,17 +59,17 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
             surname = "";
         }
         LifeRegistry life = LifeRegistry.get(world.getServer());
-        Long exactDeath = life.getDeathDay(entity.getUuid()) != null ? life.exactDeath(entity.getUuid()) : null;
-        return new TombstoneDetails(entity.getUuid(), first, surname, jobOf(entity, world), birth, death, tierOf(entity, world),
-                life.pastLives(entity.getUuid()), birth == null ? null : life.exactBirth(entity.getUuid()),
+        Long exactDeath = life.getDeathDay(entity.getUUID()) != null ? life.exactDeath(entity.getUUID()) : null;
+        return new TombstoneDetails(entity.getUUID(), first, surname, jobOf(entity, world), birth, death, tierOf(entity, world),
+                life.pastLives(entity.getUUID()), birth == null ? null : life.exactBirth(entity.getUUID()),
                 exactDeath != null ? exactDeath : WorldCalendar.exactCalendarDay(world));
     }
 
-    public static int tierOf(Entity entity, ServerWorld world) {
+    public static int tierOf(Entity entity, ServerLevel world) {
         if (!(entity instanceof VillagerEntityMCA villager) || villager.isBaby()) {
             return MIDDLE;
         }
-        WorkRegistry.Record record = WorkRegistry.get(world.getServer()).get(entity.getUuid());
+        WorkRegistry.Record record = WorkRegistry.get(world.getServer()).get(entity.getUUID());
         Job job = record == null ? Job.NONE : record.job;
         String key = job == Job.RETIRED ? record.formerJob : job == Job.NONE ? null : "job.mca_vie." + job.id();
         int score;
@@ -82,7 +82,7 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
             score++;
         }
         score += villager.getResidency().getHomeVillage()
-                .filter(village -> village.hasResident(villager.getUuid()))
+                .filter(village -> village.getResidentsUUIDs().anyMatch(villager.getUUID()::equals))
                 .map(village -> VillageState.of(village).rank.ordinal())
                 .orElse(0);
         AgingConfig config = AgingConfig.get();
@@ -90,13 +90,13 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
     }
 
     @Nullable
-    private static String jobOf(Entity entity, ServerWorld world) {
+    private static String jobOf(Entity entity, ServerLevel world) {
         if (!(entity instanceof VillagerLike<?> villager) || villager.asEntity().isBaby()) {
             return null;
         }
-        Job job = WorkRegistry.get(world.getServer()).getJob(entity.getUuid());
+        Job job = WorkRegistry.get(world.getServer()).getJob(entity.getUUID());
         if (job == Job.RETIRED) {
-            String former = WorkRegistry.get(world.getServer()).retiredKey(entity.getUuid(), true);
+            String former = WorkRegistry.get(world.getServer()).retiredKey(entity.getUUID(), true);
             return former.isEmpty() ? null : former;
         }
         if (job != Job.NONE) {
@@ -107,32 +107,32 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
     }
 
     @Nullable
-    public static TombstoneDetails read(@Nullable NbtCompound parent) {
+    public static TombstoneDetails read(@Nullable CompoundTag parent) {
         if (parent == null || !parent.contains(KEY)) {
             return null;
         }
-        NbtCompound nbt = parent.getCompound(KEY);
-        if (!nbt.containsUuid("person")) {
+        CompoundTag nbt = parent.getCompoundOrEmpty(KEY);
+        if (!Nbt.hasUUID(nbt, "person")) {
             return null;
         }
         return new TombstoneDetails(
-                nbt.getUuid("person"),
-                nbt.getString("first"),
-                nbt.getString("last"),
-                nbt.contains("job") ? nbt.getString("job") : null,
-                nbt.contains("birth") ? nbt.getLong("birth") : null,
-                nbt.getLong("death"),
-                nbt.contains("tier") ? nbt.getInt("tier") : LEGACY,
-                nbt.contains("lives_cal") ? java.util.Arrays.stream(nbt.getLongArray("lives_cal")).boxed().toList()
-                        : java.util.Arrays.stream(nbt.getLongArray("lives")).map(WorldCalendar::calendarDay).boxed().toList(),
-                nbt.contains("exact_birth") ? nbt.getLong("exact_birth") : null,
-                nbt.contains("exact_death") ? nbt.getLong("exact_death") : null
+                Nbt.getUUID(nbt, "person"),
+                nbt.getStringOr("first", ""),
+                nbt.getStringOr("last", ""),
+                nbt.contains("job") ? nbt.getStringOr("job", "") : null,
+                nbt.contains("birth") ? nbt.getLongOr("birth", 0L) : null,
+                nbt.getLongOr("death", 0L),
+                nbt.contains("tier") ? nbt.getIntOr("tier", 0) : LEGACY,
+                nbt.contains("lives_cal") ? java.util.Arrays.stream(nbt.getLongArray("lives_cal").orElse(new long[0])).boxed().toList()
+                        : java.util.Arrays.stream(nbt.getLongArray("lives").orElse(new long[0])).map(WorldCalendar::calendarDay).boxed().toList(),
+                nbt.contains("exact_birth") ? nbt.getLongOr("exact_birth", 0L) : null,
+                nbt.contains("exact_death") ? nbt.getLongOr("exact_death", 0L) : null
         );
     }
 
-    public void write(NbtCompound parent) {
-        NbtCompound nbt = new NbtCompound();
-        nbt.putUuid("person", person);
+    public void write(CompoundTag parent) {
+        CompoundTag nbt = new CompoundTag();
+        Nbt.putUUID(nbt, "person", person);
         nbt.putString("first", firstName);
         nbt.putString("last", lastName);
         if (job != null) {
@@ -146,7 +146,7 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
             nbt.putInt("tier", tier);
         }
         if (!pastLives.isEmpty()) {
-            nbt.putLongArray("lives_cal", pastLives);
+            nbt.putLongArray("lives_cal", pastLives.stream().mapToLong(Long::longValue).toArray());
         }
         if (exactBirth != null) {
             nbt.putLong("exact_birth", exactBirth);

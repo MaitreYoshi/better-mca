@@ -1,18 +1,19 @@
 package com.maitreyoshi.mcavie.life.client;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.client.ClientPlayNetworking;
 import com.maitreyoshi.mcavie.life.Rebirth;
-import net.conczin.mca.entity.EntitiesMCA;
+import net.conczin.mca.registry.EntitiesMCA;
 import net.conczin.mca.entity.VillagerEntityMCA;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import com.maitreyoshi.mcavie.tree.client.TreeClient;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,21 +33,23 @@ public class RebirthScreen extends Screen {
     private int selected = -1;
     private boolean confirmNormal;
     @Nullable
-    private ButtonWidget wakeButton;
+    private Button wakeButton;
 
     public RebirthScreen(List<RebirthClient.Candidate> candidates) {
-        super(Text.translatable("gui.mca_vie.rebirth.title"));
+        super(Component.translatable("gui.mca_vie.rebirth.title"));
         this.candidates = candidates;
     }
 
     @Override
     protected void init() {
-        if (portraits.isEmpty() && client != null && client.world != null) {
+        if (portraits.isEmpty() && minecraft != null && minecraft.level != null) {
             for (RebirthClient.Candidate candidate : candidates) {
-                VillagerEntityMCA villager = (candidate.female() ? EntitiesMCA.FEMALE_VILLAGER : EntitiesMCA.MALE_VILLAGER).get().create(client.world);
+                VillagerEntityMCA villager = (candidate.female() ? EntitiesMCA.FEMALE_VILLAGER : EntitiesMCA.MALE_VILLAGER).create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if (villager != null) {
+                    // sans identifiant, le rendu MCA 8 lève une exception et le corps reste invisible
+                    villager.setId(com.maitreyoshi.mcavie.compat.client.GuiEntity.fakeId());
                     try {
-                        villager.readCustomDataFromNbt(candidate.look());
+                        villager.readAdditionalSaveData(com.maitreyoshi.mcavie.compat.Nbt.input(candidate.look(), minecraft.level.registryAccess()));
                     } catch (RuntimeException ignored) {
                         // apparence partielle : le portrait reste celui par défaut
                     }
@@ -55,20 +58,20 @@ public class RebirthScreen extends Screen {
             }
         }
         confirmNormal = false;
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.rebirth.normal"), b -> {
+        addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.rebirth.normal"), b -> {
             if (!confirmNormal) {
                 confirmNormal = true;
                 select(-1);
-                b.setMessage(Text.translatable("gui.mca_vie.rebirth.normal_confirm"));
+                b.setMessage(Component.translatable("gui.mca_vie.rebirth.normal_confirm"));
                 return;
             }
             pick(null);
-        }).dimensions(width / 2 - 155, height - 30, 150, 20).build());
-        wakeButton = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.rebirth.choose"), b -> {
+        }).bounds(width / 2 - 155, height - 30, 150, 20).build());
+        wakeButton = addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.rebirth.choose"), b -> {
             if (selected >= 0 && selected < candidates.size()) {
                 pick(candidates.get(selected).id());
             }
-        }).dimensions(width / 2 + 5, height - 30, 150, 20).build());
+        }).bounds(width / 2 + 5, height - 30, 150, 20).build());
         select(selected);
     }
 
@@ -79,8 +82,8 @@ public class RebirthScreen extends Screen {
         }
         wakeButton.active = index >= 0 && index < candidates.size();
         wakeButton.setMessage(wakeButton.active
-                ? Text.translatable("gui.mca_vie.rebirth.wake_as", candidates.get(index).name())
-                : Text.translatable("gui.mca_vie.rebirth.choose"));
+                ? Component.translatable("gui.mca_vie.rebirth.wake_as", candidates.get(index).name())
+                : Component.translatable("gui.mca_vie.rebirth.choose"));
     }
 
     @Override
@@ -89,7 +92,7 @@ public class RebirthScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 
@@ -122,21 +125,21 @@ public class RebirthScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         context.fillGradient(0, 0, width, height, 0xE0100808, 0xF0000000);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 14, 0xF0E0C0);
-        Text hint = sent ? Text.translatable("gui.mca_vie.rebirth.waking") : Text.translatable("gui.mca_vie.rebirth.hint");
-        context.drawCenteredTextWithShadow(textRenderer, hint, width / 2, 28, 0xA09890);
+        context.centeredText(font, title, width / 2, 14, 0xFFF0E0C0);
+        Component hint = sent ? Component.translatable("gui.mca_vie.rebirth.waking") : Component.translatable("gui.mca_vie.rebirth.hint");
+        context.centeredText(font, hint, width / 2, 28, 0xFFA09890);
         int hovered = sent ? -1 : indexAt(mouseX, mouseY);
         int treeHintY = cardY(0) + CARD_H + 16;
         if (!sent && treeHintY + 9 < height - 32) {
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.rebirth.tree_hint"), width / 2, treeHintY, 0x807868);
+            context.centeredText(font, Component.translatable("gui.mca_vie.rebirth.tree_hint"), width / 2, treeHintY, 0xFF807868);
         }
         if (grow.length != candidates.size()) {
             grow = new float[candidates.size()];
         }
         for (int i = 0; i < grow.length; i++) {
-            grow[i] = MathHelper.clamp(grow[i] + (i == hovered ? 0.2f : -0.2f) * delta, 0, 1);
+            grow[i] = Mth.clamp(grow[i] + (i == hovered ? 0.2f : -0.2f) * delta, 0, 1);
         }
         // la carte survolée est dessinée en dernier, par-dessus ses voisines
         for (int i = 0; i < candidates.size(); i++) {
@@ -147,55 +150,60 @@ public class RebirthScreen extends Screen {
         if (hovered >= 0) {
             drawCard(context, hovered, true, mouseX, mouseY);
         }
-        super.render(context, mouseX, mouseY, delta);
+        super.extractRenderState(context, mouseX, mouseY, delta);
     }
 
     private float[] grow = new float[0];
 
-    private void drawCard(DrawContext context, int i, boolean hovered, int mouseX, int mouseY) {
+    private void drawCard(GuiGraphicsExtractor context, int i, boolean hovered, int mouseX, int mouseY) {
         RebirthClient.Candidate candidate = candidates.get(i);
         int cardW = cardWidth();
         int x = cardX(i);
         int y = cardY(i);
         float g = grow[i] * grow[i] * (3 - 2 * grow[i]);
         float scale = 1 + 0.18f * g;
-        context.getMatrices().push();
+        context.pose().pushMatrix();
         if (g > 0) {
             float cx = x + cardW / 2f;
             float cy = y + CARD_H / 2f;
-            context.getMatrices().translate(cx, cy, 100 * g);
-            context.getMatrices().scale(scale, scale, 1);
-            context.getMatrices().translate(-cx, -cy, 0);
+            context.pose().translate(cx, cy);
+            context.pose().scale(scale, scale);
+            context.pose().translate(-cx, -cy);
         }
         {
             context.fill(x, y, x + cardW, y + CARD_H, hovered ? 0xE0302418 : 0x40FFFFFF);
-            context.drawBorder(x, y, cardW, CARD_H, hovered ? 0xFFF0D090 : 0x60FFFFFF);
+            context.outline(x, y, cardW, CARD_H, hovered ? 0xFFF0D090 : 0x60FFFFFF);
             VillagerEntityMCA portrait = i < portraits.size() ? portraits.get(i) : null;
             if (portrait != null) {
                 try {
-                    InventoryScreen.drawEntity(context, x + cardW / 2, y + 82, Math.min(34, cardW / 2),
-                            x + cardW / 2f - mouseX, y + 40 - mouseY, portrait);
+                    // le portrait ignore la transformation : on agrandit nous-mêmes son cadre
+                    float cx = x + cardW / 2f;
+                    float cy = y + CARD_H / 2f;
+                    InventoryScreen.extractEntityInInventoryFollowsMouse(context,
+                            Math.round(cx + (x + 1 - cx) * scale), Math.round(cy + (y + 4 - cy) * scale),
+                            Math.round(cx + (x + cardW - 1 - cx) * scale), Math.round(cy + (y + 86 - cy) * scale),
+                            Math.round(Math.min(34, cardW / 2) * scale), 0.0625f, mouseX, mouseY, portrait);
                 } catch (RuntimeException ignored) {
                     // rendu MCA impossible pour ce portrait
                 }
             }
-            drawCentered(context, Text.literal(candidate.name()), x, y + 88, 0xFFFFFF);
-            drawCentered(context, relation(candidate), x, y + 98, 0xC0B090);
+            drawCentered(context, Component.literal(candidate.name()), x, y + 88, 0xFFFFFFFF);
+            drawCentered(context, relation(candidate), x, y + 98, 0xFFC0B090);
             if (candidate.years() >= 0) {
-                drawCentered(context, Text.translatable("gui.mca_vie.rebirth.age", candidate.years()), x, y + 108, 0x909090);
+                drawCentered(context, Component.translatable("gui.mca_vie.rebirth.age", candidate.years()), x, y + 108, 0xFF909090);
             }
         }
-        context.getMatrices().pop();
+        context.pose().popMatrix();
     }
 
     /** Texte centré ; trop long, il défile vers la gauche puis revient. */
-    private void drawCentered(DrawContext context, Text text, int cardX, int y, int color) {
+    private void drawCentered(GuiGraphicsExtractor context, Component text, int cardX, int y, int color) {
         int cardW = cardWidth();
         String line = text.getString();
-        int textW = textRenderer.getWidth(line);
+        int textW = font.width(line);
         int avail = cardW - 4;
         if (textW <= avail) {
-            context.drawTextWithShadow(textRenderer, line, cardX + (cardW - textW) / 2, y, color);
+            context.text(font, line, cardX + (cardW - textW) / 2, y, color);
             return;
         }
         // glisse lentement vers la gauche jusqu'à la fin du nom, s'arrête, puis revient au début
@@ -203,29 +211,29 @@ public class RebirthScreen extends Screen {
         float speed = 12f;
         float travel = overflow / speed;
         float pause = 1.5f;
-        float t = (net.minecraft.util.Util.getMeasuringTimeMs() / 1000f) % (2 * (travel + pause));
+        float t = (net.minecraft.util.Util.getMillis() / 1000f) % (2 * (travel + pause));
         float shift = t < pause ? 0 : t < pause + travel ? (t - pause) / travel
                 : t < 2 * pause + travel ? 1 : 1 - (t - 2 * pause - travel) / travel;
         int offset = -Math.round(overflow * shift);
-        // la carte peut être agrandie : la zone de découpe suit la transformation
-        org.joml.Matrix4f m = context.getMatrices().peek().getPositionMatrix();
-        org.joml.Vector3f a = m.transformPosition(new org.joml.Vector3f(cardX + 2, y - 1, 0));
-        org.joml.Vector3f b = m.transformPosition(new org.joml.Vector3f(cardX + 2 + avail, y + 10, 0));
-        context.enableScissor((int) Math.floor(a.x), (int) Math.floor(a.y), (int) Math.ceil(b.x), (int) Math.ceil(b.y));
-        context.drawTextWithShadow(textRenderer, line, cardX + 2 + offset, y, color);
+        // en 26.2 la zone de découpe suit d'elle-même la transformation (carte agrandie)
+        context.enableScissor(cardX + 2, y - 1, cardX + 2 + avail, y + 10);
+        context.text(font, line, cardX + 2 + offset, y, color);
         context.disableScissor();
     }
 
-    private static Text relation(RebirthClient.Candidate candidate) {
+    private static Component relation(RebirthClient.Candidate candidate) {
         int generation = candidate.generation();
         String key = generation < 0 ? "relative" : generation == 0 ? "stranger" : generation == 1 ? "child" : generation == 2 ? "grandchild"
                 : generation == 3 ? "great_grandchild" : "descendant";
-        return Text.translatable("gui.mca_vie.rebirth." + key + (candidate.female() ? ".female" : ".male"));
+        return Component.translatable("gui.mca_vie.rebirth." + key + (candidate.female() ? ".female" : ".male"));
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (super.mouseClicked(mouseX, mouseY, button)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+        if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
         int index = !sent && (button == 0 || button == 1) ? indexAt(mouseX, mouseY) : -1;
@@ -243,7 +251,7 @@ public class RebirthScreen extends Screen {
             select(index);
             if (confirmNormal) {
                 confirmNormal = false;
-                clearAndInit();
+                rebuildWidgets();
             }
         }
         return true;
@@ -254,20 +262,20 @@ public class RebirthScreen extends Screen {
             return;
         }
         sent = true;
-        PacketByteBuf buf = PacketByteBufs.create();
+        FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeBoolean(id != null);
         if (id != null) {
-            buf.writeUuid(id);
+            buf.writeUUID(id);
         }
         ClientPlayNetworking.send(Rebirth.CHOOSE, buf);
-        clearChildren();
+        clearWidgets();
         RebirthClient.chosen();
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if (client.player != null) {
-            client.player.requestRespawn();
+            client.player.respawn();
         }
         if (id == null) {
-            client.setScreen(null);
+            client.gui.setScreen(null);
         }
     }
 }

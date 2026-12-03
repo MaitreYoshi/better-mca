@@ -2,14 +2,13 @@ package com.maitreyoshi.mcavie.village.client;
 
 import com.maitreyoshi.mcavie.compat.client.ClientPlayNetworking;
 import com.maitreyoshi.mcavie.village.VillageNetwork;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.util.Identifier;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Réception de la carte du terrain et des résultats de dessin pour l'écran du plan. */
 public final class PlanMapClient {
@@ -22,7 +21,7 @@ public final class PlanMapClient {
         final int originX;
         final int originZ;
         final int size;
-        private NativeImageBackedTexture texture;
+        private DynamicTexture texture;
         Identifier id;
 
         final int layer;
@@ -35,26 +34,28 @@ public final class PlanMapClient {
             this.layer = layer;
             BlockState[] states = new BlockState[palette.length];
             for (int i = 1; i < palette.length; i++) {
-                states[i] = Block.STATE_IDS.get(palette[i]);
+                states[i] = Block.BLOCK_STATE_REGISTRY.byId(palette[i]);
             }
             int[] colors = BlockMapColors.render(size, states, pixels, flags);
-            texture = new NativeImageBackedTexture(size, size, false);
+            texture = new DynamicTexture("mca_vie_plan_map", size, size, false);
             for (int i = 0; i < size * size; i++) {
-                texture.getImage().setColor(i % size, i / size, colors[i]);
+                texture.getPixels().setPixelABGR(i % size, i / size, colors[i]);
             }
             texture.upload();
-            id = MinecraftClient.getInstance().getTextureManager().registerDynamicTexture("mca_vie_plan_map", texture);
+            id = com.maitreyoshi.mcavie.MCAVie.id("plan_map/" + NEXT_ID.getAndIncrement());
+            Minecraft.getInstance().getTextureManager().register(id, texture);
         }
 
         void close() {
             if (id != null) {
-                MinecraftClient.getInstance().getTextureManager().destroyTexture(id);
+                Minecraft.getInstance().getTextureManager().release(id);
                 id = null;
                 texture = null;
             }
         }
     }
 
+    private static final java.util.concurrent.atomic.AtomicInteger NEXT_ID = new java.util.concurrent.atomic.AtomicInteger();
     private static MapTexture cached;
 
     static MapTexture takeCached(int villageId, int layer) {
@@ -108,7 +109,7 @@ public final class PlanMapClient {
                 return;
             }
             client.execute(() -> {
-                if (client.currentScreen instanceof PlanScreen screen) {
+                if (client.gui.screen() instanceof PlanScreen screen) {
                     screen.receiveMap(new MapTexture(villageId, originX, originZ, size, layer, palette, pixels, flags));
                 }
             });
@@ -116,15 +117,15 @@ public final class PlanMapClient {
         ClientPlayNetworking.registerGlobalReceiver(VillageNetwork.MAP_DRAW_RESULT, (client, handler, buf, sender) -> {
             boolean ok = buf.readBoolean();
             boolean committed = buf.readBoolean();
-            String message = buf.readString();
-            String detected = buf.readString();
+            String message = buf.readUtf();
+            String detected = buf.readUtf();
             int count = Math.min(buf.readVarInt(), 64);
             List<String> types = new ArrayList<>();
             for (int i = 0; i < count; i++) {
-                types.add(buf.readString());
+                types.add(buf.readUtf());
             }
             client.execute(() -> {
-                if (client.currentScreen instanceof PlanScreen screen) {
+                if (client.gui.screen() instanceof PlanScreen screen) {
                     screen.receiveDraw(ok, committed, message, detected, types);
                 }
             });

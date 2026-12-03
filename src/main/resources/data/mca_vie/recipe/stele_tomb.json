@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "SSS",
+    "BBB"
+  ],
+  "key": {
+    "S": "minecraft:smooth_stone",
+    "B": "minecraft:stone_bricks"
+  },
+  "result": {
+    "id": "mca_vie:stele_tomb"
+  }
+}

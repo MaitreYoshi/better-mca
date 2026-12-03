@@ -1,0 +1,23 @@
+{
+  "parent": "mca_vie:better_mca/marble_tomb",
+  "display": {
+    "icon": {
+      "id": "mca_vie:family_vault"
+    },
+    "title": {
+      "translate": "advancements.mca_vie.better_mca.family_vault.title"
+    },
+    "description": {
+      "translate": "advancements.mca_vie.better_mca.family_vault.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

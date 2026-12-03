@@ -1,9 +1,9 @@
 package com.maitreyoshi.mcavie.mixin;
 
 import net.conczin.mca.server.SpawnQueue;
-import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.entity.mob.ZombieVillagerEntity;
-import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -12,11 +12,11 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 @Mixin(value = SpawnQueue.class, remap = false)
 public interface SpawnQueueAccessor {
     @Accessor("villagerSpawnQueue")
-    ConcurrentLinkedQueue<VillagerEntity> mcavie$villagers();
+    ConcurrentLinkedQueue<Villager> mcavie$villagers();
 
     @Accessor("zombieVillagerSpawnQueue")
-    ConcurrentLinkedQueue<ZombieVillagerEntity> mcavie$zombieVillagers();
+    ConcurrentLinkedQueue<ZombieVillager> mcavie$zombieVillagers();
 
     @Accessor("zombieSpawnList")
-    ConcurrentLinkedQueue<ZombieEntity> mcavie$zombies();
+    ConcurrentLinkedQueue<Zombie> mcavie$zombies();
 }

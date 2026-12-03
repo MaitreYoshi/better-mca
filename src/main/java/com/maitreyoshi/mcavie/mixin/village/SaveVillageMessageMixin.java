@@ -4,7 +4,7 @@ import com.maitreyoshi.mcavie.village.VillageRights;
 import net.conczin.mca.network.c2s.SaveVillageMessage;
 import net.conczin.mca.resources.Rank;
 import net.conczin.mca.server.world.data.VillageManager;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -27,10 +27,10 @@ public abstract class SaveVillageMessageMixin {
     @Final
     private float marriageThreshold;
 
-    @Inject(method = "receive", at = @At("HEAD"), cancellable = true)
-    private void mcavie$checkRights(ServerPlayerEntity player, CallbackInfo ci) {
+    @Inject(method = "handleServer", at = @At("HEAD"), cancellable = true)
+    private void mcavie$checkRights(ServerPlayer player, CallbackInfo ci) {
         ci.cancel();
-        VillageManager.get(player.getServerWorld()).getOrEmpty(id).ifPresent(village -> {
+        VillageManager.get(player.level()).getOrEmpty(id).ifPresent(village -> {
             Rank rank = VillageRights.personalRank(village, player);
             if (rank.isAtLeast(VillageRights.SET_TAXES)) {
                 village.setTaxes(VillageRights.clampTaxes(village, taxes));

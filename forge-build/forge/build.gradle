@@ -41,7 +41,7 @@ dependencies {
     forge "net.minecraftforge:forge:${rootProject.forge_version}"
     modImplementation "dev.architectury:architectury-forge:${rootProject.architectury_version}"
     modCompileOnly files(rootProject.mca_forge_jar)
-    modRuntimeOnly files(rootProject.mca_forge_dev_jar)
+    runtimeOnly files(rootProject.mca_forge_dev_jar)
     implementation(include("io.github.llamalad7:mixinextras-forge:0.5.4"))
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
@@ -76,7 +76,7 @@ tasks.register('relocatedJar', com.github.jengelman.gradle.plugins.shadow.tasks.
     dependsOn remapJar
     from(zipTree(remapJar.archiveFile))
     configurations = []
-    relocate 'net.conczin.mca', 'forge.net.conczin.mca'
+    relocate 'net.mca', 'forge.net.mca'
     archiveClassifier = ''
     manifest {
         attributes 'MixinConfigs': 'mca_vie.mixins.json,mca_vie.tree.mixins.json,mca_vie.treeclient.mixins.json'
@@ -94,7 +94,7 @@ relocatedJar.configure {
                     byte[] bytes = zip.getInputStream(entry).bytes
                     if (entry.name.endsWith('.class') && entry.name.startsWith('com/maitreyoshi/')) {
                         def writer = new org.objectweb.asm.ClassWriter(0)
-                        def fix = { v -> v instanceof String ? v.replace('Lnet/conczin/mca/', 'Lforge/net/conczin/mca/') : v }
+                        def fix = { v -> v instanceof String ? v.replace('Lnet/mca/', 'Lforge/net/mca/') : v }
                         def annotationFixer
                         annotationFixer = { org.objectweb.asm.AnnotationVisitor av ->
                             new org.objectweb.asm.AnnotationVisitor(org.objectweb.asm.Opcodes.ASM9, av) {

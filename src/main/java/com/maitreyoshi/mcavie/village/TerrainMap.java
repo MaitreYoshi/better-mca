@@ -1,20 +1,19 @@
 package com.maitreyoshi.mcavie.village;
 
 import net.conczin.mca.server.world.data.Village;
-import net.minecraft.block.AbstractPlantPartBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.CactusBlock;
-import net.minecraft.block.MapColor;
-import net.minecraft.block.PlantBlock;
-import net.minecraft.block.SugarCaneBlock;
-import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.Heightmap;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.MapColor;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -49,20 +48,20 @@ public final class TerrainMap {
     }
 
     public static int sizeFor(Village village) {
-        int extent = Math.max(village.getBox().getBlockCountX(), village.getBox().getBlockCountZ()) + 96;
+        int extent = Math.max(village.getBox().getXSpan(), village.getBox().getZSpan()) + 96;
         return Math.max(MIN_SIZE, Math.min(MAX_SIZE, (extent + 15) / 16 * 16));
     }
 
     /** Null si le joueur redemande trop vite. */
-    public static Data request(ServerWorld world, UUID player, Village village, int layer) {
-        long now = world.getTime();
+    public static Data request(ServerLevel world, UUID player, Village village, int layer) {
+        long now = world.getGameTime();
         Long last = LAST_REQUEST.get(player);
         if (last != null && now - last >= 0 && now - last < PLAYER_COOLDOWN) {
             return null;
         }
         LAST_REQUEST.put(player, now);
         if (layer != SURFACE) {
-            layer = Math.max(world.getBottomY() + 1, Math.min(world.getTopY() - 1, layer));
+            layer = Math.max(world.getMinY() + 1, Math.min(world.getMaxY() - 1, layer));
         }
         String key = prefix(world, village.getId()) + layer;
         Cached cached = CACHE.get(key);
@@ -81,11 +80,11 @@ public final class TerrainMap {
         return data;
     }
 
-    private static String prefix(ServerWorld world, int villageId) {
-        return world.getRegistryKey().getValue() + "#" + villageId + "@";
+    private static String prefix(ServerLevel world, int villageId) {
+        return world.dimension().identifier() + "#" + villageId + "@";
     }
 
-    public static void forget(ServerWorld world, int villageId) {
+    public static void forget(ServerLevel world, int villageId) {
         String prefix = prefix(world, villageId);
         CACHE.keySet().removeIf(k -> k.startsWith(prefix));
     }
@@ -97,38 +96,38 @@ public final class TerrainMap {
 
     public static boolean isNatural(BlockState state) {
         Block block = state.getBlock();
-        return !state.getFluidState().isEmpty() || state.isIn(BlockTags.OVERWORLD_CARVER_REPLACEABLES) || state.isIn(BlockTags.DIRT)
-                || state.isIn(BlockTags.SAND) || state.isIn(BlockTags.BASE_STONE_OVERWORLD) || state.isIn(BlockTags.BASE_STONE_NETHER)
-                || state.isIn(BlockTags.LEAVES) || state.isIn(BlockTags.ICE) || state.isIn(BlockTags.SNOW) || state.isIn(BlockTags.REPLACEABLE_BY_TREES)
-                || block instanceof PlantBlock || block instanceof AbstractPlantPartBlock || block instanceof CactusBlock || block instanceof SugarCaneBlock
+        return !state.getFluidState().isEmpty() || state.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES) || state.is(BlockTags.DIRT)
+                || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.BASE_STONE_NETHER)
+                || state.is(BlockTags.LEAVES) || state.is(BlockTags.ICE) || state.is(BlockTags.SNOW) || state.is(BlockTags.REPLACEABLE_BY_TREES)
+                || block instanceof BushBlock || block instanceof GrowingPlantBlock || block instanceof CactusBlock || block instanceof SugarCaneBlock
                 || block == Blocks.DIRT_PATH || block == Blocks.FARMLAND || block == Blocks.SNOW || block == Blocks.BEDROCK || block == Blocks.CLAY;
     }
 
-    static Data sample(ServerWorld world, int villageId, int originX, int originZ, int size, int layer) {
+    static Data sample(ServerLevel world, int villageId, int originX, int originZ, int size, int layer) {
         int[] pixels = new int[size * size];
         byte[] flags = new byte[size * size];
         Map<Integer, Integer> paletteIndex = new HashMap<>();
         java.util.List<Integer> palette = new java.util.ArrayList<>();
         palette.add(0);
-        BlockPos.Mutable pos = new BlockPos.Mutable();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int[] previous = new int[size];
-        int bottom = world.getBottomY();
+        int bottom = world.getMinY();
         for (int row = -1; row < size; row++) {
             int z = originZ + row;
             for (int col = 0; col < size; col++) {
                 int x = originX + col;
-                if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                if (!world.hasChunk(x >> 4, z >> 4)) {
                     previous[col] = Integer.MIN_VALUE;
                     continue;
                 }
-                int surface = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z);
+                int surface = world.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
                 BlockState shown = null;
                 int flag = 0;
                 int y;
                 if (layer != SURFACE && layer < surface - 1) {
                     y = layer;
                     BlockState at = world.getBlockState(pos.set(x, layer, z));
-                    if (at.getFluidState().isEmpty() && at.blocksMovement()) {
+                    if (at.getFluidState().isEmpty() && at.blocksMotion()) {
                         shown = at;
                         flag = CUT | 1;
                     } else {
@@ -139,7 +138,7 @@ public final class TerrainMap {
                                 flag = WATER | (d <= 2 ? 2 : d <= 5 ? 1 : 0);
                                 break;
                             }
-                            if (state.getMapColor(world, pos) != MapColor.CLEAR) {
+                            if (state.getMapColor(world, pos) != MapColor.NONE) {
                                 shown = state;
                                 y = layer - d;
                                 flag = d <= 1 ? 2 : d <= 4 ? 1 : 0;
@@ -162,7 +161,7 @@ public final class TerrainMap {
                             flag = WATER | (depth <= 2 ? 2 : depth <= 5 ? 1 : 0);
                             break;
                         }
-                        if (state.getMapColor(world, pos) != MapColor.CLEAR) {
+                        if (state.getMapColor(world, pos) != MapColor.NONE) {
                             shown = state;
                             int north = previous[col];
                             flag = north == Integer.MIN_VALUE || north == y ? 1 : y > north ? 2 : 0;
@@ -176,7 +175,7 @@ public final class TerrainMap {
                     if (!isNatural(shown)) {
                         flag |= BUILT;
                     }
-                    int raw = Block.getRawIdFromState(shown);
+                    int raw = Block.getId(shown);
                     Integer index = paletteIndex.get(raw);
                     if (index == null) {
                         index = palette.size();

@@ -1,30 +1,32 @@
 package com.maitreyoshi.mcavie.social.client;
 
 import com.maitreyoshi.mcavie.social.SocialConversation;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.text.OrderedText;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 public final class ChatHeads {
     private static final int SIZE = 8;
     private static final int MIN_ALPHA = 80;
     public static final int CHAT_RAISE = 12;
+    /** Contexte de dessin du tchat en cours (renseigné par ChatHudMixin). */
+    public static GuiGraphicsExtractor context;
 
     private ChatHeads() {
     }
 
-    public static void draw(DrawContext context, OrderedText text, int x, int y, int color) {
+    public static void draw(GuiGraphicsExtractor context, FormattedCharSequence text, int x, int y, int color) {
         if (((color >>> 24) & 0xFF) < MIN_ALPHA) {
             return;
         }
@@ -37,50 +39,26 @@ public final class ChatHeads {
         if (villager == null) {
             return;
         }
-        Matrix4f matrix = context.getMatrices().peek().getPositionMatrix();
-        Vector3f from = matrix.transformPosition(x, y, 0, new Vector3f());
-        Vector3f to = matrix.transformPosition(x + SIZE, y + SIZE, 0, new Vector3f());
-        float height = villager.getHeight();
+        float height = villager.getBbHeight();
         int scale = Math.max(1, Math.round(SIZE / (height * 0.25f)));
-        float bodyYaw = villager.bodyYaw;
-        float yaw = villager.getYaw();
-        float pitch = villager.getPitch();
-        float headYaw = villager.headYaw;
-        float prevHeadYaw = villager.prevHeadYaw;
-        villager.bodyYaw = 180;
-        villager.setYaw(180);
-        villager.setPitch(0);
-        villager.headYaw = 180;
-        villager.prevHeadYaw = 180;
-        context.enableScissor(MathHelper.floor(from.x), MathHelper.floor(from.y), MathHelper.ceil(to.x), MathHelper.ceil(to.y));
-        try {
-            InventoryScreen.drawEntity(context, x + SIZE / 2, y + Math.round(height * scale), scale,
-                    new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), villager);
-        } finally {
-            context.disableScissor();
-            villager.bodyYaw = bodyYaw;
-            villager.setYaw(yaw);
-            villager.setPitch(pitch);
-            villager.headYaw = headYaw;
-            villager.prevHeadYaw = prevHeadYaw;
-        }
+        com.maitreyoshi.mcavie.compat.client.GuiEntity.head(context, villager, x, y, x + SIZE, y + SIZE, scale);
     }
 
-    public static Text withHead(Text text, UUID uuid) {
-        ClientWorld world = MinecraftClient.getInstance().world;
+    public static Component withHead(Component text, UUID uuid) {
+        ClientLevel world = Minecraft.getInstance().level;
         if (world == null || uuid == null) {
             return text;
         }
-        for (Entity entity : world.getEntities()) {
-            if (entity instanceof LivingEntity && uuid.equals(entity.getUuid())) {
-                return Text.empty().append(Text.literal("   ").styled(s -> s.withInsertion(SocialConversation.HEAD_MARKER + entity.getId() + ":" + uuid))).append(text);
+        for (Entity entity : world.entitiesForRendering()) {
+            if (entity instanceof LivingEntity && uuid.equals(entity.getUUID())) {
+                return Component.empty().append(Component.literal("   ").withStyle(s -> s.withInsertion(SocialConversation.HEAD_MARKER + entity.getId() + ":" + uuid))).append(text);
             }
         }
         return text;
     }
 
     private static LivingEntity find(String insertion) {
-        if (insertion == null || !insertion.startsWith(SocialConversation.HEAD_MARKER) || MinecraftClient.getInstance().world == null) {
+        if (insertion == null || !insertion.startsWith(SocialConversation.HEAD_MARKER) || Minecraft.getInstance().level == null) {
             return null;
         }
         String[] parts = insertion.substring(SocialConversation.HEAD_MARKER.length()).split(":", 2);
@@ -88,8 +66,8 @@ public final class ChatHeads {
             return null;
         }
         try {
-            Entity entity = MinecraftClient.getInstance().world.getEntityById(Integer.parseInt(parts[0]));
-            return entity instanceof LivingEntity living && entity.getUuid().equals(UUID.fromString(parts[1])) ? living : null;
+            Entity entity = Minecraft.getInstance().level.getEntity(Integer.parseInt(parts[0]));
+            return entity instanceof LivingEntity living && entity.getUUID().equals(UUID.fromString(parts[1])) ? living : null;
         } catch (IllegalArgumentException e) {
             return null;
         }

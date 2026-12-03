@@ -1,7 +1,7 @@
 package com.maitreyoshi.mcavie.phone;
 
 import com.maitreyoshi.mcavie.MCAVie;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 
 public final class PhoneNetwork {
     public static final Identifier ACTION = MCAVie.id("phone_action");

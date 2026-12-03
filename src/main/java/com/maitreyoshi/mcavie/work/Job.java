@@ -1,9 +1,9 @@
 package com.maitreyoshi.mcavie.work;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 // ordinal sauvegardé : ne jamais réordonner, seulement ajouter à la fin
 public enum Job {
@@ -11,7 +11,7 @@ public enum Job {
     FARMER("farmer", Items.WHEAT, Items.STONE_HOE),
     LUMBERJACK("lumberjack", Items.OAK_LOG, Items.STONE_AXE),
     FISHER("fisher", Items.COD, Items.FISHING_ROD),
-    BREEDER("breeder", Items.WHITE_WOOL, Items.SHEARS),
+    BREEDER("breeder", Items.WOOL.white(), Items.SHEARS),
     DOCTOR("doctor", Items.GOLDEN_APPLE, Items.GLASS_BOTTLE),
     GUARD("guard", Items.IRON_SWORD, Items.AIR),
     ARCHER("archer", Items.BOW, Items.AIR),
@@ -46,8 +46,8 @@ public enum Job {
         return new ItemStack(tool);
     }
 
-    public Text getName() {
-        return Text.translatable("job.mca_vie." + id);
+    public Component getName() {
+        return Component.translatable("job.mca_vie." + id);
     }
 
     public boolean isSelectable() {

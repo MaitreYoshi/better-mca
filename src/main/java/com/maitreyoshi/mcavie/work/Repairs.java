@@ -1,22 +1,19 @@
 package com.maitreyoshi.mcavie.work;
 
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.AxeItem;
-import net.minecraft.item.BowItem;
-import net.minecraft.item.CrossbowItem;
-import net.minecraft.item.ElytraItem;
-import net.minecraft.item.FishingRodItem;
-import net.minecraft.item.HoeItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.PickaxeItem;
-import net.minecraft.item.ShieldItem;
-import net.minecraft.item.ShovelItem;
-import net.minecraft.item.SwordItem;
-import net.minecraft.item.TridentItem;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.core.component.DataComponents;
+import com.maitreyoshi.mcavie.compat.Nbt;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.TridentItem;
 import org.jetbrains.annotations.Nullable;
 
 // réparations du forgeron : chaque objet coûte autant de matériau qu'il en faut pour le fabriquer
@@ -28,20 +25,21 @@ public final class Repairs {
     }
 
     public static boolean isDamaged(ItemStack stack) {
-        return !stack.isEmpty() && stack.isDamageable() && stack.getDamage() > 0;
+        return !stack.isEmpty() && stack.isDamageableItem() && stack.getDamageValue() > 0;
     }
 
     public static boolean isHalfWorn(ItemStack stack) {
-        return isDamaged(stack) && stack.getDamage() * 2 >= stack.getMaxDamage();
+        return isDamaged(stack) && stack.getDamageValue() * 2 >= stack.getMaxDamage();
     }
 
     public static int count(ItemStack stack) {
         Item item = stack.getItem();
-        if (item instanceof ArmorItem armor) {
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        if (equippable != null && equippable.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
             if (isNetherite(stack)) {
                 return 1;
             }
-            return switch (armor.getSlotType()) {
+            return switch (equippable.slot()) {
                 case HEAD -> 5;
                 case CHEST -> 8;
                 case LEGS -> 7;
@@ -51,10 +49,10 @@ public final class Repairs {
         if (isNetherite(stack)) {
             return 1;
         }
-        if (item instanceof PickaxeItem || item instanceof AxeItem) {
+        if (stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES)) {
             return 3;
         }
-        if (item instanceof SwordItem || item instanceof HoeItem || item instanceof ElytraItem
+        if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS) || stack.is(ItemTags.HOES) || stack.is(Items.ELYTRA)
                 || item instanceof BowItem || item instanceof CrossbowItem || item instanceof FishingRodItem
                 || item instanceof TridentItem) {
             return 2;
@@ -63,7 +61,7 @@ public final class Repairs {
     }
 
     private static boolean isNetherite(ItemStack stack) {
-        return stack.getItem().canRepair(stack, new ItemStack(Items.NETHERITE_INGOT));
+        return stack.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT));
     }
 
     // matériau de réparation vanilla (lingot, diamant, planches…) ; à défaut une matière proche
@@ -87,19 +85,19 @@ public final class Repairs {
 
     /** Ce que coûte la réparation avec ce qu'il y a dans la forge, ou null si la forge n'a pas de quoi. */
     @Nullable
-    public static Cost costIn(ItemStack damaged, @Nullable Inventory forge) {
+    public static Cost costIn(ItemStack damaged, @Nullable Container forge) {
         if (forge == null || !isDamaged(damaged)) {
             return null;
         }
         int needed = count(damaged);
         Item fallback = fallback(damaged);
         java.util.Map<Item, Integer> available = new java.util.HashMap<>();
-        for (int i = 0; i < forge.size(); i++) {
-            ItemStack stack = forge.getStack(i);
-            if (stack.isEmpty() || stack.isDamageable() || stack.hasNbt()) {
+        for (int i = 0; i < forge.getContainerSize(); i++) {
+            ItemStack stack = forge.getItem(i);
+            if (stack.isEmpty() || stack.isDamageableItem() || Nbt.hasTag(stack)) {
                 continue;
             }
-            if (stack.getItem() == fallback || damaged.getItem().canRepair(damaged, stack)) {
+            if (stack.getItem() == fallback || damaged.isValidRepairItem(stack)) {
                 available.merge(stack.getItem(), stack.getCount(), Integer::sum);
             }
         }
@@ -111,28 +109,28 @@ public final class Repairs {
         return null;
     }
 
-    public static void pay(Inventory forge, Cost cost) {
+    public static void pay(Container forge, Cost cost) {
         int left = cost.count();
-        for (int i = 0; i < forge.size() && left > 0; i++) {
-            ItemStack stack = forge.getStack(i);
-            if (stack.isOf(cost.material()) && !stack.hasNbt()) {
+        for (int i = 0; i < forge.getContainerSize() && left > 0; i++) {
+            ItemStack stack = forge.getItem(i);
+            if (stack.is(cost.material()) && !Nbt.hasTag(stack)) {
                 int take = Math.min(left, stack.getCount());
-                stack.decrement(take);
+                stack.shrink(take);
                 left -= take;
             }
         }
-        forge.markDirty();
+        forge.setChanged();
     }
 
     public static boolean isGear(ItemStack stack, EquipmentSlot slot) {
-        if (stack.isEmpty() || !stack.isDamageable()) {
+        if (stack.isEmpty() || !stack.isDamageableItem()) {
             return false;
         }
-        if (slot.getType() == EquipmentSlot.Type.ARMOR) {
+        if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
             return true;
         }
         Item item = stack.getItem();
-        return item instanceof SwordItem || item instanceof AxeItem || item instanceof BowItem || item instanceof CrossbowItem
+        return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS) || stack.is(ItemTags.AXES) || item instanceof BowItem || item instanceof CrossbowItem
                 || item instanceof TridentItem || item instanceof ShieldItem;
     }
 }
