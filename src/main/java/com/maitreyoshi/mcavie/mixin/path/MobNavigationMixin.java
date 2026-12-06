@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Un PNJ MCA sur une échelle peut recalculer son chemin (sinon il reste figé dessus, sans trajet). */
 @Mixin(MobNavigation.class)
 public abstract class MobNavigationMixin extends EntityNavigation {
     private MobNavigationMixin(MobEntity entity, World world) {

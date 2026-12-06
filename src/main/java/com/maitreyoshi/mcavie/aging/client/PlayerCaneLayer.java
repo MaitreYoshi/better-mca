@@ -18,7 +18,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.RotationAxis;
 
-/** Canne des joueurs âgés (apparence MCA), comme celle des villageois. */
 public class PlayerCaneLayer extends FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
     private static final ItemStack CANE = new ItemStack(Items.STICK);
 

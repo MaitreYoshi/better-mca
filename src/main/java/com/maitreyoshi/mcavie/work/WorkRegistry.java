@@ -103,7 +103,6 @@ public class WorkRegistry extends PersistentState {
         public UUID employer;
         @Nullable
         public Identifier depotDimension;
-        // appli Employés : dernier état connu (PNJ hors chunk chargé) et ordre en attente
         @Nullable
         public String lastName;
         @Nullable
@@ -114,22 +113,18 @@ public class WorkRegistry extends PersistentState {
         public float lastMaxHealth = 20;
         public int lastStatus = -1;
         public long lastSeen;
-        // apparence MCA compacte (PhoneEmployees.look) pour afficher le PNJ dans l'appli même hors chunk chargé
         @Nullable
         public NbtCompound look;
         @Nullable
         public String pendingOrder;
-        // ordre actif donné depuis l'appli (follow/stay/home/work), alertes courantes, rapport du jour
         @Nullable
         public String order;
         public int alerts;
         public long alertCooldown;
         public long reportDay = -1;
         public NbtCompound report = new NbtCompound();
-        // conséquences de la messagerie à appliquer au rechargement du PNJ (cœurs envers l'employeur, humeur)
         public int pendingHearts;
         public int pendingMood;
-        // messagerie de l'appli Employés (géré par EmployeeChat)
         @Nullable
         public NbtCompound chat;
 

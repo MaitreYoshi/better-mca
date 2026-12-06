@@ -754,6 +754,8 @@
   "tree.mca_vie.alive.m": "Am Leben",
   "tree.mca_vie.alive.f": "Am Leben",
   "tree.mca_vie.details.age": "Alter: %s",
+  "tree.mca_vie.details.golden_apple.m": "Die verbotene Frucht, die er aß, ließ ihn schneller erwachsen werden.",
+  "tree.mca_vie.details.golden_apple.f": "Die verbotene Frucht, die sie aß, ließ sie schneller erwachsen werden.",
   "tree.mca_vie.details.spouse.m": "Ehemann: %s",
   "tree.mca_vie.details.spouse.f": "Ehefrau: %s",
   "tree.mca_vie.details.past_spouses": "Frühere Ehepartner: %s",
@@ -1759,6 +1761,7 @@
   "gui.mca_vie.player_age": "Alter",
   "gui.mca_vie.final_sleep": "Zum letzten Mal einschlafen",
   "msg.mca_vie.final_sleep.death": "%s ist zum letzten Mal eingeschlafen",
+  "death.mca_vie.old_age": "Du bist im Alter von %s Jahren an Altersschwäche gestorben",
   "msg.mca_vie.old_age.death": "%s ist an Altersschwäche gestorben",
   "gui.mca_vie.rebirth.relative.male": "Verwandter",
   "gui.mca_vie.rebirth.relative.female": "Verwandte",
@@ -1786,5 +1789,14 @@
   "toast.mca_vie.marriage": "%1$s und %2$s haben geheiratet",
   "toast.mca_vie.marriage.female": "%1$s und %2$s haben geheiratet",
   "toast.mca_vie.zombie": "%s wurde zum Zombie",
-  "toast.mca_vie.zombie.female": "%s wurde zum Zombie"
+  "toast.mca_vie.zombie.female": "%s wurde zum Zombie",
+  "gui.mca_vie.plan.outside": "Du bist in keinem Dorf. Erweitere ein nahes Dorf oder gründe ein neues und zeichne dann deine Gebäude auf der Karte.",
+  "gui.mca_vie.plan.extend": "%s erweitern",
+  "gui.mca_vie.plan.extend_none": "Ein Dorf erweitern",
+  "gui.mca_vie.plan.extend.tooltip": "Dieses Dorf ist %s Blöcke entfernt. Seine Karte reicht bis hier: zeichne dann dein Gebäude.",
+  "gui.mca_vie.plan.extend.none": "Kein Dorf im Umkreis von %s Blöcken.",
+  "gui.mca_vie.plan.found": "Ein Dorf gründen",
+  "gui.mca_vie.plan.found.tooltip": "Öffnet hier eine Karte. Das erste gezeichnete Gebäude gründet das Dorf.",
+  "gui.mca_vie.plan.found.near": "Ein Dorf ist zu nah: erweitere es stattdessen.",
+  "msg.mca_vie.map.near_village": "Zu nah an einem bestehenden Dorf: erweitere es stattdessen."
 }

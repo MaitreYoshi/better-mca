@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Réveil après une renaissance : on regarde ses deux mains nues.
 @Mixin(HeldItemRenderer.class)
 public abstract class WakeUpArmsMixin {
     @Shadow
@@ -27,7 +26,6 @@ public abstract class WakeUpArmsMixin {
         }
         float raised = RebirthClient.armsRaised(tickDelta);
         if (raised > 0.001f && !player.isInvisible()) {
-            // la tête tourne vers une main : les deux mains glissent à l'opposé à l'écran
             float shift = RebirthClient.lookShift(tickDelta);
             for (Arm arm : Arm.values()) {
                 float side = arm == Arm.RIGHT ? 1 : -1;

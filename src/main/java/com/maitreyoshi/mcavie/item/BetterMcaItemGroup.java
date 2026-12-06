@@ -19,7 +19,6 @@ public final class BetterMcaItemGroup {
                 .displayName(Text.translatable("itemGroup.mca_vie.main"))
                 .icon(() -> new ItemStack(PhoneServer.PHONE))
                 .entries((context, entries) -> {
-                    // Ordre d'enregistrement : chaque nouvel item du mod apparaît automatiquement.
                     for (Item item : Registries.ITEM) {
                         if (item != PhoneServer.PHOTO && MCAVie.MOD_ID.equals(Registries.ITEM.getId(item).getNamespace())) {
                             entries.add(item);

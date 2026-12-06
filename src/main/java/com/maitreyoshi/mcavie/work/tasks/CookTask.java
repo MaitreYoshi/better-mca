@@ -104,7 +104,6 @@ public class CookTask extends AbstractJobTask {
         if (cooking == null) {
             Inventory pot = depotInventory(world, villager);
             Dish dish = pot == null ? null : findDish(world, pot);
-            // les ingrédients restent dans la marmite jusqu'à la fin : rien n'est perdu si le PNJ se décharge
             if (dish == null || !has(pot, dish.inputs())) {
                 return;
             }

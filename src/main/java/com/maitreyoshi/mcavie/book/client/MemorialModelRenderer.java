@@ -13,7 +13,6 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 
-/** Rendu 3D du monument aux morts pour MemorialModelPage, isolé pour ne pas charger de classes client sur un serveur dédié. */
 public final class MemorialModelRenderer {
     private MemorialModelRenderer() {
     }

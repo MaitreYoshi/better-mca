@@ -179,7 +179,6 @@ public class BlacksmithTask extends AbstractJobTask {
         return null;
     }
 
-    // seul l'équipement à moitié usé et que la forge peut payer vaut le déplacement
     private static int damageOf(VillagerEntityMCA villager, Inventory forge) {
         int total = 0;
         for (EquipmentSlot slot : EquipmentSlot.values()) {

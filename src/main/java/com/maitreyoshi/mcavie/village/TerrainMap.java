@@ -19,11 +19,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Carte du terrain d'un village vue du dessus : 1 pixel = 1 bloc, avec l'état de bloc (couleur de texture côté client) et des drapeaux.
- * Mode couche : coupe horizontale au niveau Y choisi pour voir les pièces souterraines.
- * Lecture seule des chunks déjà chargés (jamais de chargement forcé). Cache court par village et couche, limite par joueur.
- */
 public final class TerrainMap {
     public static final int MIN_SIZE = 128;
     public static final int MAX_SIZE = 384;
@@ -53,7 +48,6 @@ public final class TerrainMap {
         return Math.max(MIN_SIZE, Math.min(MAX_SIZE, (extent + 15) / 16 * 16));
     }
 
-    /** Null si le joueur redemande trop vite. */
     public static Data request(ServerWorld world, UUID player, Village village, int layer) {
         long now = world.getTime();
         Long last = LAST_REQUEST.get(player);
@@ -64,7 +58,14 @@ public final class TerrainMap {
         if (layer != SURFACE) {
             layer = Math.max(world.getBottomY() + 1, Math.min(world.getTopY() - 1, layer));
         }
-        String key = prefix(world, village.getId()) + layer;
+        int size = sizeFor(village);
+        net.minecraft.server.network.ServerPlayerEntity viewer = world.getServer().getPlayerManager().getPlayer(player);
+        if (viewer != null && PlanZones.extending(viewer, village)) {
+            Vec3i c = village.getCenter();
+            int reach = Math.max(Math.abs(viewer.getBlockX() - c.getX()), Math.abs(viewer.getBlockZ() - c.getZ()));
+            size = Math.max(size, Math.min(MAX_SIZE, (2 * reach + 64 + 15) / 16 * 16));
+        }
+        String key = prefix(world, village.getId()) + layer + "/" + size;
         Cached cached = CACHE.get(key);
         if (cached != null && now - cached.time >= 0 && now - cached.time < CACHE_TICKS) {
             return cached.data;
@@ -72,7 +73,6 @@ public final class TerrainMap {
         if (CACHE.size() > 64) {
             CACHE.clear();
         }
-        int size = sizeFor(village);
         Vec3i center = village.getCenter();
         int originX = center.getX() - size / 2;
         int originZ = center.getZ() - size / 2;

@@ -754,6 +754,8 @@
   "tree.mca_vie.alive.m": "Vivant",
   "tree.mca_vie.alive.f": "Vivante",
   "tree.mca_vie.details.age": "Âge : %s",
+  "tree.mca_vie.details.golden_apple.m": "Le fruit défendu qu'il a croqué l'a fait grandir plus vite.",
+  "tree.mca_vie.details.golden_apple.f": "Le fruit défendu qu'elle a croqué l'a fait grandir plus vite.",
   "tree.mca_vie.details.spouse.m": "Conjoint : %s",
   "tree.mca_vie.details.spouse.f": "Conjointe : %s",
   "tree.mca_vie.details.past_spouses": "Anciennes unions : %s",
@@ -1759,6 +1761,7 @@
   "gui.mca_vie.player_age": "Âge",
   "gui.mca_vie.final_sleep": "S'endormir pour la dernière fois",
   "msg.mca_vie.final_sleep.death": "%s s'est endormi pour la dernière fois",
+  "death.mca_vie.old_age": "Vous êtes mort de vieillesse à l'âge de %s ans",
   "msg.mca_vie.old_age.death": "%s est mort de vieillesse",
   "gui.mca_vie.rebirth.relative.male": "De ta famille",
   "gui.mca_vie.rebirth.relative.female": "De ta famille",
@@ -1786,5 +1789,14 @@
   "toast.mca_vie.marriage": "%1$s et %2$s se sont mariés",
   "toast.mca_vie.marriage.female": "%1$s et %2$s se sont mariées",
   "toast.mca_vie.zombie": "%s est devenu un zombie",
-  "toast.mca_vie.zombie.female": "%s est devenue une zombie"
+  "toast.mca_vie.zombie.female": "%s est devenue une zombie",
+  "gui.mca_vie.plan.outside": "Tu n'es dans aucun village. Prolonge un village proche ou fondes-en un nouveau, puis dessine tes bâtiments sur la carte.",
+  "gui.mca_vie.plan.extend": "Prolonger %s",
+  "gui.mca_vie.plan.extend_none": "Prolonger un village",
+  "gui.mca_vie.plan.extend.tooltip": "Ce village est à %s blocs. Sa carte s'étend jusqu'ici : dessine ensuite ton bâtiment.",
+  "gui.mca_vie.plan.extend.none": "Aucun village à moins de %s blocs.",
+  "gui.mca_vie.plan.found": "Fonder un village",
+  "gui.mca_vie.plan.found.tooltip": "Ouvre une carte ici. Le premier bâtiment que tu dessines crée le village.",
+  "gui.mca_vie.plan.found.near": "Un village est trop proche : prolonge-le plutôt.",
+  "msg.mca_vie.map.near_village": "Trop près d'un village existant : prolonge-le plutôt."
 }

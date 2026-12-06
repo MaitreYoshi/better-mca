@@ -199,7 +199,6 @@ public final class VillageConfig {
             config.natureUnitsPerEmerald = defaultNatureUnits();
         }
         if (config.buildings != null) {
-            // Pas de surface minimale pour le Marché et l'Entrepôt, même avec un ancien fichier de config.
             for (String key : new String[]{"market", "storage"}) {
                 BuildingRule rule = config.buildings.get(key);
                 if (rule != null) {

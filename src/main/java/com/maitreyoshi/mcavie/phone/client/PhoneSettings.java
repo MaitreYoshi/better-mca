@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Properties;
 import java.util.Set;
 
-/** Préférences locales du téléphone (côté client, partagées par tous les téléphones du joueur). */
 public final class PhoneSettings {
     private static final String FILE = "mca_vie_phone.properties";
     public static final int KIND_MESSAGE = 0;
@@ -96,7 +95,6 @@ public final class PhoneSettings {
         }
     }
 
-    /** Lien de parenté (« Ton père »…) affiché en jaune dans l'arbre ; option de l'écran de l'arbre. */
     public static boolean treeRelations() {
         load();
         return treeYellow;
@@ -133,7 +131,6 @@ public final class PhoneSettings {
         };
     }
 
-    /** Joue le son choisi pour une notification, selon le mode (sonnerie / vibreur / silencieux). */
     public static void notify(int kind) {
         load();
         if (mode == MODE_SILENT) {
@@ -147,7 +144,6 @@ public final class PhoneSettings {
         preview(kind == KIND_REMINDER ? reminderSound : messageSound, kind);
     }
 
-    /** Petit clic discret à l'ouverture d'une appli ; muet en mode vibreur ou silencieux. */
     public static void playAppClick() {
         load();
         if (mode == MODE_SILENT || mode == MODE_VIBRATE) {

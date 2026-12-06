@@ -104,7 +104,6 @@ public final class TreeServer {
             TreeProtocol.Response response = handle(server, player, request);
             PacketByteBuf out = PacketByteBufs.create();
             response.write(out);
-            // Un paquet serveur vers client est limité à 1 Mio : on retire les personnes les plus éloignées.
             while (out.readableBytes() > MAX_PAYLOAD_BYTES && response.persons().size() > 1) {
                 List<FamilyPerson> kept = response.persons().subList(0, Math.max(1, response.persons().size() * 9 / 10));
                 response = new TreeProtocol.Response(response.mode(), response.root(), kept, response.path(), response.relation(),

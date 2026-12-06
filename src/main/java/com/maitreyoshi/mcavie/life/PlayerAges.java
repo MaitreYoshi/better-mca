@@ -20,28 +20,21 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
-/**
- * Âge des joueurs : date de naissance choisie dans l'écran Destin de MCA (ou héritée du corps à la renaissance).
- * Un joueur jeune a l'apparence MCA d'un enfant et grandit avec le calendrier.
- */
+
 public final class PlayerAges {
     public static final Identifier SET_AGE = MCAVie.id("set_player_age");
-    /** Âge donné à un joueur qui n'en a jamais choisi, au moment où il en faut un (renaissance). */
     public static final int DEFAULT_AGE = 25;
     public static final int MAX_AGE = 100;
-    /** Âge du joueur dans ses données MCA, lu côté client pour les cheveux blancs et la canne. */
     public static final String YEARS_KEY = "mca_vie:age_years";
-    /** Âge à partir duquel on peut s'endormir pour la dernière fois (mode génération). */
     public static final int FINAL_SLEEP_AGE = 80;
     public static final Identifier FINAL_SLEEP_OFFER = MCAVie.id("final_sleep_offer");
     public static final Identifier FINAL_SLEEP = MCAVie.id("final_sleep");
-    /** Ouvre chez le client la fenêtre « Quel âge as-tu ? ». */
     public static final Identifier ASK_AGE = MCAVie.id("ask_age");
-    /** Indique au client si le mode génération est actif (case Âge de l'écran Destin). */
     public static final Identifier MODE = MCAVie.id("generation_mode");
     private static boolean sentMode;
     private static final java.util.Set<UUID> OFFERED = new java.util.HashSet<>();
     private static final java.util.Set<UUID> HINTED = new java.util.HashSet<>();
+    private static final java.util.Map<UUID, net.minecraft.text.Text> DEATH_REASONS = new java.util.HashMap<>();
 
     private static final int ADULT_YEARS = 18;
     private static final int TOLERANCE = 1200;
@@ -86,7 +79,6 @@ public final class PlayerAges {
                                         ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.mca_vie.myage.off"));
                                         return 0;
                                     }
-                                    // sans être opérateur : une seule fois, tant qu'aucun âge n'est enregistré
                                     if (!ctx.getSource().hasPermissionLevel(2) && years(player) >= 0) {
                                         ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.mca_vie.myage.already"));
                                         return 0;
@@ -136,7 +128,6 @@ public final class PlayerAges {
                 }));
     }
 
-    /** Pas d'âge de joueur hors mode génération : il réapparaîtrait sans fin en vieillissant. */
     public static boolean modeActive(MinecraftServer server) {
         return server.getGameRules().getBoolean(Rebirth.RULE);
     }
@@ -149,21 +140,18 @@ public final class PlayerAges {
 
     public static void setAge(ServerPlayerEntity player, int years) {
         ServerWorld world = player.getServerWorld();
-        // comme pour les PNJ : anniversaire au milieu de l'année d'âge
         long now = WorldCalendar.exactCalendarDay(world);
         LocalDate born = WorldCalendar.dateOfCalendarDay(now).minusYears(years).minusMonths(6);
         long exact = ChronoUnit.DAYS.between(WorldCalendar.dateOfCalendarDay(0), born);
         LifeRegistry.get(world.getServer()).recordBirth(player.getUuid(), WorldCalendar.gameDayOf(exact), exact);
     }
 
-    /** Date de naissance du joueur, créée avec l'âge par défaut s'il n'en a pas. */
     public static void ensureBirth(ServerPlayerEntity player) {
         if (LifeRegistry.get(player.getServer()).getBirthDay(player.getUuid()) == null) {
             setAge(player, DEFAULT_AGE);
         }
     }
 
-    /** Copie la naissance d'une personne vers une autre (renaissance : corps → joueur, joueur → ancienne vie). */
     public static void copyBirth(MinecraftServer server, UUID from, UUID to) {
         LifeRegistry life = LifeRegistry.get(server);
         Long birth = life.getBirthDay(from);
@@ -178,26 +166,26 @@ public final class PlayerAges {
         }
     }
 
-    /** Met l'apparence MCA du joueur au stade de son âge (bébé, enfant, ado, adulte). */
     public static void apply(ServerPlayerEntity player) {
         MinecraftServer server = player.getServer();
         if (server == null) {
             return;
         }
         Long birth = LifeRegistry.get(server).getBirthDay(player.getUuid());
-        PlayerSaveData data = PlayerSaveData.get(player);
-        if (birth == null || !data.isEntityDataSet() || data.getEntityData() == null) {
+        if (birth == null) {
             return;
         }
         ServerWorld world = player.getServerWorld();
-        // mode désactivé : l'âge enregistré reste gardé mais le corps est celui d'un adulte ordinaire
         int years = modeActive(server) ? LifeCycle.ageInYears(birth, WorldCalendar.now(world).dayIndex()) : DEFAULT_AGE;
-        com.maitreyoshi.mcavie.aging.Aging.applyAttributes(player, years);
         if (years >= Wellbeing.MAX_AGE && player.isAlive() && Rebirth.possible(player)) {
             die(player, "msg.mca_vie.old_age.death");
             return;
         }
-        // jamais au stade bébé : MCA dessine les bébés couchés, les jambes passaient dans le sol
+        PlayerSaveData data = PlayerSaveData.get(player);
+        if (!data.isEntityDataSet() || data.getEntityData() == null) {
+            return;
+        }
+        com.maitreyoshi.mcavie.aging.Aging.applyAttributes(player, years);
         int target = breedingAgeFor(years);
         NbtCompound look = data.getEntityData().copy();
         VillagerEntityMCA body = EntitiesMCA.MALE_VILLAGER.get().create(world);
@@ -222,7 +210,6 @@ public final class PlayerAges {
         }
     }
 
-    /** Âge MCA du corps pour un âge en années (jamais bébé : MCA les dessine couchés). */
     public static int breedingAgeFor(int years) {
         return years >= ADULT_YEARS ? 0 : LifeCycle.targetBreedingAge(Math.max(2.5, years + 0.5));
     }
@@ -236,7 +223,6 @@ public final class PlayerAges {
         return Rebirth.possible(player) && years(player) >= FINAL_SLEEP_AGE;
     }
 
-    /** Couché dans son lit et assez âgé : le client affiche « S'endormir pour la dernière fois ». */
     private static void offerFinalSleep(ServerPlayerEntity player) {
         boolean can = player.isSleeping() && canSleepForever(player);
         if (can && OFFERED.add(player.getUuid())) {
@@ -246,7 +232,6 @@ public final class PlayerAges {
         }
     }
 
-    /** Mort paisible (sommeil, grand âge) : la renaissance suit comme pour toute mort. */
     private static void die(ServerPlayerEntity player, String message) {
         OFFERED.remove(player.getUuid());
         player.getServer().getPlayerManager().broadcast(net.minecraft.text.Text.translatable(message, player.getDisplayName()), false);
@@ -255,14 +240,19 @@ public final class PlayerAges {
         }
         boolean shown = player.getServerWorld().getGameRules().getBoolean(net.minecraft.world.GameRules.SHOW_DEATH_MESSAGES);
         player.getServerWorld().getGameRules().get(net.minecraft.world.GameRules.SHOW_DEATH_MESSAGES).set(false, player.getServer());
+        DEATH_REASONS.put(player.getUuid(), net.minecraft.text.Text.translatable("death.mca_vie.old_age", Math.max(0, years(player))));
         try {
             player.damage(player.getDamageSources().outOfWorld(), Float.MAX_VALUE);
         } finally {
+            DEATH_REASONS.remove(player.getUuid());
             player.getServerWorld().getGameRules().get(net.minecraft.world.GameRules.SHOW_DEATH_MESSAGES).set(shown, player.getServer());
         }
     }
 
-    /** Mode génération activé (création du monde, /generation ou /gamerule) : demande son âge à qui n'en a pas. */
+    public static net.minecraft.text.Text deathScreenReason(ServerPlayerEntity player) {
+        return DEATH_REASONS.get(player.getUuid());
+    }
+
     private static void hint(ServerPlayerEntity player) {
         if (!player.isAlive() || !Rebirth.possible(player) || years(player) >= 0 || !HINTED.add(player.getUuid())) {
             return;
@@ -270,7 +260,6 @@ public final class PlayerAges {
         ServerPlayNetworking.send(player, ASK_AGE, com.maitreyoshi.mcavie.compat.PacketByteBufs.create());
     }
 
-    /** /generation on|off : active le mode et demande tout de suite leur âge aux joueurs connectés. */
     public static int setGeneration(net.minecraft.server.command.ServerCommandSource source, boolean on) {
         MinecraftServer server = source.getServer();
         server.getGameRules().get(Rebirth.RULE).set(on, server);

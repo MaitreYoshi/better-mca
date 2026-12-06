@@ -12,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Réglages du mode génération (config serveur). L'activation est la gamerule mcaVieGenerationMode. */
 public final class RebirthConfig {
     private static final String FILE = "mca_vie_rebirth.json";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -20,13 +19,9 @@ public final class RebirthConfig {
     private static RebirthConfig instance;
 
     public int version = 2;
-    /** Descendants de tout âge proposés (sauf les bébés) ; sinon adultes seulement. */
     public boolean allowMinors = true;
-    /** Sans descendant disponible : renaître dans le PNJ adulte le plus proche. */
     public boolean fallbackNearest = true;
-    /** Distance maximale (blocs) du PNJ le plus proche. */
     public int nearestRadius = 128;
-    /** Petite cinématique de réveil après la renaissance. */
     public boolean wakeUpCinematic = true;
 
     public static RebirthConfig get() {

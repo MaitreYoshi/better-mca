@@ -39,7 +39,6 @@ public final class AgeCommand {
         CommandRegistrationEvent.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 CommandManager.literal("age").requires(s -> s.hasPermissionLevel(2))
                         .then(CommandManager.literal("set")
-                                // L'entier doit rester avant le sélecteur : « 40 » serait aussi un nom de joueur valide.
                                 .then(CommandManager.argument("years", IntegerArgumentType.integer(0, MAX_YEARS))
                                         .executes(ctx -> set(ctx, looked(ctx))))
                                 .then(CommandManager.argument("targets", EntityArgumentType.entities())
@@ -61,7 +60,6 @@ public final class AgeCommand {
                                         .executes(ctx -> fertility(ctx, selected(ctx)))))));
     }
 
-    // diagnostic des conditions de grossesse MCA + addon (VillageProcreationManager, Pregnancy, PregnancyMixin)
     private static int fertility(CommandContext<ServerCommandSource> ctx, List<VillagerEntityMCA> villagers) {
         if (villagers.isEmpty()) {
             ctx.getSource().sendError(Text.translatable("command.mca_vie.age.no_villager"));
@@ -100,7 +98,6 @@ public final class AgeCommand {
         return villagers.size();
     }
 
-    /** /age birth J M A Nom : corrige la date de naissance d'un PNJ vivant ou mort (arbre, registre de vie, tombe visée). */
     private static int birth(CommandContext<ServerCommandSource> ctx) {
         ServerCommandSource source = ctx.getSource();
         ServerWorld world = source.getServer().getOverworld();

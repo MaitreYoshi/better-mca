@@ -114,7 +114,6 @@ public class PlanScreen extends BlueprintScreen {
     private int justicePage;
     private UUID hoveredVillager;
 
-    // Carte du terrain (onglet Carte)
     private PlanMapClient.MapTexture terrain;
     private boolean mapRequested;
     private boolean mapStale;
@@ -287,19 +286,41 @@ public class PlanScreen extends BlueprintScreen {
         return button;
     }
 
+    static boolean nearbyFound;
+    static String nearbyName = "";
+    static int nearbyDistance;
+    static int nearbyRange = 128;
+    static boolean nearbyCanFound;
+
+    static void setNearby(boolean found, String name, int distance, int range, boolean canFound) {
+        nearbyFound = found;
+        nearbyName = name;
+        nearbyDistance = distance;
+        nearbyRange = range;
+        nearbyCanFound = canFound;
+    }
+
     private void buildEmpty() {
         int x = fx + fw / 2;
-        int y = fy + fh / 2 + 4;
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.blueprint.addRoom"), b -> {
-            NetworkHandler.sendToServer(new ReportBuildingMessage(ReportBuildingMessage.Action.ADD_ROOM));
-            refreshVillage();
-            close();
-        }).dimensions(x - 102, y, 100, 20).tooltip(Tooltip.of(Text.translatable("gui.blueprint.addRoom.tooltip"))).build());
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.blueprint.addBuilding"), b -> {
-            NetworkHandler.sendToServer(new ReportBuildingMessage(ReportBuildingMessage.Action.ADD));
-            refreshVillage();
-            close();
-        }).dimensions(x + 2, y, 100, 20).tooltip(Tooltip.of(Text.translatable("gui.blueprint.addBuilding.tooltip"))).build());
+        int y = fy + fh / 2 + 10;
+        ButtonWidget extend = addDrawableChild(ButtonWidget.builder(nearbyFound ? Text.translatable("gui.mca_vie.plan.extend", nearbyName)
+                        : Text.translatable("gui.mca_vie.plan.extend_none"), b -> openZone(true))
+                .dimensions(x - 132, y, 130, 20).tooltip(Tooltip.of(nearbyFound ? Text.translatable("gui.mca_vie.plan.extend.tooltip", nearbyDistance)
+                        : Text.translatable("gui.mca_vie.plan.extend.none", nearbyRange))).build());
+        extend.active = nearbyFound;
+        ButtonWidget found = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.plan.found"), b -> openZone(false))
+                .dimensions(x + 2, y, 130, 20).tooltip(Tooltip.of(Text.translatable(nearbyCanFound ? "gui.mca_vie.plan.found.tooltip"
+                        : "gui.mca_vie.plan.found.near"))).build());
+        found.active = nearbyCanFound;
+    }
+
+    private void openZone(boolean extend) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBoolean(extend);
+        ClientPlayNetworking.send(VillageNetwork.PLAN_ZONE, buf);
+        loaded = false;
+        page = Page.MAP;
+        rebuild();
     }
 
     private void buildRename() {
@@ -461,16 +482,6 @@ public class PlanScreen extends BlueprintScreen {
             }
         }
         boolean terrain = terrainMode();
-        if (!terrain) {
-            button(Text.translatable("gui.blueprint.addRoom"), b -> report(ReportBuildingMessage.Action.ADD_ROOM), x, y, w, 18, null,
-                    Text.translatable("gui.blueprint.addRoom.tooltip"));
-            y += 20;
-        }
-        if (!terrain) {
-            button(Text.translatable("gui.blueprint.addBuilding"), b -> report(ReportBuildingMessage.Action.ADD), x, y, w, 18, null,
-                    Text.translatable("gui.blueprint.addBuilding.tooltip"));
-            y += 20;
-        }
         button(Text.translatable("gui.blueprint.removeBuilding"), b -> report(ReportBuildingMessage.Action.REMOVE), x, y, w, 18, null,
                 Text.translatable("gui.mca_vie.plan.remove.tooltip"));
         y -= 20;
@@ -770,7 +781,7 @@ public class PlanScreen extends BlueprintScreen {
         if (!loaded) {
             context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.plan.waiting"), fx + fw / 2, fy + fh / 2 - 4, GRAY);
         } else if (village == null) {
-            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.blueprint.empty"), fx + 20, fy + fh / 2 - 26, fw - 40, WHITE);
+            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.outside"), fx + 20, fy + fh / 2 - 30, fw - 40, WHITE);
         } else {
             renderHeader(context);
             renderSidebar(context, mouseX, mouseY);
@@ -1020,7 +1031,6 @@ public class PlanScreen extends BlueprintScreen {
         rebuild();
     }
 
-    /** Types proposés : « Maison » (couvre la grande maison) puis les bâtiments du catalogue. */
     private List<BuildingType> chooserTypes() {
         List<BuildingType> out = new ArrayList<>();
         BuildingType house = BuildingTypes.getInstance().getBuildingType("house");
@@ -1137,7 +1147,6 @@ public class PlanScreen extends BlueprintScreen {
         return (int) Math.floor(cy + mapSize() / 2.0 + (wz - viewZ) * viewScale);
     }
 
-    /** Rectangle glissé, au moins 2 blocs de côté (comme le plan de rue). */
     private static int[] dragRect(int[] a, int[] b) {
         int x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
         int z0 = Math.min(a[1], b[1]), z1 = Math.max(a[1], b[1]);
@@ -1150,7 +1159,6 @@ public class PlanScreen extends BlueprintScreen {
         return new int[]{x0, z0, x1, z1};
     }
 
-    /** Union de rectangles dessinée case par case, contour seulement sur les bords extérieurs. */
     private void shape(DrawContext c, int[] flat, int fill, int border) {
         java.util.Set<Long> cells = new java.util.HashSet<>();
         for (long[] cell : com.maitreyoshi.mcavie.village.BuildingShape.cells(flat)) {
@@ -1585,7 +1593,6 @@ public class PlanScreen extends BlueprintScreen {
     }
 
 
-    /** Explique pourquoi le Marché est inactif : bâtiment manquant, rang, surface, délabrement… */
     private Text marketInactiveReason(VillageState state) {
         if (!state.economyActive) {
             return Text.translatable("gui.mca_vie.market.inactive.economy");
@@ -1858,7 +1865,6 @@ public class PlanScreen extends BlueprintScreen {
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    /** Comme le plan de rue : un rectangle qui touche le dessin s'y ajoute, sinon il le remplace. */
     private void addRect(int[] r) {
         List<int[]> next = new ArrayList<>();
         if (com.maitreyoshi.mcavie.village.BuildingShape.joinsAny(drawRects, r)) {

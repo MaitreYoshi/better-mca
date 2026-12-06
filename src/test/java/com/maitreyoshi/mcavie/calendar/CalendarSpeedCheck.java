@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-// gradlew calendarSpeedCheck : changement de vitesse sans saut de date, âges en vitesse « 1 an »
 public final class CalendarSpeedCheck {
     private static int failures;
 

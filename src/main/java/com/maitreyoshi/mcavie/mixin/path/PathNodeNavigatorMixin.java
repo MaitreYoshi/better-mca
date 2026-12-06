@@ -10,7 +10,6 @@ import net.minecraft.entity.ai.pathing.PathNodeNavigator;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Ajoute aux PNJ MCA les trajets par échelle, que le pathfinding terrestre ignore. */
 @Mixin(PathNodeNavigator.class)
 public abstract class PathNodeNavigatorMixin {
     @WrapOperation(method = "findPathToAny(Lnet/minecraft/util/profiler/Profiler;Lnet/minecraft/entity/ai/pathing/PathNode;Ljava/util/Map;FIF)Lnet/minecraft/entity/ai/pathing/Path;", at = @At(value = "INVOKE",

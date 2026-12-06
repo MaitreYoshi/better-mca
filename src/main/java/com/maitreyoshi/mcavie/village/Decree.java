@@ -5,7 +5,6 @@ import net.minecraft.text.Text;
 
 import java.util.Locale;
 
-// ordinal sauvegardé : ne jamais réordonner, seulement ajouter à la fin
 public enum Decree {
     FEAST(VillageRank.VILLAGE, Kind.MONTHLY),
     BIRTH_BONUS(VillageRank.VILLAGE, Kind.TOGGLE),

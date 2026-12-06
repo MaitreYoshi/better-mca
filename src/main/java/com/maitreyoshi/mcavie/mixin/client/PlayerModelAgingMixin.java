@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Joueur âgé (apparence MCA) : dos voûté et bras de la canne, comme les villageois.
 @Mixin(PlayerEntityModel.class)
 public abstract class PlayerModelAgingMixin {
     @Inject(method = "setAngles(Lnet/minecraft/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))

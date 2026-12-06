@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Choix du corps dans lequel renaître (mode génération). */
 public class RebirthScreen extends Screen {
     private static final int MAX_CARD_W = 74;
     private static final int CARD_H = 118;
@@ -48,7 +47,6 @@ public class RebirthScreen extends Screen {
                     try {
                         villager.readCustomDataFromNbt(candidate.look());
                     } catch (RuntimeException ignored) {
-                        // apparence partielle : le portrait reste celui par défaut
                     }
                 }
                 portraits.add(villager);
@@ -93,7 +91,6 @@ public class RebirthScreen extends Screen {
         return false;
     }
 
-    /** Une seule ligne de cartes (5 au plus), qui rétrécit si l'écran est étroit. */
     private int cardWidth() {
         int n = Math.max(1, candidates.size());
         return Math.max(40, Math.min(MAX_CARD_W, (width - 16 - GAP * (n - 1)) / n));
@@ -138,7 +135,6 @@ public class RebirthScreen extends Screen {
         for (int i = 0; i < grow.length; i++) {
             grow[i] = MathHelper.clamp(grow[i] + (i == hovered ? 0.2f : -0.2f) * delta, 0, 1);
         }
-        // la carte survolée est dessinée en dernier, par-dessus ses voisines
         for (int i = 0; i < candidates.size(); i++) {
             if (i != hovered) {
                 drawCard(context, i, i == selected, mouseX, mouseY);
@@ -176,7 +172,6 @@ public class RebirthScreen extends Screen {
                     InventoryScreen.drawEntity(context, x + cardW / 2, y + 82, Math.min(34, cardW / 2),
                             x + cardW / 2f - mouseX, y + 40 - mouseY, portrait);
                 } catch (RuntimeException ignored) {
-                    // rendu MCA impossible pour ce portrait
                 }
             }
             drawCentered(context, Text.literal(candidate.name()), x, y + 88, 0xFFFFFF);
@@ -188,7 +183,6 @@ public class RebirthScreen extends Screen {
         context.getMatrices().pop();
     }
 
-    /** Texte centré ; trop long, il défile vers la gauche puis revient. */
     private void drawCentered(DrawContext context, Text text, int cardX, int y, int color) {
         int cardW = cardWidth();
         String line = text.getString();
@@ -198,7 +192,6 @@ public class RebirthScreen extends Screen {
             context.drawTextWithShadow(textRenderer, line, cardX + (cardW - textW) / 2, y, color);
             return;
         }
-        // glisse lentement vers la gauche jusqu'à la fin du nom, s'arrête, puis revient au début
         int overflow = textW - avail;
         float speed = 12f;
         float travel = overflow / speed;
@@ -207,7 +200,6 @@ public class RebirthScreen extends Screen {
         float shift = t < pause ? 0 : t < pause + travel ? (t - pause) / travel
                 : t < 2 * pause + travel ? 1 : 1 - (t - 2 * pause - travel) / travel;
         int offset = -Math.round(overflow * shift);
-        // la carte peut être agrandie : la zone de découpe suit la transformation
         org.joml.Matrix4f m = context.getMatrices().peek().getPositionMatrix();
         org.joml.Vector3f a = m.transformPosition(new org.joml.Vector3f(cardX + 2, y - 1, 0));
         org.joml.Vector3f b = m.transformPosition(new org.joml.Vector3f(cardX + 2 + avail, y + 10, 0));
@@ -233,7 +225,6 @@ public class RebirthScreen extends Screen {
             return false;
         }
         if (button == 1) {
-            // arbre généalogique centré sur la personne ; « Terminé » ramène ici
             TreeClient.open(candidates.get(index).id(), this);
             return true;
         }

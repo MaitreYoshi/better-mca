@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Arbre de succès « Better MCA » : advancements mca_vie:better_mca/*, un critère « done » accordé par le serveur, par joueur. */
 public final class Achievements {
     private static final int INTERVAL = 100;
     private static final float HAPPY_VILLAGE = 75;
@@ -65,7 +64,6 @@ public final class Achievements {
         }
     }
 
-    /** Vrai si un des joueurs n'a pas encore l'un de ces succès (évite les calculs coûteux inutiles). */
     private static boolean missing(List<ServerPlayerEntity> players, String... ids) {
         for (ServerPlayerEntity player : players) {
             for (String id : ids) {
@@ -78,7 +76,6 @@ public final class Achievements {
         return false;
     }
 
-    /** Joueurs à moins de {@code radius} blocs du point. */
     public static void nearby(ServerWorld world, BlockPos pos, int radius, String id) {
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (player.squaredDistanceTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) <= (double) radius * radius) {
@@ -87,7 +84,6 @@ public final class Achievements {
         }
     }
 
-    /** Un bloc posé (par un joueur ou, pour les tombes, par la mort d'un villageois à proximité). */
     public static void placed(ServerPlayerEntity player, Block block) {
         if (block instanceof net.conczin.mca.block.TombstoneBlock) {
             grant(player, "first_tomb");
@@ -110,7 +106,6 @@ public final class Achievements {
         }
     }
 
-    /** Mort d'un villageois : succès secrets selon son bonheur au dernier instant. */
     public static void died(ServerWorld world, VillagerEntityMCA villager) {
         WellbeingRegistry.Record record = WellbeingRegistry.get(world.getServer()).get(villager.getUuid());
         if (record == null) {
@@ -183,7 +178,6 @@ public final class Achievements {
                 .mapToInt(c -> 1 + down(tree, c.get(), depth + 1)).max().orElse(0);
     }
 
-    /** Appelé toutes les 100 ticks par village : succès liés à la population, au bonheur et à l'amitié. */
     private static final String[] BUILDINGS = {"school", "market", "chapel", "theater", "town_hall"};
 
     public static void village(Village village, ServerWorld world) {

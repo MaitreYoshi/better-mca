@@ -25,7 +25,6 @@ public abstract class PhotoHeldItemMixin {
     @Unique
     private boolean mcavie$photo;
 
-    // Iris (shaders) appelle ce rendu directement, sans passer par GameRenderer.renderHand.
     @Inject(method = "renderItem(FLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider$Immediate;Lnet/minecraft/client/network/ClientPlayerEntity;I)V", at = @At("HEAD"), cancellable = true)
     private void mcavie$hideInCamera(float tickDelta, MatrixStack matrices, VertexConsumerProvider.Immediate consumers, ClientPlayerEntity player, int light, CallbackInfo ci) {
         if (CameraMode.active()) {

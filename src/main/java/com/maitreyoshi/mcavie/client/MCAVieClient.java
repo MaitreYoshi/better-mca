@@ -38,6 +38,7 @@ public final class MCAVieClient {
         com.maitreyoshi.mcavie.aging.client.AgingClient.register();
         com.maitreyoshi.mcavie.village.client.PlanMapClient.register();
         com.maitreyoshi.mcavie.village.client.VillageNewsClient.register();
+        com.maitreyoshi.mcavie.village.client.BigVillageClient.register();
         ClientPlayNetworking.registerGlobalReceiver(VillageNetwork.CONFIG, (client, handler, buf, responseSender) -> {
             String json = buf.readString(1 << 20);
             client.execute(() -> VillageConfig.applyRemote(json));
@@ -77,9 +78,10 @@ public final class MCAVieClient {
         ClientPlayNetworking.registerGlobalReceiver(SurnameNetwork.BIRTH_DAY_RESULT, (client, handler, buf, responseSender) -> {
             UUID villager = buf.readUuid();
             long birthDay = buf.readLong();
+            long ageBoost = buf.readLong();
             client.execute(() -> {
                 if (client.currentScreen instanceof BirthDayHolder holder && holder.mcavie$getVillagerUuid().equals(villager)) {
-                    holder.mcavie$setBirthDay(birthDay);
+                    holder.mcavie$setBirthDay(birthDay, ageBoost);
                 }
             });
         });

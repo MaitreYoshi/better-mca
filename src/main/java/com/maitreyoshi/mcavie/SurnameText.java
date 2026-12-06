@@ -10,7 +10,6 @@ public final class SurnameText {
     private SurnameText() {
     }
 
-    /** Les noms de famille sont toujours en majuscules. */
     public static String upper(String surname) {
         return surname == null ? null : surname.toUpperCase(Locale.ROOT);
     }

@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Fait suivre aux PNJ MCA les nœuds d'échelle : montée en sautant contre l'échelle, nœud suivant une fois la hauteur atteinte. */
 @Mixin(EntityNavigation.class)
 public abstract class EntityNavigationMixin {
     @Shadow

@@ -3,7 +3,6 @@ package com.maitreyoshi.mcavie.village;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
-// ordinal sauvegardé : ne jamais réordonner, seulement ajouter à la fin
 public enum VillageRank {
     HAMLET,
     VILLAGE,

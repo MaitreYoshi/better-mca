@@ -19,9 +19,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.util.Identifier;
 
-/** Dessine le fantôme avec le rendu MCA du défunt, blanchâtre et translucide. */
 public class GhostRenderer extends EntityRenderer<GhostEntity> {
-    /** Lu par le mixin de VillagerLayer : les couches MCA passent en translucide. */
     public static boolean active;
     private static final float ALPHA = 0.45f;
     private static boolean warned;
@@ -47,7 +45,7 @@ public class GhostRenderer extends EntityRenderer<GhostEntity> {
         ghost.clientLook = look;
         ghost.clientBody = null;
         NbtCompound nbt = look.copy();
-        nbt.remove("isPanicking"); // mort en panique : le fantôme revient apaisé
+        nbt.remove("isPanicking");
         Entity entity = EntityType.getEntityFromNbt(nbt, ghost.getWorld()).orElse(null);
         if (entity instanceof LivingEntity body) {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -93,8 +91,6 @@ public class GhostRenderer extends EntityRenderer<GhostEntity> {
         }
         sync(ghost, body);
         active = true;
-        // pile isolée : si le rendu MCA lève une exception après un push(), la pile du monde
-        // reste équilibrée (sinon crash « Pose stack not empty »)
         MatrixStack isolated = new MatrixStack();
         isolated.peek().getPositionMatrix().set(matrices.peek().getPositionMatrix());
         isolated.peek().getNormalMatrix().set(matrices.peek().getNormalMatrix());
@@ -119,7 +115,6 @@ public class GhostRenderer extends EntityRenderer<GhostEntity> {
         }
     }
 
-    /** Couleurs tirées vers un blanc bleuté, alpha réduit. */
     private record Pale(VertexConsumer delegate, float alpha) implements VertexConsumer {
         private static int pale(int c, int extra) {
             return Math.min(255, 140 + c * 115 / 255 + extra);

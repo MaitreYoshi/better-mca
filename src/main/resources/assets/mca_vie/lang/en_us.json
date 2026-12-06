@@ -754,6 +754,8 @@
   "tree.mca_vie.alive.m": "Alive",
   "tree.mca_vie.alive.f": "Alive",
   "tree.mca_vie.details.age": "Age: %s",
+  "tree.mca_vie.details.golden_apple.m": "The forbidden fruit he ate made him grow up faster.",
+  "tree.mca_vie.details.golden_apple.f": "The forbidden fruit she ate made her grow up faster.",
   "tree.mca_vie.details.spouse.m": "Spouse: %s",
   "tree.mca_vie.details.spouse.f": "Spouse: %s",
   "tree.mca_vie.details.past_spouses": "Former spouses: %s",
@@ -1759,6 +1761,7 @@
   "gui.mca_vie.player_age": "Age",
   "gui.mca_vie.final_sleep": "Fall asleep for the last time",
   "msg.mca_vie.final_sleep.death": "%s fell asleep for the last time",
+  "death.mca_vie.old_age": "You died of old age at %s",
   "msg.mca_vie.old_age.death": "%s died of old age",
   "gui.mca_vie.rebirth.relative.male": "Relative",
   "gui.mca_vie.rebirth.relative.female": "Relative",
@@ -1786,5 +1789,14 @@
   "toast.mca_vie.marriage": "%1$s and %2$s got married",
   "toast.mca_vie.marriage.female": "%1$s and %2$s got married",
   "toast.mca_vie.zombie": "%s turned into a zombie",
-  "toast.mca_vie.zombie.female": "%s turned into a zombie"
+  "toast.mca_vie.zombie.female": "%s turned into a zombie",
+  "gui.mca_vie.plan.outside": "You are not in any village. Extend a nearby village or found a new one, then draw your buildings on the map.",
+  "gui.mca_vie.plan.extend": "Extend %s",
+  "gui.mca_vie.plan.extend_none": "Extend a village",
+  "gui.mca_vie.plan.extend.tooltip": "This village is %s blocks away. Its map reaches here: then draw your building.",
+  "gui.mca_vie.plan.extend.none": "No village within %s blocks.",
+  "gui.mca_vie.plan.found": "Found a village",
+  "gui.mca_vie.plan.found.tooltip": "Opens a map here. The first building you draw creates the village.",
+  "gui.mca_vie.plan.found.near": "A village is too close: extend it instead.",
+  "msg.mca_vie.map.near_village": "Too close to an existing village: extend it instead."
 }

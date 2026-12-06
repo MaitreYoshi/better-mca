@@ -31,7 +31,6 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
         @Nullable
         TombstoneDetails mcavie$details();
 
-        /** Remplace les détails (correction de date par /age birth) et le texte des années. */
         void mcavie$setDetails(TombstoneDetails details, @Nullable String years);
 
         @Nullable

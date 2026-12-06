@@ -34,7 +34,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Autel du souvenir : posé au mur, la photo d'un défunt le fait revenir en fantôme la nuit. */
 public class GhostAltarBlock extends BlockWithEntity {
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);

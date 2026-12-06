@@ -17,6 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = Village.class, remap = false)
 public abstract class VillageMixin implements VillageState.Holder {
     @Unique
+    private static final String MCAVIE$ZONE = "mca_vie_zone";
+
+    @Unique
     private final VillageState mcavie$state = new VillageState();
 
     @Override
@@ -29,11 +32,25 @@ public abstract class VillageMixin implements VillageState.Holder {
         if (nbt.contains(VillageState.NBT_KEY)) {
             mcavie$state.readNbt(nbt.getCompound(VillageState.NBT_KEY));
         }
+        int[] zone = nbt.getIntArray(MCAVIE$ZONE);
+        if (zone.length == 6 && ((Village) (Object) this).getBuildings().isEmpty()) {
+            ((com.maitreyoshi.mcavie.mixin.village.VillageAccessor) this).mcavie$setBox(new net.conczin.mca.util.BlockBoxExtended(zone[0], zone[1], zone[2], zone[3], zone[4], zone[5]));
+        }
     }
 
     @Inject(method = "save", at = @At("RETURN"))
     private void mcavie$save(CallbackInfoReturnable<NbtCompound> cir) {
         cir.getReturnValue().put(VillageState.NBT_KEY, mcavie$state.toNbt());
+    }
+
+    @Inject(method = "saveForClient", at = @At("RETURN"), require = 0)
+    private void mcavie$saveForClient(CallbackInfoReturnable<NbtCompound> cir) {
+        cir.getReturnValue().put(VillageState.NBT_KEY, mcavie$state.toNbt());
+        Village village = (Village) (Object) this;
+        if (village.getBuildings().isEmpty()) {
+            net.minecraft.util.math.BlockBox box = village.getBox();
+            cir.getReturnValue().putIntArray(MCAVIE$ZONE, new int[]{box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ()});
+        }
     }
 
     @Inject(method = "merge", at = @At("HEAD"))

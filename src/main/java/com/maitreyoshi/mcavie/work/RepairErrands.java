@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-// les villageois équipés portent leurs armes et armures à moitié usées à la forge, puis reviennent les chercher réparées
 public final class RepairErrands {
     private static final String TAG = "mca_vie_repair";
     private static final double SEARCH_SQ = 64 * 64;
@@ -40,7 +39,6 @@ public final class RepairErrands {
     private RepairErrands() {
     }
 
-    /** Appelé toutes les 20 ticks pour chaque villageois MCA côté serveur. */
     public static void update(VillagerEntityMCA villager) {
         if (!(villager.getWorld() instanceof ServerWorld world)) {
             return;

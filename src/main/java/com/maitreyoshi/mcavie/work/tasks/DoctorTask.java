@@ -8,6 +8,7 @@ import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.server.world.data.Village;
 import net.conczin.mca.server.world.data.VillageManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -27,6 +28,8 @@ public class DoctorTask extends AbstractJobTask {
     private static final int TREAT_TICKS = 40;
     private static final float HEAL_AMOUNT = 6F;
     private static final double REACH_SQ = 6.25;
+    private static final double NEAR_SQ = 16;
+    private static final double WAIT_SQ = 64;
     private static final int REACH_TICKS = 200;
     private static final long BLACKLIST_TICKS = 2400;
 
@@ -82,7 +85,15 @@ public class DoctorTask extends AbstractJobTask {
             return;
         }
         BlockPos pos = patient.getBlockPos();
-        if (villager.squaredDistanceTo(patient) > REACH_SQ) {
+        double distance = villager.squaredDistanceTo(patient);
+        if (distance <= WAIT_SQ && !patient.isSleeping()) {
+            patient.getBrain().forget(MemoryModuleType.WALK_TARGET);
+            patient.getNavigation().stop();
+            patient.getLookControl().lookAt(villager);
+        }
+        boolean close = distance <= REACH_SQ
+                || distance <= NEAR_SQ && villager.getNavigation().isIdle() && villager.canSee(patient);
+        if (!close) {
             walkTo(villager, pos);
             if (reach.giveUp(world, patientId)) {
                 patientId = null;

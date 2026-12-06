@@ -103,7 +103,6 @@ public class BakerTask extends AbstractJobTask {
         holdTool(villager);
         if (!holdingWheat) {
             Inventory chest = depotInventory(world, villager);
-            // le blé reste dans le coffre jusqu'à la fin de la cuisson : rien n'est perdu si le PNJ se décharge
             if (chest == null || countWheat(chest) < WHEAT_PER_BREAD) {
                 return;
             }
@@ -142,7 +141,6 @@ public class BakerTask extends AbstractJobTask {
         nextScan = 0;
     }
 
-    // four vide : il va chercher le blé rangé par le fermier le plus proche, puis le dépose dans son four
     private BlockPos findSupplier(ServerWorld world, VillagerEntityMCA villager) {
         net.minecraft.util.Identifier dimension = world.getRegistryKey().getValue();
         BlockPos best = null;

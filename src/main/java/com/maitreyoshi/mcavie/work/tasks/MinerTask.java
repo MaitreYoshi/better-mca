@@ -311,7 +311,6 @@ public class MinerTask extends AbstractJobTask {
             boolean blocked = false;
             for (BlockPos pos : segment.blocks()) {
                 if (!isLoaded(world, pos)) {
-                    // chunk non chargé : ne pas le charger en synchrone, on attend
                     blocked = true;
                     break;
                 }

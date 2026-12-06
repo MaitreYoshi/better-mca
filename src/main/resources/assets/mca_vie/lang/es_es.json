@@ -754,6 +754,8 @@
   "tree.mca_vie.alive.m": "Vivo",
   "tree.mca_vie.alive.f": "Viva",
   "tree.mca_vie.details.age": "Edad: %s",
+  "tree.mca_vie.details.golden_apple.m": "El fruto prohibido que comió lo hizo crecer más rápido.",
+  "tree.mca_vie.details.golden_apple.f": "El fruto prohibido que comió la hizo crecer más rápido.",
   "tree.mca_vie.details.spouse.m": "Cónyuge: %s",
   "tree.mca_vie.details.spouse.f": "Cónyuge: %s",
   "tree.mca_vie.details.past_spouses": "Excónyuges: %s",
@@ -1759,6 +1761,7 @@
   "gui.mca_vie.player_age": "Edad",
   "gui.mca_vie.final_sleep": "Dormirse por última vez",
   "msg.mca_vie.final_sleep.death": "%s se durmió por última vez",
+  "death.mca_vie.old_age": "Has muerto de vejez a los %s años",
   "msg.mca_vie.old_age.death": "%s murió de vejez",
   "gui.mca_vie.rebirth.relative.male": "Familiar",
   "gui.mca_vie.rebirth.relative.female": "Familiar",
@@ -1786,5 +1789,14 @@
   "toast.mca_vie.marriage": "%1$s y %2$s se han casado",
   "toast.mca_vie.marriage.female": "%1$s y %2$s se han casado",
   "toast.mca_vie.zombie": "%s se ha convertido en zombi",
-  "toast.mca_vie.zombie.female": "%s se ha convertido en zombi"
+  "toast.mca_vie.zombie.female": "%s se ha convertido en zombi",
+  "gui.mca_vie.plan.outside": "No estás en ningún pueblo. Amplía un pueblo cercano o funda uno nuevo y luego dibuja tus edificios en el mapa.",
+  "gui.mca_vie.plan.extend": "Ampliar %s",
+  "gui.mca_vie.plan.extend_none": "Ampliar un pueblo",
+  "gui.mca_vie.plan.extend.tooltip": "Este pueblo está a %s bloques. Su mapa llega hasta aquí: dibuja después tu edificio.",
+  "gui.mca_vie.plan.extend.none": "Ningún pueblo a menos de %s bloques.",
+  "gui.mca_vie.plan.found": "Fundar un pueblo",
+  "gui.mca_vie.plan.found.tooltip": "Abre un mapa aquí. El primer edificio que dibujes crea el pueblo.",
+  "gui.mca_vie.plan.found.near": "Hay un pueblo demasiado cerca: amplíalo.",
+  "msg.mca_vie.map.near_village": "Demasiado cerca de un pueblo existente: amplíalo."
 }

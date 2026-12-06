@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// En mode photo, les bras du joueur restent le long du corps (pas de bras tendu vers l'objectif).
 @Mixin(PlayerEntityRenderer.class)
 public abstract class CameraArmPoseMixin {
     @Inject(method = "getArmPose", at = @At("HEAD"), cancellable = true)

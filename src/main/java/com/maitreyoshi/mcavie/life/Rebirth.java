@@ -70,41 +70,29 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Mode génération : à sa mort, le joueur choisit un descendant MCA (ou, à défaut, le PNJ adulte le plus proche)
- * et renaît dans son corps : position, apparence, nom, place dans l'arbre, conjoint et enfants.
- * L'ancien personnage reçoit une tombe et une fiche « décédé » dans l'arbre.
- */
 public final class Rebirth {
     public static final Identifier CANDIDATES = MCAVie.id("rebirth_candidates");
     public static final Identifier CHOOSE = MCAVie.id("rebirth_choose");
     public static final Identifier WAKE = MCAVie.id("rebirth_wake");
 
-    /** Le joueur mort garde son inventaire pour sa renaissance (tag conservé dans les données du joueur). */
     public static final String TAG = "mca_vie.rebirth";
 
-    /** Gamerule du mode génération, réglable à la création du monde (désactivée par défaut). */
     public static final GameRules.Key<GameRules.BooleanRule> RULE = GameRules.register("mcaVieGenerationMode",
             GameRules.Category.PLAYER, com.maitreyoshi.mcavie.mixin.BooleanRuleInvoker.mcavie$create(false));
 
     private static final int MAX_CANDIDATES = 5;
-    /** Profondeur de recherche des proches dans l'arbre (liens parent-enfant). */
     private static final int MAX_KIN_DISTANCE = 8;
     private static final int MAX_GENERATIONS = 6;
 
-    /** Corps proposés à chaque joueur mort. */
     private static final Map<UUID, Set<UUID>> OFFERED = new HashMap<>();
-    /** Corps choisi, appliqué à la réapparition. */
+    private static final Map<UUID, com.maitreyoshi.mcavie.village.CivilRegistry.PendingDeath> PENDING_DEATHS = new HashMap<>();
     private static final Map<UUID, UUID> CHOSEN = new HashMap<>();
 
     private record Candidate(VillagerEntityMCA villager, int generation, Long birth) {
     }
 
-    /** Garde chargés les chunks des corps possibles hors de portée (renouvelé tant que le joueur est mort). */
     private static final ChunkTicketType<ChunkPos> TICKET = ChunkTicketType.create("mca_vie_rebirth", Comparator.comparingLong(ChunkPos::toLong), 300);
-    /** Attente maximale du chargement des proches éloignés avant d'envoyer la liste. */
     private static final int SEARCH_TICKS = 100;
-    /** Rayon maximal (en chunks autour du centre) du village chargé pour retrouver un proche. */
     private static final int VILLAGE_CHUNK_RADIUS = 8;
     private static final int MAX_PRELOAD = 24;
     private static final int BODY_WAIT_TICKS = 100;
@@ -122,9 +110,7 @@ public final class Rebirth {
         }
     }
 
-    /** Joueurs morts dont on charge les proches éloignés avant de proposer la liste. */
     private static final Map<UUID, Search> SEARCHING = new HashMap<>();
-    /** Joueur réapparu près d'un corps encore non chargé : corps attendu et ticks restants. */
     private static final Map<UUID, UUID> AWAITING = new HashMap<>();
     private static final Map<UUID, Integer> AWAITING_TICKS = new HashMap<>();
 
@@ -175,15 +161,17 @@ public final class Rebirth {
         if (player.getCommandTags().contains(TAG) || !possible(player)) {
             return;
         }
+        com.maitreyoshi.mcavie.village.CivilRegistry.PendingDeath death = com.maitreyoshi.mcavie.village.CivilRegistry.playerDeath(player);
+        if (death != null) {
+            PENDING_DEATHS.put(player.getUuid(), death);
+        } else {
+            PENDING_DEATHS.remove(player.getUuid());
+        }
         if (search(player, player.getBlockPos())) {
             player.addCommandTag(TAG);
         }
     }
 
-    /**
-     * Charge les chunks des descendants et proches restés loin (position connue du traqueur MCA, toutes dimensions),
-     * puis envoie la liste quand ils sont là. Vrai si une liste est envoyée ou en préparation.
-     */
     private static boolean search(ServerPlayerEntity player, BlockPos deathPos) {
         SEARCHING.remove(player.getUuid());
         Map<ServerWorld, Set<ChunkPos>> chunks = new HashMap<>();
@@ -196,7 +184,6 @@ public final class Rebirth {
         return true;
     }
 
-    /** Descendants d'abord, puis proches par degré : ceux qui ne sont pas chargés mais dont la position est connue. */
     private static Set<UUID> preload(ServerPlayerEntity player, Map<ServerWorld, Set<ChunkPos>> chunks) {
         MinecraftServer server = player.getServer();
         FamilyTree tree = FamilyTree.get(server.getOverworld());
@@ -255,10 +242,6 @@ public final class Rebirth {
         return waiting;
     }
 
-    /**
-     * Où chercher un villageois déchargé : sa dernière position connue (traqueur MCA) et tout son village,
-     * quelle que soit la distance ou la dimension. Faux si on ne sait pas où il est.
-     */
     private static boolean places(MinecraftServer server, UUID id, Map<ServerWorld, Set<ChunkPos>> chunks) {
         boolean found = false;
         GlobalPos pos = VillagerTrackerManager.get(server.getOverworld()).get(id);
@@ -331,7 +314,6 @@ public final class Rebirth {
                 }
                 SEARCHING.remove(entry.getKey());
                 if (!offer(player, search.deathPos)) {
-                    // personne : l'inventaire tombe au lieu de mort, comme sans le mode génération
                     player.removeScoreboardTag(TAG);
                     if (!player.getWorld().getGameRules().getBoolean(GameRules.KEEP_INVENTORY)) {
                         PlayerInventory inventory = player.getInventory();
@@ -345,7 +327,6 @@ public final class Rebirth {
                 }
             }
         }
-        // corps proposés : leurs chunks restent chargés tant que le joueur n'a pas réapparu
         if (server.getTicks() % 20 == 0) {
             for (Map.Entry<UUID, Set<UUID>> entry : OFFERED.entrySet()) {
                 ServerPlayerEntity player = server.getPlayerManager().getPlayer(entry.getKey());
@@ -380,7 +361,6 @@ public final class Rebirth {
         }
     }
 
-    /** Envoie au joueur mort la liste des corps possibles. Faux s'il n'y en a aucun. */
     private static boolean offer(ServerPlayerEntity player, BlockPos deathPos) {
         CHOSEN.remove(player.getUuid());
         List<Candidate> candidates = candidates(player, deathPos);
@@ -431,7 +411,6 @@ public final class Rebirth {
             found.addAll(relatives(player, tree, life, taken));
         }
         if (found.isEmpty() && RebirthConfig.get().fallbackNearest) {
-            // ni descendant ni proche : des villageois adultes des environs, au hasard parmi les plus proches
             ServerWorld world = player.getServerWorld();
             double radius = RebirthConfig.get().nearestRadius;
             Vec3d center = Vec3d.ofCenter(deathPos);
@@ -456,10 +435,6 @@ public final class Rebirth {
         return found.size() > MAX_CANDIDATES ? found.subList(0, MAX_CANDIDATES) : found;
     }
 
-    /**
-     * Sans descendant : les parents vivants les plus proches dans l'arbre (frères et sœurs, neveux, parents, cousins…),
-     * par distance en liens parent-enfant ; 5 au hasard parmi les plus proches.
-     */
     private static List<Candidate> relatives(ServerPlayerEntity player, FamilyTree tree, LifeRegistry life, Set<UUID> taken) {
         MinecraftServer server = player.getServer();
         Map<UUID, Integer> distance = new HashMap<>();
@@ -494,7 +469,6 @@ public final class Rebirth {
         if (kin.size() <= MAX_CANDIDATES) {
             return kin;
         }
-        // tous ceux du degré du 5e plus proche, puis tirage au sort
         int limit = kin.get(MAX_CANDIDATES - 1).generation();
         List<Candidate> pool = new ArrayList<>(kin.stream().filter(c -> c.generation() >= limit).toList());
         List<Candidate> closer = new ArrayList<>(kin.stream().filter(c -> c.generation() > limit).toList());
@@ -519,7 +493,6 @@ public final class Rebirth {
         if (!villager.isAlive() || villager.isRemoved() || villager.isHostile() || taken.contains(villager.getUuid())) {
             return false;
         }
-        // descendants : tout âge sauf les bébés (option allowMinors) ; inconnus : adultes seulement
         AgeState age = villager.getAgeState();
         boolean young = descendant && RebirthConfig.get().allowMinors && age != AgeState.BABY && age != AgeState.UNASSIGNED;
         if (age != AgeState.ADULT && !young) {
@@ -528,7 +501,6 @@ public final class Rebirth {
         if (VillageJustice.isImprisoned(villager)) {
             return false;
         }
-        // Pas le conjoint du joueur, ni le conjoint d'un autre joueur.
         UUID partner = tree.getOrEmpty(villager.getUuid()).map(FamilyTreeNode::partner).orElse(null);
         if (FamilyTreeNode.isValid(partner)) {
             if (partner.equals(player.getUuid())) {
@@ -550,7 +522,6 @@ public final class Rebirth {
             CHOSEN.remove(player.getUuid());
             return;
         }
-        // multijoueur : un corps déjà choisi par un autre joueur mort est remplacé par le suivant de la liste
         CHOSEN.remove(player.getUuid());
         Set<UUID> taken = new HashSet<>(CHOSEN.values());
         if (taken.contains(choice)) {
@@ -565,10 +536,6 @@ public final class Rebirth {
         CHOSEN.put(player.getUuid(), choice);
     }
 
-    /**
-     * Appelé à la copie du joueur mort vers le nouveau joueur : l'inventaire suit vers la renaissance,
-     * sinon il tombe au lieu de mort comme d'habitude.
-     */
     public static void onCopy(ServerPlayerEntity newPlayer, ServerPlayerEntity oldPlayer, boolean alive) {
         if (alive || !oldPlayer.getCommandTags().contains(TAG)) {
             return;
@@ -597,19 +564,21 @@ public final class Rebirth {
         OFFERED.remove(pid);
         SEARCHING.remove(pid);
         UUID target = CHOSEN.remove(pid);
+        com.maitreyoshi.mcavie.village.CivilRegistry.PendingDeath death = PENDING_DEATHS.remove(pid);
         if (target == null) {
             return;
+        }
+        if (death != null) {
+            death.commit();
         }
         MinecraftServer server = player.getServer();
         VillagerEntityMCA villager = loaded(server, target);
         if (villager == null) {
-            // corps déchargé entre-temps : le joueur va à sa dernière position connue et on attend qu'il se charge
             GlobalPos pos = VillagerTrackerManager.get(server.getOverworld()).get(target);
             ServerWorld world = pos == null ? null : server.getWorld(pos.getDimension());
             BlockPos at = pos == null ? null : pos.getPos();
             VillageAt home = villageOf(server, target);
             if (world == null && home != null) {
-                // position inconnue : au centre de son village
                 world = home.world();
                 at = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(home.village().getCenter()));
             }
@@ -654,7 +623,6 @@ public final class Rebirth {
         PlayerSaveData data = PlayerSaveData.get(player);
         SurnameRegistry surnames = SurnameRegistry.get(server);
 
-        // 1. Le joueur prend la place du corps.
         player.teleport(bodyWorld, villager.getX(), villager.getY(), villager.getZ(), villager.getHeadYaw(), 0);
         for (int i = 0; i < villager.getInventory().size(); i++) {
             ItemStack stack = villager.getInventory().removeStack(i);
@@ -670,7 +638,6 @@ public final class Rebirth {
             }
         }
 
-        // 2. L'ancien personnage : deuil de la famille, fiche archivée, tombe.
         NbtCompound oldLook = data.isEntityDataSet() && data.getEntityData() != null ? data.getEntityData().copy() : null;
         FamilyTreeNode self = tree.getOrCreate(player);
         String oldName = self.getName();
@@ -699,7 +666,6 @@ public final class Rebirth {
         mother.ifPresent(archive::setMother);
         moveChildren(tree, self, archive);
         if (FamilyTreeNode.isValid(self.partner())) {
-            // conjoint hors de portée : veuvage directement dans l'arbre
             tree.getOrEmpty(self.partner()).ifPresent(spouse -> spouse.updatePartner(null, RelationshipState.WIDOW));
             self.updatePartner(null, RelationshipState.SINGLE);
         }
@@ -709,14 +675,12 @@ public final class Rebirth {
         if (oldSurname != null) {
             surnames.set(aid, oldSurname);
         }
-        // dates de l'ancienne vie : naissance du joueur (âge par défaut s'il n'en a jamais choisi), mort aujourd'hui
         PlayerAges.ensureBirth(player);
         PlayerAges.copyBirth(server, pid, aid);
         LifeRegistry.get(server).recordDeath(aid, com.maitreyoshi.mcavie.calendar.WorldCalendar.now(deathWorld).dayIndex(),
                 com.maitreyoshi.mcavie.calendar.WorldCalendar.exactCalendarDay(deathWorld));
         bury(deathWorld, deathPos, aid, oldName, oldGender, oldLook);
 
-        // 3. Le joueur reprend la fiche du corps : parents, enfants, conjoint.
         FamilyTreeNode body = tree.getOrCreate(villager);
         Optional<FamilyTreeNode> bodyFather = tree.getOrEmpty(body.father());
         Optional<FamilyTreeNode> bodyMother = tree.getOrEmpty(body.mother());
@@ -737,7 +701,6 @@ public final class Rebirth {
         tree.remove(did);
         tree.markDirty();
 
-        // 4. Apparence et nom du corps.
         NbtCompound look = appearance(villager);
         String bodyName = look.getString("villagerName");
         if (bodyName.isBlank()) {
@@ -756,7 +719,6 @@ public final class Rebirth {
         String surname = surnames.get(pid);
         SurnameNetwork.sendOwnSurname(player, surname == null ? "" : surname);
 
-        // le joueur a désormais l'âge du corps
         int bodyYears = Aging.years(villager);
         if (LifeRegistry.get(server).getBirthDay(did) != null) {
             PlayerAges.copyBirth(server, did, pid);
@@ -764,7 +726,6 @@ public final class Rebirth {
             PlayerAges.setAge(player, bodyYears);
         }
 
-        // 5. Le PNJ disparaît sans mourir.
         villager.getResidency().getHomeVillage().ifPresent(v -> v.removeResident(villager));
         BedClaims.release(server, did);
         VillagerTrackerManager.get(server.getOverworld()).remove(did);
@@ -777,7 +738,6 @@ public final class Rebirth {
         buf.writeString(bodyName);
         buf.writeBoolean(RebirthConfig.get().wakeUpCinematic);
         buf.writeBoolean(body.gender() == Gender.FEMALE);
-        // titre de chapitre : génération, nom complet, âge
         buf.writeVarInt(LifeRegistry.get(server).nextGeneration(pid));
         String shownSurname = bodySurname == null || bodySurname.isBlank() ? "" : SurnameText.display(bodySurname, body.gender());
         buf.writeString(SurnameText.withSurname(SurnameText.firstName(bodyName, shownSurname), shownSurname));
@@ -801,7 +761,6 @@ public final class Rebirth {
         tree.markDirty();
     }
 
-    /** Tombe de l'ancien personnage : un PNJ à son image, ressuscitable comme les autres. */
     private static void bury(ServerWorld world, BlockPos deathPos, UUID id, String name, Gender gender, @Nullable NbtCompound look) {
         VillagerEntityMCA body = (gender == Gender.FEMALE ? EntitiesMCA.FEMALE_VILLAGER : EntitiesMCA.MALE_VILLAGER).get().create(world);
         if (body == null) {

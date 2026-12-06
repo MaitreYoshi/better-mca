@@ -19,7 +19,6 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-/** Rides et barbe grise des joueurs âgés (apparence MCA), comme AgingLayer pour les villageois. */
 public class PlayerAgingLayer extends VillagerLayer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
     private static final Identifier LIGHT_MALE = texture("wrinkles_light_male");
     private static final Identifier STRONG_MALE = texture("wrinkles_strong_male");

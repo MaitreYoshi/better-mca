@@ -7,7 +7,6 @@ sourceSets {
         java {
             srcDirs = ['../../src/main/java']
             exclude 'com/maitreyoshi/mcavie/fabric/**'
-            exclude 'com/maitreyoshi/mcavie/selftest/**'
         }
         resources {
             srcDirs = ['../../src/main/resources']

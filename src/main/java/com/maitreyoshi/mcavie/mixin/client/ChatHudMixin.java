@@ -22,7 +22,6 @@ public abstract class ChatHudMixin {
         return end;
     }
 
-    // Remonte le chat au-dessus de la barre d'armure (rendu, survol et clics restent alignés).
     @ModifyConstant(method = "render", constant = @Constant(intValue = 40))
     private int mcavie$raiseChat(int bottom) {
         return bottom + ChatHeads.CHAT_RAISE;

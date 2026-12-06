@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Côté client du mode génération : choix du corps à la réapparition, puis cinématique de réveil. */
 public final class RebirthClient {
     public record Candidate(UUID id, String name, int generation, int years, boolean female, NbtCompound look) {
     }
@@ -33,7 +32,6 @@ public final class RebirthClient {
     private static List<Candidate> pending;
     private static boolean chosen;
 
-    // Cinématique de réveil
     private static final int LENGTH = 250;
     private static int wakeTick = -1;
     private static String bodyName = "";
@@ -107,7 +105,6 @@ public final class RebirthClient {
                     return;
                 }
                 generationMode = active;
-                // écran Destin déjà ouvert à la connexion : il se redessine avec ou sans la case Âge
                 if (client.currentScreen instanceof net.conczin.mca.client.gui.DestinyScreen screen) {
                     screen.resize(client, client.getWindow().getScaledWidth(), client.getWindow().getScaledHeight());
                 }
@@ -125,7 +122,6 @@ public final class RebirthClient {
     }
 
     private static boolean finalSleep;
-    /** Demande d'âge en attente : ouverte dès qu'aucun autre écran n'est affiché. */
     private static boolean askAge;
 
     private static boolean generationMode;
@@ -147,7 +143,6 @@ public final class RebirthClient {
         ClientPlayNetworking.send(com.maitreyoshi.mcavie.life.PlayerAges.FINAL_SLEEP, com.maitreyoshi.mcavie.compat.PacketByteBufs.create());
     }
 
-    /** Remplace le clic sur « Réapparaître » quand un choix de corps est possible. */
     public static boolean interceptRespawn() {
         MinecraftClient client = MinecraftClient.getInstance();
         if (pending == null || chosen) {
@@ -161,7 +156,6 @@ public final class RebirthClient {
         chosen = true;
     }
 
-    // ---- cinématique ----
 
     public static boolean active() {
         return wakeTick >= 0;
@@ -243,12 +237,10 @@ public final class RebirthClient {
         client.getSoundManager().play(PositionedSoundInstance.master(sound, pitch, volume));
     }
 
-    /** Passe de a à b entre t0 et t1, en douceur. */
     private static float ease(float t, float t0, float t1, float a, float b) {
         return MathHelper.lerp(smooth((t - t0) / (t1 - t0)), a, b);
     }
 
-    /** Tête légèrement baissée, puis vers les mains, puis on la relève. */
     private static float pitchAt(float t) {
         if (t < 110) {
             return 22;
@@ -262,7 +254,6 @@ public final class RebirthClient {
         return ease(t, 218, 245, 44, 4);
     }
 
-    /** Regard : main droite, main gauche, encore la droite, puis les deux (centre). */
     private static float yawAt(float t) {
         if (t < 132) {
             return 0;
@@ -290,12 +281,10 @@ public final class RebirthClient {
 
     private static final float LOOK = 20;
 
-    /** Décalage du regard (-1 gauche, 1 droite), pour que les mains restent en place pendant qu'on tourne la tête. */
     public static float lookShift(float tickDelta) {
         return yawAt(wakeTick + tickDelta) / LOOK;
     }
 
-    /** Ouverture des yeux : 0 = fermés, 1 = grands ouverts. Clignements avant le réveil complet. */
     static float openness(float t) {
         if (t < 36) {
             return 0;
@@ -321,7 +310,6 @@ public final class RebirthClient {
         return 1;
     }
 
-    /** Mains sorties devant soi : 0 = rangées hors champ, 1 = devant les yeux. */
     public static float armsRaised(float tickDelta) {
         float t = wakeTick + tickDelta;
         if (t < 108) {
@@ -341,7 +329,6 @@ public final class RebirthClient {
         return x * x * (3 - 2 * x);
     }
 
-    /** Paupières, voile sombre et nom du corps, en un seul tracé. Remplace le HUD pendant la cinématique. */
     public static void render(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         int w = context.getScaledWindowWidth();
@@ -357,7 +344,6 @@ public final class RebirthClient {
             quad(vc, m, 0, 0, w, h, c, c);
         }
 
-        // paupières en amande : plus fermées sur les côtés, bord adouci
         float half = h / 2f;
         float strip = 3;
         float soft = Math.max(4, 18 * (1 - open * 0.6f));
@@ -390,7 +376,6 @@ public final class RebirthClient {
         renderChapter(context, tickDelta);
     }
 
-    // ---- titre de chapitre ----
 
     private static final int CHAPTER_START = 215;
     private static final int CHAPTER_LENGTH = 150;
@@ -398,7 +383,6 @@ public final class RebirthClient {
     private static Text chapter;
     private static int chapterTick = -1;
 
-    /** « Génération N · Prénom NOM, X ans », discret, qui apparaît puis s'efface. */
     public static void renderChapter(DrawContext context, float tickDelta) {
         if (chapterTick < 0 || chapter == null) {
             return;
@@ -413,7 +397,6 @@ public final class RebirthClient {
         int w = context.getScaledWindowWidth();
         int y = context.getScaledWindowHeight() / 3;
         int textW = client.textRenderer.getWidth(chapter);
-        // filet doré qui s'étire sous le titre
         int line = (int) ((textW / 2 + 12) * smooth(t / 40f));
         context.fill(w / 2 - line, y + 12, w / 2 + line, y + 13, ((a * 2 / 3) << 24) | 0xC8A870);
         context.drawCenteredTextWithShadow(client.textRenderer, chapter, w / 2, y, (a << 24) | 0xF0E0C0);

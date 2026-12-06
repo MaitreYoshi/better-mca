@@ -9,6 +9,9 @@ import java.util.UUID;
 
 @Mixin(value = Village.class, remap = false)
 public interface VillageAccessor {
+    @Accessor("box")
+    void mcavie$setBox(net.conczin.mca.util.BlockBoxExtended box);
+
     @Accessor("residentHomes")
     Map<UUID, Long> mcavie$getResidentHomes();
 }

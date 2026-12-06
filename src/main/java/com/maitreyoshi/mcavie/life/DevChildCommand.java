@@ -25,11 +25,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Commandes de dev (client de dev seulement) pour tester les familles sans attendre les grossesses :
- * /devchild [nombre] [âge] : enfants du joueur (et de son conjoint s'il en a un)
- * /devchild grand [nombre] [âge] : petits-enfants, via un enfant adulte du joueur (créé si besoin)
- */
 public final class DevChildCommand {
     private DevChildCommand() {
     }

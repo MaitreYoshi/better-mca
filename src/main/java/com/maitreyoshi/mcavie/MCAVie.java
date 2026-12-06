@@ -71,7 +71,6 @@ public final class MCAVie {
     private static void registerCommand() {
         CommandRegistrationEvent.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 CommandManager.literal("surname")
-                        // Pas de requires() : sinon « fill » serait pris comme nom de famille par un non-opérateur.
                         .then(CommandManager.literal("fill")
                                 .executes(ctx -> {
                                     if (!ctx.getSource().hasPermissionLevel(2)) {

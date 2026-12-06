@@ -192,7 +192,6 @@ public class TreeScreen extends Screen {
         return Text.translatable(PhoneSettings.treeRelations() ? "tree.mca_vie.relations.on" : "tree.mca_vie.relations.off");
     }
 
-    /** Affiche ou cache les liens de parenté jaunes, puis recalcule les cartes sans bouger la caméra. */
     private void toggleRelations() {
         PhoneSettings.treeYellow = !PhoneSettings.treeYellow;
         PhoneSettings.save();
@@ -1083,12 +1082,15 @@ public class TreeScreen extends Screen {
                 add(Text.translatable("tree.mca_vie.resurrected." + g, TreeTexts.calendarDate(lives.get(i + 1))), 0xB48CFF);
             }
             if (birth != null && !dead) {
-                add(Text.translatable("tree.mca_vie.details.age", TreeTexts.age(TreeTexts.liveAge(person.exactBirth(), birth, today))), 0xFFFFFF);
+                add(Text.translatable("tree.mca_vie.details.age", TreeTexts.age(TreeTexts.liveAge(person.ageBirth(), birth, today))), 0xFFFFFF);
+            }
+            if (birth != null && person.ageBoost() > 0) {
+                add(Text.translatable("tree.mca_vie.details.golden_apple." + g), 0xE8C547);
             }
             if (death != null) {
                 if (birth != null) {
                     add(Text.translatable("tree.mca_vie.died_age." + g, TreeTexts.date(person.exactDeath(), death),
-                            TreeTexts.age(person.exactDeath() != null ? TreeTexts.ageBetween(person.exactBirth(), birth, person.exactDeath())
+                            TreeTexts.age(person.exactDeath() != null ? TreeTexts.ageBetween(person.ageBirth(), birth, person.exactDeath())
                                     : LifeCycle.ageInYears(birth, death))), 0xC0C0C0);
                 } else {
                     add(Text.translatable("tree.mca_vie.died." + g, TreeTexts.date(person.exactDeath(), death)), 0xC0C0C0);

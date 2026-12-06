@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.UUID;
 
 public final class GhostAltarClient {
-    // cadre de la photo dans le modèle (pixels), face avant au nord
     private static final float X0 = 6, X1 = 10, Y0 = 7, Y1 = 12.5f, Z = 14.4f;
 
     private GhostAltarClient() {
@@ -77,7 +76,6 @@ public final class GhostAltarClient {
             Matrix4f m = matrices.peek().getPositionMatrix();
             VertexConsumer buffer = consumers.getBuffer(RenderLayer.getText(picture.texture()));
             float z = Z / 16;
-            // vu depuis le nord, la gauche de l'image est du côté x+
             vertex(buffer, m, X1 / 16, Y1 / 16, z, u0, v0, light);
             vertex(buffer, m, X1 / 16, Y0 / 16, z, u0, v1, light);
             vertex(buffer, m, X0 / 16, Y0 / 16, z, u1, v1, light);

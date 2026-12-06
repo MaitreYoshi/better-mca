@@ -180,8 +180,6 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
         size = interior;
         self.setLastScan(world.getTime());
         if (!world.isClient) {
-            // Départs : cases couvertes hors du pourtour (un avant-toit dessiné dans la forme reste « dehors »),
-            // la plus proche du centre d'abord ; le pourtour seulement s'il n'y a rien d'autre.
             List<BlockPos> start = seeds.isEmpty() ? borderSeeds : seeds;
             double cx = (minX + maxX) / 2.0, cz = (minZ + maxZ) / 2.0;
             start.sort(java.util.Comparator.comparingDouble(b -> (b.getX() - cx) * (b.getX() - cx) + (b.getZ() - cz) * (b.getZ() - cz)));

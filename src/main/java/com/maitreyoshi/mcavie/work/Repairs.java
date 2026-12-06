@@ -19,7 +19,6 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.TridentItem;
 import org.jetbrains.annotations.Nullable;
 
-// réparations du forgeron : chaque objet coûte autant de matériau qu'il en faut pour le fabriquer
 public final class Repairs {
     private Repairs() {
     }
@@ -66,7 +65,6 @@ public final class Repairs {
         return stack.getItem().canRepair(stack, new ItemStack(Items.NETHERITE_INGOT));
     }
 
-    // matériau de réparation vanilla (lingot, diamant, planches…) ; à défaut une matière proche
     @Nullable
     private static Item fallback(ItemStack stack) {
         Item item = stack.getItem();
@@ -85,7 +83,6 @@ public final class Repairs {
         return null;
     }
 
-    /** Ce que coûte la réparation avec ce qu'il y a dans la forge, ou null si la forge n'a pas de quoi. */
     @Nullable
     public static Cost costIn(ItemStack damaged, @Nullable Inventory forge) {
         if (forge == null || !isDamaged(damaged)) {

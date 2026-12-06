@@ -18,7 +18,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 
-/** Mode génération : le joueur sans âge choisit le sien (sa date de naissance en découle), avec un aperçu de son corps à cet âge. */
 public class AgeScreen extends Screen {
     private static final int START_AGE = PlayerAges.DEFAULT_AGE;
 
@@ -78,7 +77,6 @@ public class AgeScreen extends Screen {
         }
     }
 
-    /** Copie de l'apparence MCA du joueur, pour ne pas toucher à son vrai modèle. */
     @Nullable
     private VillagerEntityMCA preview() {
         if (!previewTried && client != null && client.player != null && client.world != null) {
@@ -116,7 +114,6 @@ public class AgeScreen extends Screen {
             ((AgeHolder) body).mcavie$setAgeYears(years);
             body.calculateDimensions();
         } catch (RuntimeException ignored) {
-            // aperçu figé à l'âge précédent
         }
     }
 
@@ -162,7 +159,6 @@ public class AgeScreen extends Screen {
             try {
                 InventoryScreen.drawEntity(context, width / 2, feet, size, width / 2f - mouseX, feet - size * 1.6f - mouseY, body);
             } catch (RuntimeException ignored) {
-                // rendu MCA impossible : pas d'aperçu
             }
         }
         super.render(context, mouseX, mouseY, delta);

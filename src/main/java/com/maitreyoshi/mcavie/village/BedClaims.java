@@ -39,12 +39,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Lits attribués. Le bouton MCA « Attribuer un lit » (sethome) ne choisit plus de lit au hasard autour du joueur :
- * il demande au joueur de cliquer sur le lit voulu (comme le poste de travail). Le lit appartient alors au PNJ
- * jusqu'à ce qu'il soit cassé (ou que le PNJ meure) : sa réservation est maintenue, aucun autre PNJ ne le garde
- * en mémoire et aucun joueur ne peut y dormir. Un PNJ ne possède qu'un lit à la fois.
- */
 public final class BedClaims {
     private static final int CHECK_INTERVAL = 100;
     private static final int PICK_TICKS = 600;
@@ -76,12 +70,10 @@ public final class BedClaims {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING.clear());
     }
 
-    /** Libère le lit d'un PNJ retiré sans mourir (renaissance d'un joueur). */
     public static void release(MinecraftServer server, UUID villager) {
         Registry.get(server).release(villager);
     }
 
-    /** Remplace Residency.setHome de MCA : attend le clic sur le lit. */
     public static void setHome(VillagerEntityMCA villager, ServerPlayerEntity player) {
         if (!villager.requiresHome()) {
             villager.sendChatMessage(player, "interaction.sethome.temporary");
@@ -154,7 +146,6 @@ public final class BedClaims {
             villager.sendChatMessage(player, "interaction.sethome.bedfail");
             return;
         }
-        // ancien lit rendu, lit visé repris aux PNJ qui l'avaient en mémoire (leur réservation passe au nouveau propriétaire)
         GlobalPos current = villager.getBrain().getOptionalMemory(MemoryModuleType.HOME).orElse(null);
         if (current != null && !current.equals(target)) {
             villager.releaseTicketFor(MemoryModuleType.HOME);
@@ -172,7 +163,6 @@ public final class BedClaims {
         villager.sendChatMessage(player, "interaction.sethome.success");
     }
 
-    /** Lits cassés oubliés, propriétaires rétablis, un lit = un PNJ, réservations maintenues. */
     private static void tick(ServerWorld world) {
         boolean full = world.getTime() % CHECK_INTERVAL == 0;
         if (!full && DIRTY.isEmpty()) {
@@ -215,7 +205,6 @@ public final class BedClaims {
                 continue;
             }
             if (owner != null && owner.getBrain().getOptionalMemory(MemoryModuleType.HOME).filter(bed::equals).isEmpty()) {
-                // MCA lui a fait oublier son lit : on le lui rend
                 owner.getBrain().remember(MemoryModuleType.HOME, bed);
                 owner.getBrain().remember(MemoryModuleTypeMCA.FORCED_HOME.get(), true);
                 byBed.computeIfAbsent(bed, k -> new ArrayList<>()).add(owner);
@@ -256,7 +245,6 @@ public final class BedClaims {
         }
     }
 
-    /** byBed : index des lits déjà calculé au contrôle complet (null = parcourir les entités). */
     private static void playerBed(ServerWorld world, Registry registry, PointOfInterestStorage poi, ServerPlayerEntity player,
                                   Map<GlobalPos, List<VillagerEntityMCA>> byBed) {
         {
@@ -297,11 +285,9 @@ public final class BedClaims {
 
     private static boolean forced(VillagerEntityMCA villager) {
         Optional<Boolean> forced = villager.getBrain().getOptionalMemory(MemoryModuleTypeMCA.FORCED_HOME.get());
-        //noinspection OptionalAssignedToNull
         return forced != null && forced.isPresent();
     }
 
-    /** Oublie le lit sans rendre sa réservation (elle appartient au PNJ qui le garde). */
     private static void evict(VillagerEntityMCA villager) {
         villager.getBrain().forget(MemoryModuleType.HOME);
         villager.getBrain().forget(MemoryModuleTypeMCA.FORCED_HOME.get());
@@ -327,7 +313,6 @@ public final class BedClaims {
         return state.getBlock() instanceof BedBlock && state.get(BedBlock.PART) == BedPart.HEAD;
     }
 
-    /** Rend la réservation seulement si le POI de lit existe encore (lit cassé : "POI never registered"). */
     private static void releaseSafely(PointOfInterestStorage poi, BlockPos pos) {
         if (poi.getType(pos).filter(e -> e.matchesKey(PointOfInterestTypes.HOME)).isEmpty()) {
             return;
@@ -335,7 +320,6 @@ public final class BedClaims {
         try {
             poi.releaseTicket(pos);
         } catch (IllegalStateException ignored) {
-            // POI disparu entre-temps : rien à rendre
         }
     }
 
@@ -351,7 +335,6 @@ public final class BedClaims {
     private record Claim(UUID villager, String name) {
     }
 
-    /** Lits attribués, sauvegardés avec le monde. */
     private static final class Registry extends PersistentState {
         private static final String DATA_ID = "mca_vie_beds";
         private final Map<GlobalPos, Claim> claims = new HashMap<>();

@@ -104,7 +104,6 @@ public class LumberjackTask extends AbstractJobTask {
         chopTicks = 0;
     }
 
-    // il ne coupe qu'avec une hache rangée dans son billot, qui s'use à chaque bûche
     @Override
     @org.jetbrains.annotations.Nullable
     protected com.maitreyoshi.mcavie.work.WorkStatus idleStatus(ServerWorld world, VillagerEntityMCA villager) {
@@ -201,7 +200,6 @@ public class LumberjackTask extends AbstractJobTask {
         chopTicks = 0;
     }
 
-    // pousses et bâtons tombés des feuilles : il les ramasse et replante les pousses là où elles sont tombées
     private static boolean isLitter(ItemStack stack) {
         return stack.isIn(ItemTags.SAPLINGS) || stack.isOf(Items.STICK);
     }
@@ -248,7 +246,6 @@ public class LumberjackTask extends AbstractJobTask {
         pickup = findPickup(world, villager);
     }
 
-    // laisse de la place entre les arbres : rien de ligneux ni de pousse à moins de 2 blocs
     private static boolean canPlantAt(ServerWorld world, BlockPos pos) {
         if (!world.getBlockState(pos).isAir() || !mayAlter(world, pos) || !isSoil(world.getBlockState(pos.down()))) {
             return false;
@@ -492,7 +489,6 @@ public class LumberjackTask extends AbstractJobTask {
         return false;
     }
 
-    // casse aussi le feuillage de l'arbre abattu : pousses, bâtons et pommes vont dans son sac
     private void clearLeaves(ServerWorld world, VillagerEntityMCA villager, Set<BlockPos> logs) {
         Set<BlockPos> leaves = new HashSet<>();
         for (BlockPos log : logs) {
@@ -516,7 +512,6 @@ public class LumberjackTask extends AbstractJobTask {
         }
     }
 
-    // ne touche pas aux feuilles d'un arbre voisin encore debout
     private static boolean nearStandingLog(ServerWorld world, BlockPos leaf) {
         for (BlockPos near : BlockPos.iterate(leaf.add(-2, -2, -2), leaf.add(2, 2, 2))) {
             if (isLoaded(world, near) && isLog(world.getBlockState(near))) {

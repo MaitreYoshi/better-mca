@@ -103,7 +103,6 @@ public final class AgingClient {
         return villager.getOffHandStack().isEmpty() ? main.getOpposite() : null;
     }
 
-    /** Dos voûté et bras de la canne d'un joueur âgé (apparence MCA). */
     public static void posePlayer(net.minecraft.client.render.entity.model.PlayerEntityModel<?> model, net.minecraft.entity.player.PlayerEntity player) {
         if (!(net.conczin.mca.client.model.CommonVillagerModel.getVillager(player) instanceof VillagerEntityMCA look) || Aging.years(look) < 0) {
             return;

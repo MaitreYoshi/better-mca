@@ -103,7 +103,6 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
         addDrawableChild(new ButtonWidget(x + DATA_WIDTH / 3 * 2 + 1, nameY + ROW_HEIGHT - 1, DATA_WIDTH / 3 - 2, 20,
                 Text.translatable("gui.button.random"), b -> MCAVieClient.requestRandomSurname()));
 
-        // âge du personnage (mode génération seulement) : la date de naissance en découle ; jeune, il a l'apparence d'un enfant
         TextFieldWidget age = new TextFieldWidget(textRenderer, x + DATA_WIDTH / 2 + 1, nameY + ROW_HEIGHT, DATA_WIDTH / 3 * 2 - DATA_WIDTH / 2 - 2, 18, Text.translatable("gui.mca_vie.player_age"));
         age.setMaxLength(3);
         age.setPlaceholder(Text.translatable("gui.mca_vie.player_age"));
@@ -135,7 +134,6 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
                 MCAVieClient.sendAge(years);
             }
         } catch (NumberFormatException ignored) {
-            // champ vide ou trop long
         }
     }
 

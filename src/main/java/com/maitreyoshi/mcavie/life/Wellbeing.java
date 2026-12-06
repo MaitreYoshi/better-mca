@@ -45,6 +45,7 @@ public final class Wellbeing {
     public static final float DAILY_RETURN = 1;
 
     public static final int MAX_AGE = 120;
+    private static final double VISIT_DISTANCE = 6;
     private static final double GOMPERTZ_B = 0.11;
     private static final double GOMPERTZ_M = 90;
     private static final double SICK_DEATH_BASE = 0.0002;
@@ -84,7 +85,8 @@ public final class Wellbeing {
             }
         }
 
-        if (villager.isSleeping() && record.lastSleptNight != night) {
+        boolean baby = AgeState.byCurrentAge(villager.getBreedingAge()) == AgeState.BABY;
+        if ((villager.isSleeping() || baby && world.isNight()) && record.lastSleptNight != night) {
             record.lastSleptNight = night;
             record.addHappiness(SLEPT);
         }
@@ -107,6 +109,11 @@ public final class Wellbeing {
                 record.lastSurroundedDay = today;
             }
             if (anyone && Social.isFriendNear(world, villager)) {
+                record.lastFriendDay = today;
+            }
+            if (baby && hasVisitor(world, villager)) {
+                record.lastCompanyDay = today;
+                record.lastSurroundedDay = today;
                 record.lastFriendDay = today;
             }
         }
@@ -172,6 +179,15 @@ public final class Wellbeing {
             registry.markDirty();
         }
         syncIfChanged(villager, record);
+    }
+
+    private static boolean hasVisitor(ServerWorld world, VillagerEntityMCA baby) {
+        double max = VISIT_DISTANCE * VISIT_DISTANCE;
+        if (!world.getEntitiesByClass(VillagerEntityMCA.class, baby.getBoundingBox().expand(VISIT_DISTANCE),
+                v -> v != baby && v.isAlive() && v.squaredDistanceTo(baby) <= max).isEmpty()) {
+            return true;
+        }
+        return world.getPlayers().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && p.squaredDistanceTo(baby) <= max);
     }
 
     private static Object[] state(Record record) {

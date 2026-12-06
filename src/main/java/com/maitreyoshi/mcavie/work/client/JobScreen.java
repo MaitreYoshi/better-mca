@@ -57,7 +57,6 @@ public class JobScreen extends Screen {
     @Nullable
     private Text refusal;
     private int refusalTicks;
-    // 2 s affiché puis 1 s de fondu
     private static final int REFUSAL_TICKS = 60;
     private static final int REFUSAL_FADE = 20;
 

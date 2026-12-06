@@ -214,14 +214,12 @@ final class PathSearch {
             } else if (headroom && support(nx, y, nz) && passable(nx, y + 1, nz) && passable(nx, y + 2, nz)) {
                 add(node, nx, y + 1, nz, 1.5);
             }
-            // entrer de côté dans un puits d'échelle (même hauteur, ou puits qui commence dans le plancher)
             if (shaft(nx, y, nz) && passable(nx, y + 1, nz)) {
                 add(node, nx, y, nz, 1.5);
             } else if (shaft(nx, y - 1, nz) && passable(nx, y, nz) && passable(nx, y + 1, nz)) {
                 add(node, nx, y - 1, nz, 1.5);
             }
         }
-        // monter / descendre dans un puits (échelle, trappe en bois au-dessus ou au-dessous d'une échelle)
         if (shaft(x, y, z) && passable(x, y + 1, z) && passable(x, y + 2, z)) {
             add(node, x, y + 1, z, 1.5);
         }
@@ -238,7 +236,6 @@ final class PathSearch {
         return state.isIn(BlockTags.TRAPDOORS) && (state.isIn(BlockTags.WOODEN_TRAPDOORS) || state.contains(TrapdoorBlock.OPEN) && state.get(TrapdoorBlock.OPEN));
     }
 
-    /** Case d'un puits : échelle, ou trappe franchissable juste au-dessus ou au-dessous d'une échelle. */
     private boolean shaft(int x, int y, int z) {
         if (y < world.getBottomY() || y >= world.getTopY() || !loaded(x, z)) {
             return false;
@@ -278,7 +275,6 @@ final class PathSearch {
             BlockPos before = cells.get(i - 1);
             boolean inShaft = shaft(p.getX(), p.getY(), p.getZ());
             boolean wasShaft = shaft(before.getX(), before.getY(), before.getZ());
-            // pied et sommet d'un puits d'échelle, et chaque trappe : un point de passage pour la navigation courte
             boolean ladder = (inShaft != wasShaft) || (inShaft && state(p.getX(), p.getY(), p.getZ()).isIn(BlockTags.TRAPDOORS));
             if (ladder) {
                 BlockPos entry = inShaft ? before : p;

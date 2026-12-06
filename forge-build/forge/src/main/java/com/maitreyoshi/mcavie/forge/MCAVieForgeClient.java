@@ -19,12 +19,10 @@ final class MCAVieForgeClient {
 
     static void register(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(MCAVieClient::init));
-        // cet événement passe avant FMLClientSetupEvent : les rendus d'entités déclarés par MCAVieClient.init arrivent trop tard
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(PhoneServer.PHOTO_FRAME, PhotoFrameRenderer::new);
             event.registerEntityRenderer(TombstoneBlocks.GHOST, GhostRenderer::new);
         });
-        // ForgeGui remplace InGameHud.render : CameraHudMixin n'y est jamais appelé, on passe par les événements Forge
         MinecraftForge.EVENT_BUS.addListener((RenderGuiEvent.Pre event) -> {
             if (RebirthClient.active()) {
                 RebirthClient.render(event.getGuiGraphics(), event.getPartialTick());

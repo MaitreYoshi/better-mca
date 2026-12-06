@@ -25,7 +25,6 @@ public class CalendarState extends PersistentState {
             NbtCompound entry = list.getCompound(i);
             double speed = entry.getDouble("speed");
             if (speed > 0) {
-                // anciens mondes : segments en jours entiers ; désormais en ticks pour garder la date exacte au changement de vitesse
                 long game = entry.contains("gameTick") ? entry.getLong("gameTick") : entry.getLong("game") * WorldCalendar.TICKS_PER_DAY;
                 long calendar = entry.contains("calendarTick") ? entry.getLong("calendarTick") : entry.getLong("calendar") * WorldCalendar.TICKS_PER_DAY;
                 state.segments.add(new WorldCalendar.Segment(game, calendar, speed));
@@ -41,7 +40,6 @@ public class CalendarState extends PersistentState {
             NbtCompound entry = new NbtCompound();
             entry.putLong("gameTick", segment.gameStart());
             entry.putLong("calendarTick", segment.calendarStart());
-            // compatibilité si le monde est rouvert avec une version précédente de l'addon
             entry.putLong("game", Math.floorDiv(segment.gameStart(), WorldCalendar.TICKS_PER_DAY));
             entry.putLong("calendar", Math.floorDiv(segment.calendarStart(), WorldCalendar.TICKS_PER_DAY));
             entry.putDouble("speed", segment.speed());

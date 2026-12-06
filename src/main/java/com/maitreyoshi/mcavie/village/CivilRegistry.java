@@ -99,11 +99,40 @@ public final class CivilRegistry {
     }
 
     public static void death(VillagerEntityMCA villager, ServerWorld world) {
-        Long birth = LifeRegistry.get(world.getServer()).getBirthDay(villager.getUuid());
+        Long birth = LifeRegistry.get(world.getServer()).ageBirthDay(villager.getUuid());
         long today = today(world);
         int age = birth == null ? -1 : LifeCycle.ageInYears(birth, today);
         add(village(villager, world), exact(new Entry(DEATH, today, name(villager), "", age),
                 LifeRegistry.get(world.getServer()).exactDeath(villager.getUuid())));
+    }
+
+    public record PendingDeath(Village village, Entry entry) {
+        public void commit() {
+            add(Optional.of(village), entry);
+        }
+    }
+
+    @Nullable
+    public static PendingDeath playerDeath(net.minecraft.server.network.ServerPlayerEntity player) {
+        ServerWorld world = player.getServerWorld();
+        Optional<Village> village = VillageManager.get(world).findVillages(v -> v.hasResident(player.getUuid())).findFirst();
+        if (village.isEmpty()) {
+            village = Village.findNearest(player);
+        }
+        if (village.isEmpty()) {
+            return null;
+        }
+        String name = FamilyTree.get(world).getOrEmpty(player.getUuid()).map(FamilyTreeNode::getName)
+                .filter(n -> n != null && !n.isBlank()).orElse(player.getName().getString());
+        long today = today(world);
+        boolean known = VillageState.of(village.get()).registry.stream()
+                .anyMatch(e -> e.kind() == DEATH && e.name().equals(name) && Math.abs(e.day() - today) <= 30);
+        if (known) {
+            return null;
+        }
+        Long birth = LifeRegistry.get(world.getServer()).getBirthDay(player.getUuid());
+        int age = birth == null ? -1 : LifeCycle.ageInYears(birth, today);
+        return new PendingDeath(village.get(), new Entry(DEATH, today, name, "", age, WorldCalendar.exactCalendarDay(world)));
     }
 
     public static void zombified(VillagerEntityMCA villager, ServerWorld world) {
@@ -122,7 +151,6 @@ public final class CivilRegistry {
         return calendarDay == null ? entry : entry.withExact(calendarDay);
     }
 
-    /** Anciennes entrées : reprend la date exacte de l'arbre (même villageois, même jour de jeu). */
     public static void fillExactDates(ServerWorld world) {
         LifeRegistry life = LifeRegistry.get(world.getServer());
         Map<String, List<UUID>> byName = new HashMap<>();

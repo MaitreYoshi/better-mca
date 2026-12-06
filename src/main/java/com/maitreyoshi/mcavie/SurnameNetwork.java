@@ -74,12 +74,12 @@ public final class SurnameNetwork {
         ServerPlayNetworking.registerGlobalReceiver(BIRTH_DAY_REQUEST, (server, player, handler, buf, responseSender) -> {
             UUID villager = buf.readUuid();
             server.execute(() -> {
-                // jour calendaire exact (comme l'arbre) : le jour de jeu décalait la date jusqu'à un mois en vitesse rapide
                 Long birth = LifeRegistry.get(server).exactBirth(villager);
                 if (birth != null) {
                     PacketByteBuf out = PacketByteBufs.create();
                     out.writeUuid(villager);
                     out.writeLong(birth);
+                    out.writeLong(LifeRegistry.get(server).ageBoost(villager));
                     ServerPlayNetworking.send(player, BIRTH_DAY_RESULT, out);
                 }
             });

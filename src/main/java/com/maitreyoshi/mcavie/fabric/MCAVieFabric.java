@@ -8,9 +8,6 @@ public final class MCAVieFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         WorldCalendar.TIME_SPEED = new FabricTimeSpeedRule();
-        MCAVie.init();
-        if (com.maitreyoshi.mcavie.selftest.SelfTest.enabled()) {
-            com.maitreyoshi.mcavie.selftest.SelfTest.register();
-        }
+        MCAVie.init();
     }
 }

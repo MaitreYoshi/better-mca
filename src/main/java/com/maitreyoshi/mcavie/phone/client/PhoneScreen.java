@@ -1,4 +1,4 @@
-package com.maitreyoshi.mcavie.phone.client;
+ package com.maitreyoshi.mcavie.phone.client;
 
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.maitreyoshi.mcavie.calendar.WorldCalendar.CalendarDate;
@@ -158,7 +158,6 @@ public class PhoneScreen extends Screen {
     private boolean confirmFire;
     private List<EmployeeChat.Line> employeeChat = List.of();
     private boolean employeeChatLoaded;
-    // réponse du PNJ retenue quelques instants pendant qu'il « écrit »
     private boolean awaitingReply;
     private List<EmployeeChat.Line> pendingChat;
     private long revealTick;
@@ -263,7 +262,6 @@ public class PhoneScreen extends Screen {
         context.enableScissor(Math.round(x1 * s), Math.round(y1 * s), Math.round(x2 * s), Math.round(y2 * s));
     }
 
-    // Ombre seulement pour les textes clairs : en theme clair, l'ombre noire sous un texte fonce le rend illisible.
     private static boolean shadow(int color) {
         int r = (color >> 16) & 0xFF;
         int g = (color >> 8) & 0xFF;
@@ -752,7 +750,6 @@ public class PhoneScreen extends Screen {
         float cx = sx + sw / 2f;
         float cy = (top + bottom) / 2f;
         int size = PhoneMap.size();
-        // Carte orientee : le regard du joueur pointe vers le haut de l'ecran.
         mapAngle = PhoneSettings.mapRotate ? MathHelper.wrapDegrees(MathHelper.lerp(tickDelta, client.player.prevYaw, client.player.getYaw()) + 180f) : 0f;
         scissor(context, sx, top, sx + sw, bottom);
         context.getMatrices().push();
@@ -2173,7 +2170,6 @@ public class PhoneScreen extends Screen {
         clampScroll(by + 24, bottom);
     }
 
-    // tête du PNJ (entité du monde ou reconstruite depuis son apparence), sinon pastille avec l'initiale
     private void drawEmployeeHead(DrawContext context, PhoneEmployees.Employee e, int x, int y, int box) {
         LivingEntity look = EmployeeLooks.get(e);
         if (look == null) {
@@ -2195,7 +2191,6 @@ public class PhoneScreen extends Screen {
 
     private static final String[] EMPLOYEE_ORDERS = {"follow", "stay", "home", "work"};
 
-    // fiche employé : ordre actif/en attente, boutons d'ordres, messagerie, rapport du jour
     private int renderEmployeeExtras(DrawContext context, PhoneEmployees.Employee e, int x, int y, int w) {
         UUID id = e.uuid();
         if (!e.order().isEmpty()) {

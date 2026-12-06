@@ -49,7 +49,6 @@ public class DepositTask extends MultiTickTask<VillagerEntityMCA> {
         if (record == null || record.depot == null) {
             return false;
         }
-        // tout ce qui est récolté part au bloc métier aussitôt, sans attendre d'en avoir beaucoup
         SimpleInventory inventory = villager.getInventory();
         int[] movable = movable(villager);
         for (int i = 0; i < inventory.size(); i++) {
@@ -60,7 +59,6 @@ public class DepositTask extends MultiTickTask<VillagerEntityMCA> {
         return false;
     }
 
-    // l'objet que le PNJ tenait avant de prendre son outil reste dans son sac pour lui être rendu
     private static int[] movable(VillagerEntityMCA villager) {
         SimpleInventory inventory = villager.getInventory();
         int[] movable = movable(inventory);

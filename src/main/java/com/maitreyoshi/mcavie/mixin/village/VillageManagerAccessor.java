@@ -6,6 +6,15 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(value = VillageManager.class, remap = false)
 public interface VillageManagerAccessor {
+    @Accessor("villages")
+    java.util.Map<Integer, net.conczin.mca.server.world.data.Village> mcavie$getVillages();
+
+    @Accessor("lastVillageId")
+    int mcavie$getLastVillageId();
+
+    @Accessor("lastVillageId")
+    void mcavie$setLastVillageId(int id);
+
     @Accessor("lastBuildingId")
     int mcavie$getLastBuildingId();
 

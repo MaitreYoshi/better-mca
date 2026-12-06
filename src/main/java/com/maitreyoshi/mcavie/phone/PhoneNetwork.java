@@ -58,7 +58,6 @@ public final class PhoneNetwork {
     public static final int MAX_FULL_BYTES = 600000;
     public static final int MAX_THUMB_BYTES = 40000;
     public static final int PHOTO_CHUNK = 30000;
-    // Garde-fou disque (~650 Ko par photo) : assez haut pour ne plus gener en jeu.
     public static final int MAX_PHOTOS = 1000;
     public static final int MAX_FOLDERS = 64;
     public static final int MAX_FOLDER_NAME = 24;

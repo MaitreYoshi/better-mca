@@ -6,8 +6,6 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.zip.*;
 
-/** Usage : java -cp asm.jar;asm-commons.jar;asm-tree.jar RelocateMca.java in.jar out.jar fabric|forge
- *  Renomme net.mca.* en <prefix>.net.mca.* (classes, chaînes, mixins, refmaps) pour le jar MCA « universal ». */
 public class RelocateMca {
     static String prefix;
     static Pattern P;

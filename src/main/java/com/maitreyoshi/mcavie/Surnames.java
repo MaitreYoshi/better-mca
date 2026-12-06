@@ -139,7 +139,6 @@ public final class Surnames {
         return filled;
     }
 
-    /** Met en majuscules le nom de famille déjà présent dans les fiches de l'arbre (anciens mondes). */
     public static void uppercaseTree(ServerWorld world) {
         FamilyTree tree = FamilyTree.get(world);
         SurnameRegistry registry = SurnameRegistry.get(world.getServer());
@@ -160,7 +159,6 @@ public final class Surnames {
         }
     }
 
-    /** Joueur dont le nom MCA garde un nom de famille en minuscules. */
     public static void uppercasePlayer(ServerPlayerEntity player) {
         String surname = SurnameRegistry.get(player.getServer()).get(player.getUuid());
         if (surname == null) {
@@ -177,10 +175,7 @@ public final class Surnames {
         }
     }
 
-    /**
-     * Donne un nom aux parents (grands-parents de la famille) d'un personnage : le père porte son nom de famille,
-     * la mère un autre nom (nom de jeune fille). Ne touche pas aux fiches qui ont déjà un nom.
-     */
+   
     public static void nameParents(ServerWorld world, VillagerEntityMCA villager, String surname) {
         FamilyTree tree = FamilyTree.get(world);
         SurnameRegistry registry = SurnameRegistry.get(world.getServer());

@@ -134,12 +134,11 @@ public class TeacherTask extends AbstractJobTask {
             if (v == villager || !v.isAlive() || !zone.contains(v.getBlockPos())) {
                 return false;
             }
-            // élève déjà instruit aujourd'hui : pas de nouvelle leçon pour lui
             Long last = taughtDay.get(v.getUuid());
             if (last != null && last == today) {
                 return false;
             }
-            Long birth = registry.getBirthDay(v.getUuid());
+            Long birth = registry.ageBirthDay(v.getUuid());
             if (birth == null) {
                 return false;
             }

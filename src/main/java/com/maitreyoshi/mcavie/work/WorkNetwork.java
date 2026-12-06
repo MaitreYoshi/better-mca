@@ -76,7 +76,6 @@ public final class WorkNetwork {
             server.execute(() -> findManaged(player, uuid).ifPresent(villager -> {
                 String refusal = job == Job.NONE ? null : WorkManager.jobRefusal(villager);
                 if (refusal != null) {
-                    // métier refusé (trop jeune ou trop vieux) : ni métier, ni employeur
                     PacketByteBuf refused = PacketByteBufs.create();
                     refused.writeText(Text.translatable(refusal, villager.getName()).formatted(Formatting.RED));
                     ServerPlayNetworking.send(player, JOB_REFUSED, refused);

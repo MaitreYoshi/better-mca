@@ -74,18 +74,15 @@ public final class LifeCycle {
         }
         Resurrection.update(villager, world);
 
-        // âge du corps à partir de la naissance exacte et du calendrier qui défile : la date de jeu (début du jour)
-        // décalait l'âge jusqu'à un mois en vitesse « 1 jour = 1 mois » par rapport à l'âge affiché
         long now = WorldCalendar.exactCalendarDay(world);
         long body = registry.exactBodyBirth(villager.getUuid());
         applyGrowth(villager, (now - body) / DAYS_PER_YEAR);
         Aging.update(villager, world, yearsBetweenCalendarDays(body, now));
     }
 
-    /** Âge affiché (arbre, fiche, /age get) : naissance exacte comparée au jour exact du calendrier. */
     @org.jetbrains.annotations.Nullable
     public static Integer displayedAge(ServerWorld world, UUID uuid) {
-        Long exact = LifeRegistry.get(world.getServer()).exactBirth(uuid);
+        Long exact = LifeRegistry.get(world.getServer()).exactAgeBirth(uuid);
         return exact == null ? null : yearsBetweenCalendarDays(exact, WorldCalendar.exactCalendarDay(world));
     }
 
@@ -107,11 +104,26 @@ public final class LifeCycle {
         if (shown != null && body != null && years < shown - body) {
             return false;
         }
-        // anniversaire au milieu de l'année d'âge : la date exacte est gardée, l'âge ne rebouge plus de quelques jours
         long now = WorldCalendar.exactCalendarDay(world);
         java.time.LocalDate born = WorldCalendar.dateOfCalendarDay(now).minusYears(years).minusMonths(6);
         long exact = java.time.temporal.ChronoUnit.DAYS.between(WorldCalendar.dateOfCalendarDay(0), born);
         registry.forceBirth(uuid, WorldCalendar.gameDayOf(exact), exact);
+        update(villager);
+        return true;
+    }
+
+    public static boolean growUp(VillagerEntityMCA villager, ServerWorld world, int years) {
+        LifeRegistry registry = LifeRegistry.get(world.getServer());
+        UUID uuid = villager.getUuid();
+        Long exact = registry.exactAgeBirth(uuid);
+        Integer shown = displayedAge(world, uuid);
+        if (exact == null || shown == null || shown >= years) {
+            return false;
+        }
+        long now = WorldCalendar.exactCalendarDay(world);
+        java.time.LocalDate born = WorldCalendar.dateOfCalendarDay(now).minusYears(years).minusMonths(6);
+        long target = java.time.temporal.ChronoUnit.DAYS.between(WorldCalendar.dateOfCalendarDay(0), born);
+        registry.boostAge(uuid, registry.ageBoost(uuid) + exact - target);
         update(villager);
         return true;
     }
@@ -131,7 +143,6 @@ public final class LifeCycle {
         WorkManager.forget(uuid);
     }
 
-    // l'arbre MCA fige le genre à la création de la fiche : chez d'anciens villageois il peut différer du genre réel
     private static void syncTreeGender(VillagerEntityMCA villager, ServerWorld world) {
         Gender gender = villager.getGenetics().getGender();
         if (gender != Gender.MALE && gender != Gender.FEMALE) {
@@ -154,8 +165,6 @@ public final class LifeCycle {
     }
 
     public static int ageInYears(long birthDay, long today) {
-        // milieu du jour de jeu : en vitesse rapide (1 jour = 1 an) le début du jour oscille d'un jour autour de
-        // l'anniversaire (années bissextiles), ce qui faisait stagner puis sauter l'âge ; identique en vitesse « 1 jour »
         long start = WorldCalendar.calendarDay(today);
         long reference = start + (WorldCalendar.calendarDay(today + 1) - start) / 2;
         return Period.between(WorldCalendar.dateOfDay(birthDay), WorldCalendar.dateOfCalendarDay(reference)).getYears();

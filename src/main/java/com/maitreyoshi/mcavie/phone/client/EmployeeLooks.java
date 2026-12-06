@@ -18,8 +18,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-// Appli Employés : entité à afficher pour un employé. Celle du monde client si elle est chargée,
-// sinon un villageois MCA factice reconstruit depuis l'apparence envoyée par le serveur (cache par UUID).
 public final class EmployeeLooks {
     private record Cached(NbtCompound look, VillagerEntityMCA entity) {
     }
@@ -88,7 +86,6 @@ public final class EmployeeLooks {
         }
     }
 
-    // corps entier, pieds en bas du cadre ; le regard suit la souris comme dans l'inventaire
     public static void drawBody(DrawContext context, LivingEntity entity, int x, int y, int w, int h, int mouseX, int mouseY) {
         float height = Math.max(0.5f, entity.getHeight());
         int size = Math.max(1, Math.round((h - 8) / height));
@@ -98,7 +95,6 @@ public final class EmployeeLooks {
         InventoryScreen.drawEntity(context, cx, feet, size, cx - mouseX, feet - Math.round(height * size * 0.85f) - mouseY, entity);
     }
 
-    // tête seule, de face, dans un carré (le rognage est à la charge de l'appelant)
     public static void drawHead(DrawContext context, LivingEntity entity, int x, int y, int box) {
         float height = Math.max(0.5f, entity.getHeight());
         int scale = Math.max(1, Math.round(box / (height * 0.25f)));

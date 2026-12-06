@@ -29,7 +29,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-// ordinal sauvegardé : ne jamais réordonner, seulement ajouter à la fin
 public enum BuildingQuality {
     RUDIMENTARY,
     CORRECT,
@@ -50,7 +49,6 @@ public enum BuildingQuality {
         return Text.translatable("gui.mca_vie.quality." + name().toLowerCase(java.util.Locale.ROOT));
     }
 
-    // storeys = niveaux comptés, rez-de-chaussée inclus (1 = rez-de-chaussée seul)
     public record Measure(int lights, int windows, int decor, int floor, int storeys) {
         public NbtCompound toNbt() {
             NbtCompound nbt = new NbtCompound();
@@ -98,7 +96,6 @@ public enum BuildingQuality {
         return measure(world, java.util.List.of(source), strictScan);
     }
 
-    /** Mesure depuis plusieurs points de départ intérieurs (bâtiments dessinés : une case par colonne couverte). */
     public static Measure measure(World world, java.util.List<BlockPos> sources, boolean strictScan) {
         BlockPos source = sources.get(0);
         int maxSize = Config.getInstance().maxBuildingSize;
@@ -197,7 +194,6 @@ public enum BuildingQuality {
         return state.isIn(BlockTags.CLIMBABLE) || block instanceof StairsBlock || block instanceof TrapdoorBlock;
     }
 
-    /** Marches et trappes laissent passer le parcours mais couvrent la case dessous (toit en escaliers, trappe de grenier). */
     private static boolean isRoofStep(BlockState state) {
         Block block = state.getBlock();
         return block instanceof StairsBlock || block instanceof TrapdoorBlock;
@@ -233,11 +229,6 @@ public enum BuildingQuality {
         return block instanceof AbstractGlassBlock || block instanceof PaneBlock;
     }
 
-    /**
-     * Barrière (toutes essences) comptée comme fenêtre quand elle sépare l'intérieur parcouru d'un espace libre
-     * qui n'en fait pas partie : dehors, sous un avant-toit ou au-delà de la porte. Une rambarde intérieure
-     * (intérieur des deux côtés) ne compte pas.
-     */
     private static boolean isFenceWindow(World world, BlockPos pos, BlockState state, Set<BlockPos> inside) {
         if (!(state.getBlock() instanceof FenceBlock)) {
             return false;

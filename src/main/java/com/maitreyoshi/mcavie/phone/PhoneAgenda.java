@@ -11,8 +11,6 @@ import net.minecraft.util.Formatting;
 
 import java.time.LocalDate;
 
-// Rappels de l'agenda : dès que le jour du calendrier change, prévient le propriétaire (s'il est connecté)
-// des événements tombant ce jour-là. Les jours passés hors ligne sont rattrapés (au plus un an).
 public final class PhoneAgenda {
     private static final int CHECK_INTERVAL = 20;
     private static final long MAX_CATCH_UP = 366;
@@ -28,7 +26,6 @@ public final class PhoneAgenda {
         });
     }
 
-    // jour de calendrier -> date (et inverse), même origine que WorldCalendar
     public static LocalDate date(long calendarDay) {
         return WorldCalendar.dateOfCalendarDay(calendarDay);
     }
@@ -46,7 +43,6 @@ public final class PhoneAgenda {
         if (event.getMonthValue() != target.getMonthValue()) {
             return false;
         }
-        // un 29 février est fêté le 28 les années non bissextiles
         int wanted = Math.min(event.getDayOfMonth(), target.lengthOfMonth());
         return target.getDayOfMonth() == wanted;
     }

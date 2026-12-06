@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Mode génération, grand âge : « S'endormir pour la dernière fois » au-dessus de « Quitter le lit ».
 @Mixin(SleepingChatScreen.class)
 public abstract class FinalSleepScreenMixin extends ChatScreen {
     private FinalSleepScreenMixin(String text) {

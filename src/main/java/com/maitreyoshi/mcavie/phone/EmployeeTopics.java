@@ -5,13 +5,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-// Analyse sujet + intention d'un message déjà normalisé par EmployeeDialogues.normalize
-// (sans accents ni ponctuation, lettres doublées réduites : femme -> feme, fille -> file, appelle -> apele).
 public final class EmployeeTopics {
     public static final Set<String> PERSONS = Set.of("spouse", "children", "parents", "siblings");
     public static final String ANAPHORA = "anaphora";
 
-    // explicit : l'intention figure dans le message ; sinon "how" par défaut
     public record Topic(String subject, String intent, String detail, boolean negated, boolean explicit) {
     }
 
