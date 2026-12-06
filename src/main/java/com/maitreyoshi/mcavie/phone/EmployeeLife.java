@@ -20,8 +20,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// Répliques liées à la vie réelle du PNJ (activité, métier, famille, relation, moment de la journée).
-// Complète EmployeeDialogues : une réplique manquante laisse simplement la réponse générique.
 public final class EmployeeLife {
     private static final Map<String, EmployeeLife> CACHE = new HashMap<>();
     private static final Set<String> SYSTEM = Set.of("empty", "gibberish", "emoji_only", "spam", "blocked_end", "resign",
@@ -29,7 +27,6 @@ public final class EmployeeLife {
     private static final Set<String> CASUAL_EFFECTS = Set.of("none", "ask_status", "ask_family", "compliment", "thanks", "apology");
     private static final Set<String> DOING = Set.of("ask_status", "work_going");
     private static final Set<String> ROMANCE = Set.of("marriage", "flirt_heavy", "sex");
-    // remplis ensuite par EmployeeChat.fill
     private static final Set<String> LATE_VARS = Set.of("joueur", "nom", "metier", "etat", "lieu", "distance", "recolte", "sante", "heure", "conjoint", "enfants");
     private static final Pattern VARIABLE = Pattern.compile("\\{([a-z_]*)}");
     private static final Pattern ALTERNATIVE = Pattern.compile("\\{([^{}|]*)\\|([^{}|]*)}");
@@ -47,8 +44,6 @@ public final class EmployeeLife {
                           @Nullable String village, String weather) {
     }
 
-    // activity : sleeping, working, idle ; kin : spouse, fiance, child (le PNJ est l'enfant du joueur), parent ou "" ;
-    // mood : humeur déjà ajustée ; warm : suite d'une déclaration acceptée
     public record State(String activity, String kin, int hearts, String part, String job, String mood, boolean warm, Profile profile) {
         public String relation() {
             return relation(hearts, kin);
@@ -72,7 +67,6 @@ public final class EmployeeLife {
             return "spouse".equals(kin) || "fiance".equals(kin);
         }
 
-        // froid, neutre ou chaleureux : cœurs corrigés par l'humeur, lien de parenté, contexte de la conversation
         String tone() {
             if (warm) {
                 return "warm";
@@ -132,7 +126,6 @@ public final class EmployeeLife {
         };
     }
 
-    // accords des répliques : {e} et {masculin|féminin}, selon le genre du PNJ qui parle
     public static String accord(String text, boolean female) {
         if (!text.contains("{")) {
             return text;
@@ -144,7 +137,6 @@ public final class EmployeeLife {
         return !SYSTEM.contains(id) && CASUAL_EFFECTS.contains(effect);
     }
 
-    // réplique d'un sujet reconnu par EmployeeTopics ; null si aucune tournure n'est utilisable
     @Nullable
     public String answer(EmployeeTopics.Topic t, State s, Collection<String> recent, Random random) {
         Map<String, String> v = vars(t, s);
@@ -294,7 +286,6 @@ public final class EmployeeLife {
         return count == 1 ? word("one_child") : count + " " + word("children");
     }
 
-    // variables disponibles : une réplique qui en réclame une autre est écartée
     private Map<String, String> vars(@Nullable EmployeeTopics.Topic t, State s) {
         Profile p = s.profile;
         Map<String, String> v = new HashMap<>();
@@ -408,7 +399,6 @@ public final class EmployeeLife {
         }
     }
 
-    // réplique qui remplace la réponse générique, ou null pour la garder
     @Nullable
     public String replace(String id, boolean casual, State s, Collection<String> recent, Random random) {
         if (SYSTEM.contains(id)) {
@@ -445,7 +435,6 @@ public final class EmployeeLife {
         };
     }
 
-    // phrase ajoutée après une réponse générique : moment de la journée pour un bonjour, sinon ton de la relation
     @Nullable
     public String addition(String id, State s, Random random) {
         Map<String, String> v = vars(null, s);

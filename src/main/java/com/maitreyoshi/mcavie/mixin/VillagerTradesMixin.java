@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Échanges de nos métiers : ajoutés en code à la place des échanges en données de Minecraft 26.x. */
 @Mixin(Villager.class)
 public abstract class VillagerTradesMixin {
     @Inject(method = "updateTrades", at = @At("HEAD"), cancellable = true)

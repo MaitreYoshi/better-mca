@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Un bâtiment dessiné sur la carte possède sa zone : MCA ne lance plus son inondation dedans (elle recréerait une autre forme). */
 @Mixin(value = VillageManager.class, remap = false)
 public abstract class VillageManagerMixin {
     @Shadow

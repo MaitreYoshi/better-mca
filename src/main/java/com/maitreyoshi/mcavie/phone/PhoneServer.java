@@ -123,7 +123,6 @@ public final class PhoneServer {
                 case PhoneNetwork.OP_FOLDER_DELETE -> other = buf.readVarInt();
                 case PhoneNetwork.OP_SET_WALLPAPER -> text = buf.readUtf(PhoneNetwork.MAX_WALLPAPER);
                 case PhoneNetwork.OP_AGENDA_ADD -> {
-                    // jour du calendrier (pas un jour de jeu) + annuel en bit de poids faible
                     long day = buf.readVarLong();
                     boolean yearly = buf.readBoolean();
                     text = buf.readUtf(PhoneNetwork.MAX_EVENT_TITLE);
@@ -474,7 +473,6 @@ public final class PhoneServer {
         }
     }
 
-    /** Le son est choisi et joué côté client selon les réglages du téléphone. */
     public static void ring(ServerPlayer player, int kind) {
         FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeVarInt(kind);

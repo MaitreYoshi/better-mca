@@ -25,7 +25,7 @@ public class LifeRegistry extends SavedData {
     private final Map<UUID, long[]> legacyLives = new HashMap<>();
     private final Map<UUID, Long> resurrectedAt = new HashMap<>();
     private final Map<UUID, Long> forcedAges = new HashMap<>();
-    /** Mode génération : numéro de la vie actuelle du joueur (1 = sa première). */
+    private final Map<UUID, Long> ageBoosts = new HashMap<>();
     private final Map<UUID, Long> generations = new HashMap<>();
 
     public static LifeRegistry get(MinecraftServer server) {
@@ -39,6 +39,7 @@ public class LifeRegistry extends SavedData {
         read(nbt.getCompoundOrEmpty("zombies"), registry.zombies);
         read(nbt.getCompoundOrEmpty("resurrected_at"), registry.resurrectedAt);
         read(nbt.getCompoundOrEmpty("forced_ages"), registry.forcedAges);
+        read(nbt.getCompoundOrEmpty("age_boosts"), registry.ageBoosts);
         read(nbt.getCompoundOrEmpty("generations"), registry.generations);
         read(nbt.getCompoundOrEmpty("exact_births"), registry.exactBirths);
         read(nbt.getCompoundOrEmpty("exact_deaths"), registry.exactDeaths);
@@ -79,6 +80,7 @@ public class LifeRegistry extends SavedData {
         nbt.put("zombies", write(zombies));
         nbt.put("resurrected_at", write(resurrectedAt));
         nbt.put("forced_ages", write(forcedAges));
+        nbt.put("age_boosts", write(ageBoosts));
         nbt.put("generations", write(generations));
         nbt.put("exact_births", write(exactBirths));
         nbt.put("exact_deaths", write(exactDeaths));
@@ -91,7 +93,6 @@ public class LifeRegistry extends SavedData {
         return nbt;
     }
 
-    /** Passe le joueur à sa génération suivante et la renvoie (2 à la première renaissance). */
     public int nextGeneration(UUID uuid) {
         long next = generations.getOrDefault(uuid, 1L) + 1;
         generations.put(uuid, next);
@@ -107,7 +108,32 @@ public class LifeRegistry extends SavedData {
     public void setBirthDay(UUID uuid, long day) {
         births.put(uuid, day);
         exactBirths.remove(uuid);
+        ageBoosts.remove(uuid);
         setDirty();
+    }
+
+    public long ageBoost(UUID uuid) {
+        return ageBoosts.getOrDefault(uuid, 0L);
+    }
+
+    public void boostAge(UUID uuid, long days) {
+        if (days > 0) {
+            ageBoosts.put(uuid, days);
+            setDirty();
+        }
+    }
+
+    @Nullable
+    public Long ageBirthDay(UUID uuid) {
+        Long birth = births.get(uuid);
+        long boost = ageBoost(uuid);
+        return birth == null || boost == 0 ? birth : WorldCalendar.gameDayOf(WorldCalendar.calendarDay(birth) - boost);
+    }
+
+    @Nullable
+    public Long exactAgeBirth(UUID uuid) {
+        Long exact = exactBirth(uuid);
+        return exact == null ? null : exact - ageBoost(uuid);
     }
 
     public void forceBirthDay(UUID uuid, long day) {
@@ -115,7 +141,6 @@ public class LifeRegistry extends SavedData {
         forcedAges.put(uuid, day);
     }
 
-    /** Âge imposé (/age set) : date exacte gardée, sinon l'affichage retombe sur un jour pseudo-aléatoire du jour de jeu. */
     public void forceBirth(UUID uuid, long day, long exactCalendarDay) {
         recordBirth(uuid, day, exactCalendarDay);
         forcedAges.put(uuid, day);
@@ -247,19 +272,16 @@ public class LifeRegistry extends SavedData {
         if (birth == null) {
             return null;
         }
-        long buried = buriedDays(uuid);
-        return buried == 0 ? birth : WorldCalendar.gameDayOf(WorldCalendar.calendarDay(birth) + buried);
+        long shift = buriedDays(uuid) - ageBoost(uuid);
+        return shift == 0 ? birth : WorldCalendar.gameDayOf(WorldCalendar.calendarDay(birth) + shift);
     }
 
-    /** Naissance exacte du corps (jour calendaire) : naissance exacte décalée du temps passé mort. */
     @Nullable
     public Long exactBodyBirth(UUID uuid) {
         Long exact = exactBirth(uuid);
-        return exact == null ? null : exact + buriedDays(uuid);
+        return exact == null ? null : exact + buriedDays(uuid) - ageBoost(uuid);
     }
 
-    // temps passé mort ; une « mort » datée d'avant la naissance (fiche réutilisée, date corrigée par /age birth)
-    // est impossible et ignorée : elle rendait l'âge du corps nul ou négatif
     private long buriedDays(UUID uuid) {
         long[] lives = lives(uuid);
         if (lives.length == 0) {

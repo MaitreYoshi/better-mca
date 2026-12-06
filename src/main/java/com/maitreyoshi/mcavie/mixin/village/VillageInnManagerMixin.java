@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Le voyageur reçoit son nom de famille avant l'annonce d'arrivée à l'auberge : le message affiche prénom + nom.
 @Mixin(value = VillageInnManager.class, remap = false)
 public abstract class VillageInnManagerMixin {
     @Inject(method = "spawnInnVillager", at = @At("RETURN"))

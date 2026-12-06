@@ -48,7 +48,6 @@ public class DepositTask extends Behavior<VillagerEntityMCA> {
         if (record == null || record.depot == null) {
             return false;
         }
-        // tout ce qui est récolté part au bloc métier aussitôt, sans attendre d'en avoir beaucoup
         SimpleContainer inventory = villager.getInventory();
         int[] movable = movable(villager);
         for (int i = 0; i < inventory.getContainerSize(); i++) {
@@ -59,7 +58,6 @@ public class DepositTask extends Behavior<VillagerEntityMCA> {
         return false;
     }
 
-    // l'objet que le PNJ tenait avant de prendre son outil reste dans son sac pour lui être rendu
     private static int[] movable(VillagerEntityMCA villager) {
         SimpleContainer inventory = villager.getInventory();
         int[] movable = movable(inventory);

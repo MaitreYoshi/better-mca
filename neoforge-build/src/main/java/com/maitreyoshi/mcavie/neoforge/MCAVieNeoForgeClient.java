@@ -13,7 +13,6 @@ final class MCAVieNeoForgeClient {
     static void init(IEventBus modBus) {
         modBus.addListener(RegisterPictureInPictureRenderersEvent.class,
                 event -> event.register(MemorialModelRenderer.State.class, MemorialModelRenderer::create));
-        // Les types de blocs ne sont disponibles qu'après l'enregistrement des registres.
         java.util.List<Runnable> late = new java.util.ArrayList<>();
         MCAVieClient.AFTER_REGISTRIES = late::add;
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> late.forEach(Runnable::run)));

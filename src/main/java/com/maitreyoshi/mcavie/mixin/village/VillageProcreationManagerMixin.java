@@ -27,8 +27,6 @@ public abstract class VillageProcreationManagerMixin {
         return VillageDecrees.birthBonus(village) ? chance * (float) (1 + VillageConfig.get().birthBonusChance) : chance;
     }
 
-    // MCA tire n'importe quel résident (hommes, enfants, célibataires...) : avec 36 habitants, une femme mariée
-    // n'avait qu'environ une chance sur 700 par minute. On ne tire que parmi les femmes qui peuvent concevoir.
     @ModifyExpressionValue(method = "procreate", at = @At(value = "INVOKE", target = "Lnet/conczin/mca/server/world/data/Village;getResidents"))
     private List<VillagerEntityMCA> mcavie$onlyFertileWives(List<VillagerEntityMCA> residents) {
         return residents.stream()

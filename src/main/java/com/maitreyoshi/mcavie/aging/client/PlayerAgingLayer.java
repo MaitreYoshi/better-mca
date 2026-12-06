@@ -18,7 +18,6 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-/** Rides et barbe grise des joueurs âgés (apparence MCA), comme AgingLayer pour les villageois. */
 public class PlayerAgingLayer extends VillagerLayer<AvatarRenderState, PlayerModel> {
     private static final Identifier LIGHT_MALE = texture("wrinkles_light_male");
     private static final Identifier STRONG_MALE = texture("wrinkles_strong_male");
@@ -47,7 +46,6 @@ public class PlayerAgingLayer extends VillagerLayer<AvatarRenderState, PlayerMod
         model.head.visible = true;
     }
 
-    // MCA trace la surcouche (barbe) avec un alpha nul : on la rend opaque
     @Override
     protected void renderModel(PoseStack pose, SubmitNodeCollector collector, int light, PlayerModel model, int color, Identifier texture, int overlay, boolean visible, boolean glowing, AvatarRenderState state) {
         super.renderModel(pose, collector, light, model, color | 0xFF000000, texture, overlay, visible, glowing, state);

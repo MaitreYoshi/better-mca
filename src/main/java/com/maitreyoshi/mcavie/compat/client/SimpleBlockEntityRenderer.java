@@ -11,10 +11,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Rendu de bloc-entité à l'ancienne (render(entité, delta, matrices, tampons, lumière, overlay))
- * branché sur le système 26.x (état extrait puis soumission).
- */
 public abstract class SimpleBlockEntityRenderer<T extends BlockEntity> implements BlockEntityRenderer<T, SimpleBlockEntityRenderer.State<T>> {
     public static class State<T> extends BlockEntityRenderState {
         public T entity;

@@ -44,7 +44,6 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// Messagerie de l'appli Employés : réponses par mots-clés (EmployeeDialogues), ordres par texte, conséquences sur les cœurs.
 public final class EmployeeChat {
     public static final Identifier REQUEST = MCAVie.id("employee_chat_request");
     public static final Identifier SEND = MCAVie.id("employee_chat_send");
@@ -91,7 +90,6 @@ public final class EmployeeChat {
         });
     }
 
-    // instantané de l'humeur pour répondre quand le PNJ n'est pas chargé
     static void snapshot(VillagerEntityMCA villager, WorkRegistry.Record record) {
         chat(record).putInt("mood", villager.getVillagerBrain().getMoodValue());
         if (record.employer != null) {
@@ -133,7 +131,6 @@ public final class EmployeeChat {
         return lines;
     }
 
-    // le serveur dédié n'a pas les traductions : les noms traduisibles partent en jetons, résolus par le client
     private static String token(Component text) {
         return text.getContents() instanceof TranslatableContents content ? "{t:" + content.getKey() + "}" : text.getString();
     }
@@ -171,13 +168,11 @@ public final class EmployeeChat {
         if (dialogues == null) {
             return;
         }
-        // la tension retombe avec le temps
         long elapsed = now - chat.getLongOr("lastTime", 0L);
         if (chat.getIntOr("tension", 0) > 0 && elapsed > TENSION_DECAY_TICKS) {
             chat.putInt("tension", Math.max(0, chat.getIntOr("tension", 0) - (int) (elapsed / TENSION_DECAY_TICKS)));
         }
         String normalized = EmployeeDialogues.normalize(text);
-        // bouderie : messages ignorés jusqu'à la fin du blocage
         long blocked = chat.getLongOr("blockedUntil", 0L);
         if (blocked > now) {
             chat.putLong("lastTime", now);
@@ -197,7 +192,6 @@ public final class EmployeeChat {
             say(chat, dialogues, "blocked_end", context);
             return;
         }
-        // anti-spam : trop rapide ou même message répété
         boolean repeated = !normalized.isEmpty() && normalized.equals(chat.getStringOr("lastText", ""));
         if (elapsed < SPAM_TICKS || repeated) {
             chat.putInt("spam", chat.getIntOr("spam", 0) + 1);
@@ -216,7 +210,6 @@ public final class EmployeeChat {
         }
         EmployeeDialogues.Match match = dialogues.classify(normalized);
         String effect = match != null ? match.intent().effect() : "none";
-        // confirmation de licenciement en attente
         if (chat.getBooleanOr("fireAsk", false)) {
             chat.putBoolean("fireAsk", false);
             if ("yes".equals(effect)) {
@@ -232,7 +225,6 @@ public final class EmployeeChat {
         }
         EmployeeTopics.Topic topic = EmployeeTopics.analyze(normalized);
         if (topic != null && EmployeeTopics.ANAPHORA.equals(topic.subject())) {
-            // « il a quel âge ? » : la personne dont on vient de parler
             String lastSubject = chat.getStringOr("lastSubject", "");
             topic = EmployeeTopics.PERSONS.contains(lastSubject)
                     ? new EmployeeTopics.Topic(lastSubject, topic.intent(), chat.getStringOr("lastDetail", ""), false, true) : null;
@@ -250,7 +242,6 @@ public final class EmployeeChat {
             return;
         }
         String id = match.intent().id();
-        // « pourquoi ? », « et toi ? » : suite du sujet précédent
         if (("ask_why".equals(effect) || "ask_you".equals(effect)) && normalized.split(" ").length <= 4) {
             String follow = dialogues.followup(chat.getStringOr("lastIntent", ""), "ask_why".equals(effect) ? "why" : "you",
                     chat.getStringOr("lastReply", ""), RANDOM);
@@ -348,7 +339,6 @@ public final class EmployeeChat {
         answer(chat, text);
     }
 
-    // un sujet reconnu passe avant la réponse par mots-clés, sauf ordres et vraies insultes (« ta mère » seul en reste une)
     private static boolean topicWins(EmployeeTopics.Topic topic, String effect, String normalized, EmployeeDialogues dialogues) {
         if (Set.of("none", "ask_status", "ask_family", "ask_where", "ask_time", "ask_health", "ask_harvest", "ask_why", "ask_you", "yes", "no", "compliment", "thanks").contains(effect)) {
             return true;
@@ -375,7 +365,6 @@ public final class EmployeeChat {
         }
         boolean declaration = Set.of("love", "miss", "likeme", "proposal").contains(topic.subject());
         if (declaration) {
-            // après une déclaration bien reçue, pas de réplique sèche juste derrière
             chat.putInt("warm", topic.negated() || state.hearts() < 0 ? 0 : 3);
         }
         chat.putString("lastIntent", "topic");
@@ -408,7 +397,6 @@ public final class EmployeeChat {
         log(chat, false, text);
     }
 
-    // cœurs envers l'employeur et humeur : tout de suite si le PNJ est chargé, sinon à son rechargement
     private static void consequence(Context context, int hearts, int mood) {
         if (context.villager != null) {
             if (hearts != 0) {
@@ -429,7 +417,6 @@ public final class EmployeeChat {
             int hour = (int) ((server.overworld().getOverworldClockTime() + 6000) % 24000 / 1000);
             String part = EmployeeLife.partOfDay(hour);
             boolean working = villager != null ? WorkManager.isWorking(villager) : record.lastStatus >= 0;
-            // PNJ non chargé : présumé endormi la nuit, sauf s'il travaillait à son dernier passage
             String activity = villager != null && villager.isSleeping() ? "sleeping" : working ? "working"
                     : villager == null && "night".equals(part) ? "sleeping" : "idle";
             int hearts = villager != null ? villager.getVillagerBrain().getMemoriesForPlayer(player).getHearts()
@@ -484,7 +471,7 @@ public final class EmployeeChat {
             if (other == null) {
                 return null;
             }
-            Long birth = LifeRegistry.get(server).getBirthDay(id);
+            Long birth = LifeRegistry.get(server).ageBirthDay(id);
             return new EmployeeLife.Person(other.getName(), other.gender() == Gender.FEMALE, !other.isDeceased(), other.isPlayer(),
                     birth == null ? null : LifeCycle.ageInYears(birth, today));
         }

@@ -14,7 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Page de livre MCA avec un titre, des lignes « icône + texte + valeur » et une grille d'icônes. */
 public class IllustratedPage extends Page {
     private static final int WIDTH = 114;
     private static final int ROW_HEIGHT = 19;

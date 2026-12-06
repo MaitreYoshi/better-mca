@@ -754,6 +754,8 @@
   "tree.mca_vie.alive.m": "Vivo",
   "tree.mca_vie.alive.f": "Viva",
   "tree.mca_vie.details.age": "Età: %s",
+  "tree.mca_vie.details.golden_apple.m": "Il frutto proibito che ha mangiato l'ha fatto crescere più in fretta.",
+  "tree.mca_vie.details.golden_apple.f": "Il frutto proibito che ha mangiato l'ha fatta crescere più in fretta.",
   "tree.mca_vie.details.spouse.m": "Coniuge: %s",
   "tree.mca_vie.details.spouse.f": "Coniuge: %s",
   "tree.mca_vie.details.past_spouses": "Ex coniugi: %s",
@@ -1769,6 +1771,7 @@
   "gui.mca_vie.player_age": "Età",
   "gui.mca_vie.final_sleep": "Addormentarsi per l'ultima volta",
   "msg.mca_vie.final_sleep.death": "%s si è addormentato per l'ultima volta",
+  "death.mca_vie.old_age": "Sei morto di vecchiaia all'età di %s anni",
   "msg.mca_vie.old_age.death": "%s è morto di vecchiaia",
   "gui.mca_vie.rebirth.relative.male": "Parente",
   "gui.mca_vie.rebirth.relative.female": "Parente",
@@ -1796,5 +1799,14 @@
   "toast.mca_vie.marriage": "%1$s e %2$s si sono sposati",
   "toast.mca_vie.marriage.female": "%1$s e %2$s si sono sposate",
   "toast.mca_vie.zombie": "%s è diventato uno zombi",
-  "toast.mca_vie.zombie.female": "%s è diventata una zombi"
+  "toast.mca_vie.zombie.female": "%s è diventata una zombi",
+  "gui.mca_vie.plan.outside": "Non sei in nessun villaggio. Estendi un villaggio vicino o fondane uno nuovo, poi disegna i tuoi edifici sulla mappa.",
+  "gui.mca_vie.plan.extend": "Estendi %s",
+  "gui.mca_vie.plan.extend_none": "Estendi un villaggio",
+  "gui.mca_vie.plan.extend.tooltip": "Questo villaggio è a %s blocchi. La sua mappa arriva fin qui: poi disegna il tuo edificio.",
+  "gui.mca_vie.plan.extend.none": "Nessun villaggio entro %s blocchi.",
+  "gui.mca_vie.plan.found": "Fonda un villaggio",
+  "gui.mca_vie.plan.found.tooltip": "Apre una mappa qui. Il primo edificio che disegni crea il villaggio.",
+  "gui.mca_vie.plan.found.near": "Un villaggio è troppo vicino: estendilo invece.",
+  "msg.mca_vie.map.near_village": "Troppo vicino a un villaggio esistente: estendilo invece."
 }

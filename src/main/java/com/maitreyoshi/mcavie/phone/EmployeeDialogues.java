@@ -86,7 +86,6 @@ public final class EmployeeDialogues {
         return list;
     }
 
-    // la langue vient du client : seuls les fichiers livrés sont acceptés, ce qui borne le cache
     static String supported(@Nullable String language) {
         return language == null || language.toLowerCase(Locale.ROOT).startsWith("fr") ? "fr_fr" : "en_us";
     }
@@ -117,7 +116,6 @@ public final class EmployeeDialogues {
         return intents.get(id);
     }
 
-    // minuscules, sans accents, leetspeak de base, ponctuation -> espaces, lettres isolées recollées, lettres répétées réduites
     public static String normalize(String text) {
         String s = Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
         s = s.replace("œ", "oe").replace("æ", "ae").replace("ß", "ss");
@@ -136,7 +134,6 @@ public final class EmployeeDialogues {
                 out.append(token).append(' ');
             }
         }
-        // « c o n n a r d » ou « c.o.n.n.a.r.d » : suites d'au moins 3 lettres isolées recollées
         String[] tokens = out.toString().trim().split(" ");
         StringBuilder joined = new StringBuilder();
         int i = 0;
@@ -159,7 +156,6 @@ public final class EmployeeDialogues {
         return joined.toString().trim().replaceAll("(.)\\1+", "$1");
     }
 
-    // terminaisons courantes (pluriels, conjugaisons) ignorées pour les mots d'au moins 5 lettres
     private static final String[] ENDINGS = {"ent", "es", "ez", "er", "ai", "s", "x", "e"};
 
     private static String stem(String word) {
@@ -244,7 +240,6 @@ public final class EmployeeDialogues {
         return best;
     }
 
-    // charabia : mots longs sans voyelle ou avec une longue suite de consonnes
     public static boolean gibberish(String normalized) {
         int bad = 0;
         String[] tokens = normalized.split(" ");
@@ -256,7 +251,6 @@ public final class EmployeeDialogues {
         return bad > 0 && bad * 2 >= tokens.length;
     }
 
-    // humeur : "good", "neutral" ou "bad"
     public String reply(String id, String mood, @Nullable String last, Random random) {
         Intent intent = intents.get(id);
         if (intent == null) {
@@ -274,7 +268,6 @@ public final class EmployeeDialogues {
                     boolean punctuation = piece.matches("^[.,!?…:;)].*");
                     if (b.length() > 0 && !punctuation) {
                         b.append(' ');
-                        // « Euh, Sérieusement » -> « Euh, sérieusement »
                         if (b.charAt(b.length() - 2) == ',' && piece.length() > 1
                                 && Character.isUpperCase(piece.charAt(0)) && (Character.isLowerCase(piece.charAt(1)) || piece.charAt(1) == '\'')) {
                             piece = Character.toLowerCase(piece.charAt(0)) + piece.substring(1);

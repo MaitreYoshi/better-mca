@@ -46,6 +46,9 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
     private Long mcavie$birthDay;
 
     @Unique
+    private long mcavie$ageBoost;
+
+    @Unique
     private Component mcavie$birthLine;
 
     @Unique
@@ -136,7 +139,7 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
                 mcavie$menuEntry = happiness;
                 mcavie$menuLine = HappinessDisplay.menuLine(happiness);
             }
-            context.setTooltipForNextFrame(font, mcavie$menuLine, 10, 30 + ROW_HEIGHT * row);
+            net.conczin.mca.client.gui.widget.WidgetUtils.drawTooltip(context, font, mcavie$menuLine, 10, 30 + ROW_HEIGHT * row);
         }
 
         RelationsClient.Entry friend = mcavie$bestFriend();
@@ -144,7 +147,7 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
             int row = 4 + (mcavie$birthDay == null ? 0 : 1) + (happiness == null ? 0 : 1);
             Component line = Component.translatable(friend.female() ? "gui.mca_vie.relations.best_friend.female" : "gui.mca_vie.relations.best_friend",
                     Component.literal(friend.name()).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.WHITE);
-            context.setTooltipForNextFrame(font, line, 10, 30 + ROW_HEIGHT * row);
+            net.conczin.mca.client.gui.widget.WidgetUtils.drawTooltip(context, font, line, 10, 30 + ROW_HEIGHT * row);
         }
 
         if (mcavie$birthDay == null) {
@@ -157,14 +160,13 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
             mcavie$birthLineDay = birth;
             mcavie$birthLineToday = today;
         }
-        context.setTooltipForNextFrame(font, mcavie$birthLine, 10, 30 + ROW_HEIGHT * 4);
+        net.conczin.mca.client.gui.widget.WidgetUtils.drawTooltip(context, font, mcavie$birthLine, 10, 30 + ROW_HEIGHT * 4);
     }
 
     @Unique
     private Component mcavie$createBirthLine(long birth, long today) {
-        // birth = jour calendaire exact envoyé par le serveur ; today = jour exact du calendrier qui défile
         LocalDate date = WorldCalendar.dateOfCalendarDay(birth);
-        int age = com.maitreyoshi.mcavie.tree.client.TreeTexts.ageBetween(birth, 0, today);
+        int age = com.maitreyoshi.mcavie.tree.client.TreeTexts.ageBetween(birth - mcavie$ageBoost, 0, today);
 
         Component day = date.getDayOfMonth() == 1
                 ? Component.translatable("calendar.mca_vie.first_day")
@@ -184,7 +186,9 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
     }
 
     @Override
-    public void mcavie$setBirthDay(long birthDay) {
+    public void mcavie$setBirthDay(long birthDay, long ageBoost) {
         mcavie$birthDay = birthDay;
+        mcavie$ageBoost = ageBoost;
+        mcavie$birthLine = null;
     }
 }

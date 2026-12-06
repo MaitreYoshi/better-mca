@@ -22,7 +22,6 @@ public final class Registration {
         });
     }
 
-    /** Propriétés de bloc avec leur identifiant (obligatoire depuis 1.21.2). */
     public static net.minecraft.world.level.block.state.BlockBehaviour.Properties block(String name, net.minecraft.world.level.block.state.BlockBehaviour.Properties props) {
         return props.setId(ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, MCAVie.id(name)));
     }

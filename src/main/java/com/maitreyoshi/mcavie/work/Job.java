@@ -5,7 +5,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-// ordinal sauvegardé : ne jamais réordonner, seulement ajouter à la fin
 public enum Job {
     NONE("none", Items.BARRIER, Items.AIR),
     FARMER("farmer", Items.WHEAT, Items.STONE_HOE),

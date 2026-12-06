@@ -213,7 +213,6 @@ public class MemorialBlock extends Block implements EntityBlock {
         registry.refresh(world.getServer(), village.get().getId());
     }
 
-    // le retrait du registre se fait dans MemorialBlockEntity.preRemoveSideEffects (l'entité n'existe plus ici)
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel world, BlockPos pos, boolean moved) {
         if (!world.getBlockState(pos).is(this)) {

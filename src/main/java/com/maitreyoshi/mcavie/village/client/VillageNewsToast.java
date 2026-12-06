@@ -22,7 +22,6 @@ public final class VillageNewsToast implements Toast {
     private static final long DURATION = 6000L;
     private static final int WIDTH = 160;
     private static final Identifier BACKGROUND = Identifier.withDefaultNamespace("toast/advancement");
-    /** Hauteur maximale d'un encart : les 5 emplacements de 32 pixels. */
     private static final int MAX_LINES = (5 * 32 - 22) / 10;
 
     private final int kind;

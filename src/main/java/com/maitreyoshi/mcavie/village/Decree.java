@@ -4,7 +4,6 @@ import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-// ordinal sauvegardé : ne jamais réordonner, seulement ajouter à la fin
 public enum Decree {
     FEAST(VillageRank.VILLAGE, Kind.MONTHLY),
     BIRTH_BONUS(VillageRank.VILLAGE, Kind.TOGGLE),

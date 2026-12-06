@@ -161,7 +161,6 @@ public class PhoneScreen extends Screen {
     private boolean confirmFire;
     private List<EmployeeChat.Line> employeeChat = List.of();
     private boolean employeeChatLoaded;
-    // réponse du PNJ retenue quelques instants pendant qu'il « écrit »
     private boolean awaitingReply;
     private List<EmployeeChat.Line> pendingChat;
     private long revealTick;
@@ -262,7 +261,6 @@ public class PhoneScreen extends Screen {
         context.enableScissor(x1, y1, x2, y2);
     }
 
-    // Ombre seulement pour les textes clairs : en theme clair, l'ombre noire sous un texte fonce le rend illisible.
     private static boolean shadow(int color) {
         int r = (color >> 16) & 0xFF;
         int g = (color >> 8) & 0xFF;
@@ -768,7 +766,6 @@ public class PhoneScreen extends Screen {
         float cx = sx + sw / 2f;
         float cy = (top + bottom) / 2f;
         int size = PhoneMap.size();
-        // Carte orientee : le regard du joueur pointe vers le haut de l'ecran.
         mapAngle = PhoneSettings.mapRotate ? Mth.wrapDegrees(Mth.lerp(tickDelta, minecraft.player.yRotO, minecraft.player.getYRot()) + 180f) : 0f;
         scissor(context, sx, top, sx + sw, bottom);
         context.pose().pushMatrix();
@@ -2185,7 +2182,6 @@ public class PhoneScreen extends Screen {
         clampScroll(by + 24, bottom);
     }
 
-    // tête du PNJ (entité du monde ou reconstruite depuis son apparence), sinon pastille avec l'initiale
     private void drawEmployeeHead(GuiGraphicsExtractor context, PhoneEmployees.Employee e, int x, int y, int box) {
         LivingEntity look = EmployeeLooks.get(e);
         if (look == null) {
@@ -2207,7 +2203,6 @@ public class PhoneScreen extends Screen {
 
     private static final String[] EMPLOYEE_ORDERS = {"follow", "stay", "home", "work"};
 
-    // fiche employé : ordre actif/en attente, boutons d'ordres, messagerie, rapport du jour
     private int renderEmployeeExtras(GuiGraphicsExtractor context, PhoneEmployees.Employee e, int x, int y, int w) {
         UUID id = e.uuid();
         if (!e.order().isEmpty()) {

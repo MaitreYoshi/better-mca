@@ -13,7 +13,6 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
 
-/** /villagerank <hamlet|village|town|city|metropolis> : fixe le rang du village le plus proche (op). */
 public final class VillageRankCommand {
     private VillageRankCommand() {
     }

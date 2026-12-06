@@ -34,7 +34,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public final class GhostAltarClient {
-    // cadre de la photo dans le modèle (pixels), face avant au nord
     private static final float X0 = 6, X1 = 10, Y0 = 7, Y1 = 12.5f, Z = 14.4f;
 
     private GhostAltarClient() {
@@ -76,7 +75,6 @@ public final class GhostAltarClient {
             float dv = target < ratio ? 1 : ratio / target;
             float u0 = 0.5f - du / 2, u1 = 0.5f + du / 2, v0 = 0.5f - dv / 2, v1 = 0.5f + dv / 2;
             float z = Z / 16;
-            // vu depuis le nord, la gauche de l'image est du côté x+
             consumers.draw(RenderTypes.text(picture.texture()), (buffer, m) -> {
                 vertex(buffer, m, X1 / 16, Y1 / 16, z, u0, v0, light);
                 vertex(buffer, m, X1 / 16, Y0 / 16, z, u0, v1, light);

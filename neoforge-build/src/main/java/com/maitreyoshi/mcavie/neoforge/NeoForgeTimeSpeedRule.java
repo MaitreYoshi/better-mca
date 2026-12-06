@@ -21,11 +21,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiConsumer;
 
-/**
- * Règle de jeu {@code mca_vie:time_speed} sur NeoForge. Les règles 26.x n'acceptent que des entiers ou
- * des booléens : la valeur est l'indice de {@link TimeSpeed} (0 = jour, 1 = semaine, 2 = mois,
- * 3 = saison, 4 = année).
- */
 final class NeoForgeTimeSpeedRule implements TimeSpeedRule {
     private static final TimeSpeed[] VALUES = TimeSpeed.values();
     private final IEventBus modBus;

@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Pendant le réveil, le joueur ne bouge pas encore.
 @Mixin(KeyboardInput.class)
 public abstract class WakeUpInputMixin extends ClientInput {
     @Inject(method = "tick", at = @At("TAIL"))

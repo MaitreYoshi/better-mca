@@ -5,10 +5,6 @@ import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Forme dessinée sur la carte du plan : une liste de rectangles (x0, z0, x1, z1 inclus) qui devient le contour exact du bâtiment.
- * Un bâtiment qui en a une n'est plus redétecté par l'inondation MCA : on recompte seulement les blocs dans sa forme.
- */
 public final class BuildingShape {
     private BuildingShape() {
     }
@@ -18,12 +14,10 @@ public final class BuildingShape {
 
         void mcavie$setShape(int[] shape);
 
-        /** Couche Y choisie sur la carte pour un bâtiment souterrain, {@link TerrainMap#SURFACE} sinon. */
         int mcavie$getLayer();
 
         void mcavie$setLayer(int layer);
 
-        /** Recalcule hauteur, intérieur et blocs dans la forme ; ne touche à rien si un chunk de la forme n'est pas chargé. */
         Building.validationResult mcavie$scanShape(Level world);
     }
 
@@ -52,7 +46,6 @@ public final class BuildingShape {
         return false;
     }
 
-    /** Cases de la forme, sans doublon, en clés (x << 32 | z). */
     public static List<long[]> cells(int[] shape) {
         java.util.Set<Long> seen = new java.util.HashSet<>();
         List<long[]> out = new ArrayList<>();
@@ -80,7 +73,6 @@ public final class BuildingShape {
         return out;
     }
 
-    /** Deux rectangles se chevauchent ou se touchent par un côté (règle du plan de rue). */
     public static boolean joins(int[] a, int[] b) {
         boolean xo = a[0] <= b[2] && b[0] <= a[2];
         boolean zo = a[1] <= b[3] && b[1] <= a[3];

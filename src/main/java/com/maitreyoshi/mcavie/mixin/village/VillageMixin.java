@@ -16,7 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = Village.class, remap = false)
 public abstract class VillageMixin implements VillageState.Holder {
-    @Unique
+    @org.spongepowered.asm.mixin.Shadow
+    private net.conczin.mca.util.BlockBoxExtended box;
+
     private final VillageState mcavie$state = new VillageState();
 
     @Override
@@ -28,6 +30,10 @@ public abstract class VillageMixin implements VillageState.Holder {
     private void mcavie$load(CompoundTag nbt, ServerLevel world, CallbackInfo ci) {
         if (nbt.contains(VillageState.NBT_KEY)) {
             mcavie$state.readNbt(nbt.getCompoundOrEmpty(VillageState.NBT_KEY));
+        }
+        int[] zone = nbt.getIntArray("mca_vie_zone").orElse(new int[0]);
+        if (zone.length == 6 && ((Village) (Object) this).getBuildings().isEmpty()) {
+            box = new net.conczin.mca.util.BlockBoxExtended(zone[0], zone[1], zone[2], zone[3], zone[4], zone[5]);
         }
     }
 

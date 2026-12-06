@@ -827,7 +827,6 @@ public final class TreeLayoutCheck {
         return layout.byId.containsKey(id) ? id : NIL;
     }
 
-    // Carte centrale : ses parents sont au milieu de toute la fratrie (mêmes cartes parents), pas au-dessus d'elle seule.
     static int siblingsLow(TreeLayout layout, TreeLayout.Card x) {
         int lo = x.centerX();
         for (TreeLayout.Card c : rowOf(layout, x)) {
@@ -874,7 +873,6 @@ public final class TreeLayoutCheck {
             }
             if (f != null && m != null) {
                 int ax = (f.right() + m.left()) / 2;
-                // Une épouse intercalée : le couple descend de l'intervalle juste à gauche de la mère.
                 if (x == root) {
                     for (TreeLayout.Card c : rowOf(layout, f)) {
                         if (c.centerX() > f.centerX() && c.centerX() < m.centerX()) {
@@ -936,7 +934,6 @@ public final class TreeLayoutCheck {
         int lo = full.stream().mapToInt(TreeLayout.Card::centerX).min().orElse(0);
         int hi = full.stream().mapToInt(TreeLayout.Card::centerX).max().orElse(0);
         for (TreeLayout.Card c : fatherSide) {
-            // Avec une autre mère affichée, les enfants passent à droite, sous l'autre épouse du père.
             if (present(layout, c.person.mother()).equals(NIL) || c.person.mother().equals(c.person.father()) ? c.centerX() > lo : c.centerX() >= lo && c.centerX() <= hi) {
                 r.siblings++;
                 r.note("father-side half-sibling " + c.person.name() + " among full siblings");

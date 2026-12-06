@@ -139,7 +139,6 @@ public final class Surnames {
         return filled;
     }
 
-    /** Met en majuscules le nom de famille déjà présent dans les fiches de l'arbre (anciens mondes). */
     public static void uppercaseTree(ServerLevel world) {
         FamilyTree tree = FamilyTree.get(world);
         SurnameRegistry registry = SurnameRegistry.get(world.getServer());
@@ -160,7 +159,6 @@ public final class Surnames {
         }
     }
 
-    /** Joueur dont le nom MCA garde un nom de famille en minuscules. */
     public static void uppercasePlayer(ServerPlayer player) {
         String surname = SurnameRegistry.get(player.level().getServer()).get(player.getUUID());
         if (surname == null) {

@@ -11,7 +11,6 @@ import net.minecraft.util.RandomSource;
 import java.util.UUID;
 
 public enum Orientation {
-    // ordinal sauvegardé : ajouter seulement à la fin
     STRAIGHT,
     GAY,
     BISEXUAL,

@@ -16,10 +16,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
-/**
- * Minecraft 26.x n'accepte plus que des paquets typés : tous nos anciens canaux passent par deux paquets
- * « bruts » (un par sens) qui portent l'identifiant du canal et les octets écrits comme avant.
- */
 public record RawPayload(Type<RawPayload> type, Identifier channel, byte[] data) implements CustomPacketPayload {
     public static final Type<RawPayload> S2C = new Type<>(MCAVie.id("raw_s2c"));
     public static final Type<RawPayload> C2S = new Type<>(MCAVie.id("raw_c2s"));
@@ -45,7 +41,6 @@ public record RawPayload(Type<RawPayload> type, Identifier channel, byte[] data)
         return new FriendlyByteBuf(Unpooled.wrappedBuffer(data));
     }
 
-    /** Côté serveur (et solo) : reçoit C2S ; sur serveur dédié, déclare aussi le type S2C. */
     static synchronized void initServer() {
         if (serverReady) {
             return;
@@ -57,7 +52,6 @@ public record RawPayload(Type<RawPayload> type, Identifier channel, byte[] data)
         }
     }
 
-    /** Côté client : reçoit S2C. */
     public static synchronized void initClient() {
         if (clientReady) {
             return;

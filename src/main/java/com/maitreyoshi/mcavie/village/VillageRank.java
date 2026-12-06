@@ -3,7 +3,6 @@ package com.maitreyoshi.mcavie.village;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-// ordinal sauvegardé : ne jamais réordonner, seulement ajouter à la fin
 public enum VillageRank {
     HAMLET,
     VILLAGE,

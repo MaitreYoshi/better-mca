@@ -118,7 +118,6 @@ public class WorkstationBlock extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
-    // le contenu est lâché par BlockEntity.preRemoveSideEffects (Container) ; on prévient les comparateurs
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel world, BlockPos pos, boolean moved) {
         Containers.updateNeighboursAfterDestroy(state, world, pos);

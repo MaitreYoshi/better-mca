@@ -53,7 +53,6 @@ public final class WorldCalendar {
                 }
             }
         });
-        // MCA garde sa file de villageois à convertir d'un monde à l'autre : un villageois du monde fermé bloquait l'ouverture du suivant à 100 %
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> clearSpawnQueue());
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
             server = null;
@@ -79,7 +78,6 @@ public final class WorldCalendar {
         s.getPlayerList().getPlayers().forEach(WorldCalendar::sendSegments);
     }
 
-    // ancrage à l'instant exact : la date affichée et les âges ne bougent pas, seul le rythme change ensuite
     static List<Segment> withSpeed(List<Segment> current, long timeOfDay, double speed) {
         List<Segment> segments = new ArrayList<>(current);
         long now = Math.max(0, timeOfDay + TICKS_OFFSET);
@@ -133,7 +131,6 @@ public final class WorldCalendar {
         return s != null && (s.isDedicatedServer() || s.isSameThread()) ? serverSegments : clientSegments;
     }
 
-    // segments en ticks (jeu décalé de TICKS_OFFSET → calendrier) : un changement de vitesse en cours de journée reste exact
     private static Segment segmentAt(List<Segment> segments, long gameTick) {
         for (int i = segments.size() - 1; i > 0; i--) {
             if (segments.get(i).gameStart() <= gameTick) {
@@ -190,8 +187,6 @@ public final class WorldCalendar {
         return calendarDaysBetween(fromGameDay, toGameDay) / DAYS_PER_YEAR;
     }
 
-    // jour de la semaine de travail : suit les jours de jeu, quelle que soit la vitesse du calendrier
-    // (sinon à « 1 jour = 1 semaine » le calendrier reste bloqué sur le même jour, parfois un dimanche)
     public static java.time.DayOfWeek rhythmDay(CalendarDate date) {
         return FIRST_DAY.getDayOfWeek().plus(date.dayIndex());
     }
@@ -247,7 +242,6 @@ public final class WorldCalendar {
         return span <= 1 ? start : start + Math.floorMod(seed, span);
     }
 
-    /** Jour calendaire d'une date affichée (années affichées : pas d'an 0, -1 = an 0 ISO). */
     public static long calendarDayOfDisplayDate(int year, int month, int day) {
         LocalDate date = LocalDate.of(year < 0 ? year + 1 : year, month, day);
         return java.time.temporal.ChronoUnit.DAYS.between(FIRST_DAY, date);

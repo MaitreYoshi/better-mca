@@ -32,7 +32,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Fantôme d'un défunt : se promène la nuit autour de son autel, intouchable, et s'efface à l'aube. */
 public class GhostEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> LOOK = SynchedEntityData.defineId(GhostEntity.class, EntityDataSerializers.STRING);
     @Nullable
@@ -73,7 +72,6 @@ public class GhostEntity extends PathfinderMob {
     private UUID person;
     @Nullable
     private BlockPos altar;
-    /** Corps MCA utilisé pour le rendu côté client. */
     @Nullable
     public Object clientBody;
     @Nullable
@@ -159,7 +157,6 @@ public class GhostEntity extends PathfinderMob {
         }
     }
 
-    /** Défunt mort au stade bébé MCA (d'après l'âge gardé dans son apparence). */
     public boolean isBabyGhost() {
         CompoundTag look = look();
         return look.contains("Age") && net.conczin.mca.entity.ai.relationship.AgeState.byCurrentAge(look.getIntOr("Age", 0))
@@ -194,7 +191,6 @@ public class GhostEntity extends PathfinderMob {
         if (altar == null) {
             return;
         }
-        // bloqué (mur plein, falaise) : on change de destination
         if (tickCount % 40 == 0) {
             if (drift != null && lastSpot != null && lastSpot.distanceToSqr(position()) < 0.1) {
                 drift = null;
@@ -261,7 +257,6 @@ public class GhostEntity extends PathfinderMob {
                 || state.is(net.minecraft.tags.BlockTags.COPPER_ORES);
     }
 
-    /** Les lieux de sa vie : sa maison, son travail, le centre du village. */
     private BlockPos[] anchors(ServerLevel server) {
         if (anchors == null) {
             net.conczin.mca.server.world.data.Village village = VillageManager.get(server).findNearestVillage(altar, 0).orElse(null);
@@ -285,7 +280,6 @@ public class GhostEntity extends PathfinderMob {
         return pos.length == 3 ? new BlockPos(pos[0], pos[1], pos[2]) : null;
     }
 
-    /** Un point où il peut se tenir, autour d'un des lieux de sa vie ; null si rien trouvé. */
     @Nullable
     private Vec3 destination() {
         if (!(level() instanceof ServerLevel server)) {
@@ -317,7 +311,6 @@ public class GhostEntity extends PathfinderMob {
             if (!level().hasChunkAt(new BlockPos(x, feet, z))) {
                 continue;
             }
-            // d'abord à la hauteur du lieu (étages, rues), puis à la sienne, sinon à la surface
             for (int base : new int[]{anchor.getY(), feet}) {
                 for (int dy : new int[]{0, 1, -1, 2, -2, 3, -3}) {
                     BlockPos p = new BlockPos(x, base + dy, z);
@@ -334,7 +327,6 @@ public class GhostEntity extends PathfinderMob {
         return null;
     }
 
-    /** Les vivants réveillés qui le voient : peur et fuite, ou émotion pour ses proches. */
     private void frighten(ServerLevel server) {
         if (person == null) {
             return;
@@ -388,7 +380,6 @@ public class GhostEntity extends PathfinderMob {
         return world.getBlockState(pos).getCollisionShape(world, pos).isEmpty();
     }
 
-    /** Pieds et tête libres, sol juste dessous (ou une marche plus bas). */
     private boolean standable(BlockPos feet) {
         return empty(feet) && empty(feet.above()) && (!empty(feet.below()) || !empty(feet.below(2)));
     }
@@ -405,10 +396,6 @@ public class GhostEntity extends PathfinderMob {
     private final java.util.Map<Long, Boolean> wallCache = new java.util.HashMap<>();
     private int wallCacheAge = -1;
 
-    /**
-     * Murs des bâtiments traversables seulement s'ils sont minces (2 blocs max) avec un espace libre de chaque côté ;
-     * le sol sous ses pieds, le décor naturel et les masses pleines restent solides.
-     */
     public boolean passesThrough(net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
         if (pos.getY() + 0.5 <= getY() || natural(state)) {
             return false;
@@ -433,7 +420,6 @@ public class GhostEntity extends PathfinderMob {
         return false;
     }
 
-    // Intouchable : on le traverse, on ne peut ni le frapper ni lui parler.
     @Override
     public boolean isPickable() {
         return false;
@@ -482,7 +468,6 @@ public class GhostEntity extends PathfinderMob {
         return false;
     }
 
-    // Jamais sauvegardé : l'autel le fait revenir chaque nuit.
     @Override
     public boolean save(net.minecraft.world.level.storage.ValueOutput output) {
         return false;

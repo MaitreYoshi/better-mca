@@ -83,7 +83,6 @@ public abstract class FamilyTreeNodeMixin {
             SpouseRegistry.recordMarriage(id, partner);
         } else if (mcavie$wasMarried && FamilyTreeNode.isValid(mcavie$previousPartner) && !FamilyTreeNode.isValid(partner)
                 && relationshipState == RelationshipState.SINGLE && !deceased) {
-            // fin d'un mariage sans décès (un décès laisse l'état WIDOW) : divorce
             FamilyTree root = getRoot();
             boolean partnerDead = root != null && root.getOrEmpty(mcavie$previousPartner).map(FamilyTreeNode::isDeceased).orElse(false);
             if (!partnerDead) {

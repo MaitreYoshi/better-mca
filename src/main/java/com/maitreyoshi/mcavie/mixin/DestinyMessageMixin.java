@@ -10,8 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Destin MCA : la recherche du village tourne sur un autre fil, mais le téléport (tickets de chunk,
-// point d'apparition) doit se faire sur le fil du serveur, sinon le monde peut se bloquer.
 @Mixin(value = DestinyMessage.class, remap = false)
 public abstract class DestinyMessageMixin {
     @Shadow

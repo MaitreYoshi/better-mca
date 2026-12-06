@@ -22,7 +22,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
-/** Couleur de carte d'un bloc : moyenne de la texture de sa face du dessus, teinte de biome par défaut comprise. Résultat en RGB. */
 final class BlockMapColors {
     private static final Map<BlockState, Integer> BY_STATE = new HashMap<>();
     private static final Map<Identifier, Integer> BY_TEXTURE = new HashMap<>();
@@ -36,7 +35,6 @@ final class BlockMapColors {
         BY_TEXTURE.clear();
     }
 
-    /** Pixels en ABGR pour NativeImage. */
     static int[] render(int size, BlockState[] palette, int[] pixels, byte[] flags) {
         if (BY_STATE.size() > 8192) {
             clear();

@@ -7,7 +7,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Mode génération : « Réapparaître » ouvre d'abord le choix du corps.
 @Mixin(LocalPlayer.class)
 public abstract class RebirthRespawnMixin {
     @Inject(method = "respawn", at = @At("HEAD"), cancellable = true)

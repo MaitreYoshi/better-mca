@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.phys.AABB;
 import java.util.Comparator;
 import java.util.List;
@@ -26,6 +27,8 @@ public class DoctorTask extends AbstractJobTask {
     private static final int TREAT_TICKS = 40;
     private static final float HEAL_AMOUNT = 6F;
     private static final double REACH_SQ = 6.25;
+    private static final double NEAR_SQ = 16;
+    private static final double WAIT_SQ = 64;
     private static final int REACH_TICKS = 200;
     private static final long BLACKLIST_TICKS = 2400;
 
@@ -81,7 +84,15 @@ public class DoctorTask extends AbstractJobTask {
             return;
         }
         BlockPos pos = patient.blockPosition();
-        if (villager.distanceToSqr(patient) > REACH_SQ) {
+        double distance = villager.distanceToSqr(patient);
+        if (distance <= WAIT_SQ && !patient.isSleeping()) {
+            patient.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+            patient.getNavigation().stop();
+            patient.getLookControl().setLookAt(villager);
+        }
+        boolean close = distance <= REACH_SQ
+                || distance <= NEAR_SQ && villager.getNavigation().isDone() && villager.hasLineOfSight(patient);
+        if (!close) {
             walkTo(villager, pos);
             if (reach.giveUp(world, patientId)) {
                 patientId = null;

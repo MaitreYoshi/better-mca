@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-// Vérifie le moteur de mots-clés de la messagerie Employés sur des messages types (hors jeu).
 public final class EmployeeDialoguesCheck {
     private static int failures;
 
@@ -63,7 +62,6 @@ public final class EmployeeDialoguesCheck {
         }
     }
 
-    // phrase<TAB>id attendu, ou phrase<TAB>!effet1,effet2 (effets interdits : faux positifs)
     private static void phrases(EmployeeDialogues d, String file) throws Exception {
         java.nio.file.Path path = java.nio.file.Path.of(file);
         if (!java.nio.file.Files.exists(path)) {

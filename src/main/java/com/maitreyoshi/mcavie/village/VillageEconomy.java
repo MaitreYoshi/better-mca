@@ -77,7 +77,6 @@ public final class VillageEconomy {
     }
 
     public static long availableShare(VillageState state) {
-        // Plus de quota : le maire peut retirer tout le trésor, chaque mouvement est inscrit au journal.
         return Math.max(0, state.treasury);
     }
 
@@ -98,7 +97,6 @@ public final class VillageEconomy {
                 .orElse(50);
     }
 
-    /** « Payé en nature » retiré à la demande : l'impôt est entièrement payé en émeraudes. */
     private static final boolean NATURE_TAXES = false;
 
     public static boolean tick(Village village, ServerLevel world, long today) {
@@ -114,7 +112,6 @@ public final class VillageEconomy {
         return changed;
     }
 
-    /** La part des joueurs se recalcule chaque jour sur le trésor du moment (hors émeraudes déposées). */
     private static void refreshDailyShare(VillageState state, long today) {
         state.shareBase = Math.max(0, state.treasury - state.depositPool);
         state.withdrawnToday = 0;
@@ -168,7 +165,7 @@ public final class VillageEconomy {
             if (record == null || record.job == Job.NONE || record.job == Job.RETIRED || state.prisoners.containsKey(uuid)) {
                 continue;
             }
-            Long birth = life.getBirthDay(uuid);
+            Long birth = life.ageBirthDay(uuid);
             if (birth != null && LifeCycle.ageInYears(birth, sunday) < config.taxAdultAge) {
                 continue;
             }

@@ -18,7 +18,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
-/** Mode génération : le joueur sans âge choisit le sien (sa date de naissance en découle), avec un aperçu de son corps à cet âge. */
 public class AgeScreen extends Screen {
     private static final int START_AGE = PlayerAges.DEFAULT_AGE;
 
@@ -84,7 +83,6 @@ public class AgeScreen extends Screen {
         }
     }
 
-    /** Copie de l'apparence MCA du joueur, pour ne pas toucher à son vrai modèle. */
     @Nullable
     private VillagerEntityMCA preview() {
         if (!previewTried && minecraft != null && minecraft.player != null && minecraft.level != null) {
@@ -94,7 +92,6 @@ public class AgeScreen extends Screen {
                     @SuppressWarnings("unchecked")
                     VillagerEntityMCA copy = ((EntityType<VillagerEntityMCA>) look.getType()).create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                     if (copy != null) {
-                        // sans identifiant, le rendu MCA 8 lève une exception et le corps reste invisible
                         copy.setId(com.maitreyoshi.mcavie.compat.client.GuiEntity.fakeId());
                         net.minecraft.world.level.storage.TagValueOutput output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
                                 net.minecraft.util.ProblemReporter.DISCARDING, minecraft.level.registryAccess());
@@ -126,7 +123,6 @@ public class AgeScreen extends Screen {
             ((AgeHolder) body).mcavie$setAgeYears(years);
             body.refreshDimensions();
         } catch (RuntimeException ignored) {
-            // aperçu figé à l'âge précédent
         }
     }
 
@@ -174,7 +170,6 @@ public class AgeScreen extends Screen {
             try {
                 InventoryScreen.extractEntityInInventoryFollowsMouse(context, width / 2 - size * 2, feet - size * 9 / 4, width / 2 + size * 2, feet + size / 4, size, 0.0625f, mouseX, mouseY, body);
             } catch (RuntimeException ignored) {
-                // rendu MCA impossible : pas d'aperçu
             }
         }
         super.extractRenderState(context, mouseX, mouseY, delta);

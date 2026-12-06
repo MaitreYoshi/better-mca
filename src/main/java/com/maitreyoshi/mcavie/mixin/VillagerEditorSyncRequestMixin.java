@@ -28,13 +28,10 @@ public abstract class VillagerEditorSyncRequestMixin {
             Surnames.onEditorRename(villager);
         }
         if (uuid.equals(player.getUUID())) {
-            // l'éditeur MCA remet l'apparence adulte : on rétablit le stade d'âge du joueur
             com.maitreyoshi.mcavie.life.PlayerAges.apply(player);
         }
     }
 
-    // Un nom complet tapé dans l'éditeur (« Prénom NOM ») retrouve la fiche existante, joueur compris,
-    // même si l'arbre range le nom de famille à part : MCA créait sinon une nouvelle personne homonyme.
     @Inject(method = "getFamilyNode", at = @At("HEAD"), cancellable = true)
     private void mcavie$findByFullName(ServerPlayer player, net.conczin.mca.server.world.data.FamilyTree tree, String name,
                                        net.conczin.mca.entity.ai.relationship.Gender gender,

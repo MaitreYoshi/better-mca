@@ -129,10 +129,6 @@ public final class JobProfessions {
                 List.of(sell(Items.GOLDEN_CARROT, 4, 3)));
     }
 
-    /**
-     * Aligne le niveau d'échange vanilla sur le niveau de métier (Apprenti 1 ... Maître 5) :
-     * chaque niveau gagné ajoute les offres de ce niveau, comme une montée de niveau vanilla.
-     */
     public static void syncTradeLevel(Villager villager, Job job, int jobLevel) {
         VillagerProfession profession = BY_JOB.get(job);
         if (profession == null || villager.level().isClientSide() || villager.getVillagerData().profession().value() != profession) {
@@ -157,10 +153,6 @@ public final class JobProfessions {
         TRADES.put(job, List.of(levels));
     }
 
-    /**
-     * Offres de nos métiers (les échanges vanilla 26.x sont en données, on garde les nôtres en code) :
-     * appelé par le mixin de Villager.updateTrades ; renvoie false si ce n'est pas un de nos métiers.
-     */
     public static boolean addTrades(Villager villager, RandomSource random) {
         VillagerProfession profession = villager.getVillagerData().profession().value();
         for (Map.Entry<Job, VillagerProfession> entry : BY_JOB.entrySet()) {

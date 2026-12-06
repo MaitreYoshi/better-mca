@@ -50,7 +50,6 @@ public final class VillageMarket {
         return isMarketHours(world) && VillageDecrees.residentVillage(villager).map(v -> VillageState.of(v).marketActive).orElse(false);
     }
 
-    /** Commandes et ventes automatiques depuis l'Entrepôt, désactivées : le Marché est un lieu de rassemblement. */
     public static final boolean AUTOMATIC_TRADE = false;
 
     public static boolean tick(Village village, ServerLevel world, VillageState state, Prestige.Result result) {
@@ -72,7 +71,6 @@ public final class VillageMarket {
             return dirty;
         }
         if (!AUTOMATIC_TRADE) {
-            // Marché manuel : les villageois se rassemblent le jour du marché, les joueurs commercent eux-mêmes.
             if (refundPending(state)) {
                 dirty = true;
             }

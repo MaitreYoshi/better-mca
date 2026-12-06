@@ -57,7 +57,6 @@ public final class AgingClient {
         features.mcavie$addFeature(new PlayerCaneLayer(renderer));
     }
 
-    /** Joueur affiché par cet état de rendu. */
     @Nullable
     public static net.minecraft.world.entity.player.Player player(Object state) {
         net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
@@ -65,7 +64,6 @@ public final class AgingClient {
                 && level.getEntity(avatar.id) instanceof net.minecraft.world.entity.player.Player player ? player : null;
     }
 
-    /** Apparence MCA d'un joueur dont l'âge est connu. */
     @Nullable
     public static VillagerEntityMCA look(@Nullable net.minecraft.world.entity.player.Player player) {
         return player != null && net.conczin.mca.MCAClient.getPlayerData(player.getUUID()).orElse(null) instanceof VillagerEntityMCA look
@@ -136,7 +134,6 @@ public final class AgingClient {
         return villager.getOffhandItem().isEmpty() ? main.getOpposite() : null;
     }
 
-    /** Bras de la canne d'un joueur âgé, ou null. */
     @Nullable
     public static HumanoidArm playerCaneArm(net.minecraft.world.entity.player.Player player, VillagerEntityMCA look) {
         AgingConfig config = AgingConfig.get();
@@ -148,7 +145,6 @@ public final class AgingClient {
         return player.getMainHandItem().isEmpty() ? main : player.getOffhandItem().isEmpty() ? main.getOpposite() : null;
     }
 
-    /** Dos voûté et bras de la canne d'un joueur âgé (apparence MCA). */
     public static void posePlayer(net.minecraft.client.model.player.PlayerModel model, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
         net.minecraft.world.entity.player.Player player = player(state);
         VillagerEntityMCA look = look(player);

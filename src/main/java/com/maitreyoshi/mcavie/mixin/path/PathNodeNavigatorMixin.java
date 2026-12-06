@@ -10,7 +10,6 @@ import net.minecraft.world.level.pathfinder.PathFinder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Ajoute aux PNJ MCA les trajets par échelle, que le pathfinding terrestre ignore. */
 @Mixin(PathFinder.class)
 public abstract class PathNodeNavigatorMixin {
     @WrapOperation(method = "findPath(Lnet/minecraft/world/level/pathfinder/Node;Ljava/util/Map;FIF)Lnet/minecraft/world/level/pathfinder/Path;", at = @At(value = "INVOKE",

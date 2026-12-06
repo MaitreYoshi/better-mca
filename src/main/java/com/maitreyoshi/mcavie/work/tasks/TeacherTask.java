@@ -137,7 +137,7 @@ public class TeacherTask extends AbstractJobTask {
             if (last != null && last == today) {
                 return false;
             }
-            Long birth = registry.getBirthDay(v.getUUID());
+            Long birth = registry.ageBirthDay(v.getUUID());
             if (birth == null) {
                 return false;
             }

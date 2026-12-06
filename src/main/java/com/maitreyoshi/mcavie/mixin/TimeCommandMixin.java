@@ -25,7 +25,6 @@ public abstract class TimeCommandMixin {
         if (time <= 0) {
             return time;
         }
-        // La durée demandée est du temps calendaire : /time add 100d avance de 100 jours du calendrier, quelle que soit l'échelle de temps.
         long calendarTicks = Math.min(time, History.MAX_DAYS * WorldCalendar.TICKS_PER_DAY);
         if (time > calendarTicks) {
             source.sendSuccess(() -> Component.translatable("msg.mca_vie.history.limited", History.MAX_DAYS / 365), false);

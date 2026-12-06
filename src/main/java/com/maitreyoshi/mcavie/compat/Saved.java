@@ -19,10 +19,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/**
- * Données de monde 26.x (SavedDataType + codec) en gardant nos méthodes fromNbt/save.
- * Lit aussi l'ancien fichier data/&lt;id&gt;.dat d'un monde venant de la 1.20.1.
- */
 public final class Saved {
     private static final Map<String, SavedDataType<?>> TYPES = new ConcurrentHashMap<>();
 

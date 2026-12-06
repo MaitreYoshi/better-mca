@@ -141,7 +141,6 @@ public class BakerTask extends AbstractJobTask {
         nextScan = 0;
     }
 
-    // four vide : il va chercher le blé rangé par le fermier le plus proche, puis le dépose dans son four
     private BlockPos findSupplier(ServerLevel world, VillagerEntityMCA villager) {
         net.minecraft.resources.Identifier dimension = world.dimension().identifier();
         BlockPos best = null;

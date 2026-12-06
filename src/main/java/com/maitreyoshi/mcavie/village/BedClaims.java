@@ -40,12 +40,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Lits attribués. Le bouton MCA « Attribuer un lit » (sethome) ne choisit plus de lit au hasard autour du joueur :
- * il demande au joueur de cliquer sur le lit voulu (comme le poste de travail). Le lit appartient alors au PNJ
- * jusqu'à ce qu'il soit cassé (ou que le PNJ meure) : sa réservation est maintenue, aucun autre PNJ ne le garde
- * en mémoire et aucun joueur ne peut y dormir. Un PNJ ne possède qu'un lit à la fois.
- */
 public final class BedClaims {
     private static final int CHECK_INTERVAL = 100;
     private static final int PICK_TICKS = 600;
@@ -77,12 +71,10 @@ public final class BedClaims {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING.clear());
     }
 
-    /** Libère le lit d'un PNJ retiré sans mourir (renaissance d'un joueur). */
     public static void release(MinecraftServer server, UUID villager) {
         Registry.get(server).release(villager);
     }
 
-    /** Remplace Residency.setHome de MCA : attend le clic sur le lit. */
     public static void setHome(VillagerEntityMCA villager, ServerPlayer player) {
         if (!villager.requiresHome()) {
             villager.sendChatMessage(player, "interaction.sethome.temporary");
@@ -157,7 +149,6 @@ public final class BedClaims {
             villager.sendChatMessage(player, "interaction.sethome.bedfail");
             return;
         }
-        // ancien lit rendu, lit visé repris aux PNJ qui l'avaient en mémoire (leur réservation passe au nouveau propriétaire)
         GlobalPos current = villager.getBrain().getMemoryInternal(MemoryModuleType.HOME).orElse(null);
         if (current != null && !current.equals(target)) {
             villager.releasePoi(MemoryModuleType.HOME);
@@ -175,7 +166,6 @@ public final class BedClaims {
         villager.sendChatMessage(player, "interaction.sethome.success");
     }
 
-    /** Lits cassés oubliés, propriétaires rétablis, un lit = un PNJ, réservations maintenues. */
     private static void tick(ServerLevel world) {
         boolean full = world.getGameTime() % CHECK_INTERVAL == 0;
         if (!full && DIRTY.isEmpty()) {
@@ -218,7 +208,6 @@ public final class BedClaims {
                 continue;
             }
             if (owner != null && owner.getBrain().getMemoryInternal(MemoryModuleType.HOME).filter(bed::equals).isEmpty()) {
-                // MCA lui a fait oublier son lit : on le lui rend
                 owner.getBrain().setMemory(MemoryModuleType.HOME, bed);
                 owner.getBrain().setMemory(MemoryModuleTypeMCA.FORCED_HOME, true);
                 byBed.computeIfAbsent(bed, k -> new ArrayList<>()).add(owner);
@@ -296,11 +285,9 @@ public final class BedClaims {
 
     private static boolean forced(VillagerEntityMCA villager) {
         Optional<Boolean> forced = villager.getBrain().getMemoryInternal(MemoryModuleTypeMCA.FORCED_HOME);
-        //noinspection OptionalAssignedToNull
         return forced != null && forced.isPresent();
     }
 
-    /** Oublie le lit sans rendre sa réservation (elle appartient au PNJ qui le garde). */
     private static void evict(VillagerEntityMCA villager) {
         villager.getBrain().eraseMemory(MemoryModuleType.HOME);
         villager.getBrain().eraseMemory(MemoryModuleTypeMCA.FORCED_HOME);
@@ -348,7 +335,6 @@ public final class BedClaims {
     private record Claim(UUID villager, String name) {
     }
 
-    /** Lits attribués, sauvegardés avec le monde. */
     private static final class Registry extends SavedData {
         private static final String DATA_ID = "mca_vie_beds";
         private final Map<GlobalPos, Claim> claims = new HashMap<>();

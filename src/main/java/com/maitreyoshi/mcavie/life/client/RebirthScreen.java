@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Choix du corps dans lequel renaître (mode génération). */
 public class RebirthScreen extends Screen {
     private static final int MAX_CARD_W = 74;
     private static final int CARD_H = 118;
@@ -46,12 +45,10 @@ public class RebirthScreen extends Screen {
             for (RebirthClient.Candidate candidate : candidates) {
                 VillagerEntityMCA villager = (candidate.female() ? EntitiesMCA.FEMALE_VILLAGER : EntitiesMCA.MALE_VILLAGER).create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
                 if (villager != null) {
-                    // sans identifiant, le rendu MCA 8 lève une exception et le corps reste invisible
                     villager.setId(com.maitreyoshi.mcavie.compat.client.GuiEntity.fakeId());
                     try {
                         villager.readAdditionalSaveData(com.maitreyoshi.mcavie.compat.Nbt.input(candidate.look(), minecraft.level.registryAccess()));
                     } catch (RuntimeException ignored) {
-                        // apparence partielle : le portrait reste celui par défaut
                     }
                 }
                 portraits.add(villager);
@@ -96,7 +93,6 @@ public class RebirthScreen extends Screen {
         return false;
     }
 
-    /** Une seule ligne de cartes (5 au plus), qui rétrécit si l'écran est étroit. */
     private int cardWidth() {
         int n = Math.max(1, candidates.size());
         return Math.max(40, Math.min(MAX_CARD_W, (width - 16 - GAP * (n - 1)) / n));
@@ -141,7 +137,6 @@ public class RebirthScreen extends Screen {
         for (int i = 0; i < grow.length; i++) {
             grow[i] = Mth.clamp(grow[i] + (i == hovered ? 0.2f : -0.2f) * delta, 0, 1);
         }
-        // la carte survolée est dessinée en dernier, par-dessus ses voisines
         for (int i = 0; i < candidates.size(); i++) {
             if (i != hovered) {
                 drawCard(context, i, i == selected, mouseX, mouseY);
@@ -176,7 +171,6 @@ public class RebirthScreen extends Screen {
             VillagerEntityMCA portrait = i < portraits.size() ? portraits.get(i) : null;
             if (portrait != null) {
                 try {
-                    // le portrait ignore la transformation : on agrandit nous-mêmes son cadre
                     float cx = x + cardW / 2f;
                     float cy = y + CARD_H / 2f;
                     InventoryScreen.extractEntityInInventoryFollowsMouse(context,
@@ -184,7 +178,6 @@ public class RebirthScreen extends Screen {
                             Math.round(cx + (x + cardW - 1 - cx) * scale), Math.round(cy + (y + 86 - cy) * scale),
                             Math.round(Math.min(34, cardW / 2) * scale), 0.0625f, mouseX, mouseY, portrait);
                 } catch (RuntimeException ignored) {
-                    // rendu MCA impossible pour ce portrait
                 }
             }
             drawCentered(context, Component.literal(candidate.name()), x, y + 88, 0xFFFFFFFF);
@@ -196,7 +189,6 @@ public class RebirthScreen extends Screen {
         context.pose().popMatrix();
     }
 
-    /** Texte centré ; trop long, il défile vers la gauche puis revient. */
     private void drawCentered(GuiGraphicsExtractor context, Component text, int cardX, int y, int color) {
         int cardW = cardWidth();
         String line = text.getString();
@@ -206,7 +198,6 @@ public class RebirthScreen extends Screen {
             context.text(font, line, cardX + (cardW - textW) / 2, y, color);
             return;
         }
-        // glisse lentement vers la gauche jusqu'à la fin du nom, s'arrête, puis revient au début
         int overflow = textW - avail;
         float speed = 12f;
         float travel = overflow / speed;
@@ -215,7 +206,6 @@ public class RebirthScreen extends Screen {
         float shift = t < pause ? 0 : t < pause + travel ? (t - pause) / travel
                 : t < 2 * pause + travel ? 1 : 1 - (t - 2 * pause - travel) / travel;
         int offset = -Math.round(overflow * shift);
-        // en 26.2 la zone de découpe suit d'elle-même la transformation (carte agrandie)
         context.enableScissor(cardX + 2, y - 1, cardX + 2 + avail, y + 10);
         context.text(font, line, cardX + 2 + offset, y, color);
         context.disableScissor();
@@ -241,7 +231,6 @@ public class RebirthScreen extends Screen {
             return false;
         }
         if (button == 1) {
-            // arbre généalogique centré sur la personne ; « Terminé » ramène ici
             TreeClient.open(candidates.get(index).id(), this);
             return true;
         }
