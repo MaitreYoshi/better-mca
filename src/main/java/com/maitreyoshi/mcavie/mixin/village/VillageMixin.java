@@ -43,6 +43,10 @@ public abstract class VillageMixin implements VillageState.Holder {
         if (nbt.contains(VillageState.NBT_KEY)) {
             mcavie$state.readNbt(com.maitreyoshi.mcavie.util.Nbt.compound(nbt, VillageState.NBT_KEY));
         }
+        int[] zone = nbt.getIntArray("mca_vie_zone");
+        if (zone.length == 6 && ((Village) (Object) this).getBuildings().isEmpty()) {
+            box = new net.conczin.mca.util.BlockBoxExtended(zone[0], zone[1], zone[2], zone[3], zone[4], zone[5]);
+        }
     }
 
     @Inject(method = "save", at = @At("RETURN"))
@@ -50,7 +54,6 @@ public abstract class VillageMixin implements VillageState.Holder {
         cir.getReturnValue().put(VillageState.NBT_KEY, mcavie$state.toNbt());
     }
 
-    // MCA 7.7.36 ne compte que ses structures : les bâtiments dessinés sur la carte font aussi partie du village
     @Inject(method = "calculateDimensions", at = @At("TAIL"))
     private void mcavie$drawnDimensions(CallbackInfo ci) {
         if (structures.isEmpty() && externalBuildings.isEmpty()) {

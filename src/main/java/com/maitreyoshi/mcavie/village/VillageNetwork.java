@@ -22,6 +22,8 @@ public final class VillageNetwork {
     public static final ResourceLocation MAP_DRAW = MCAVie.id("plan_map_draw");
     public static final ResourceLocation MAP_DRAW_RESULT = MCAVie.id("plan_map_draw_result");
     public static final ResourceLocation MAP_EDIT = MCAVie.id("plan_map_edit");
+    public static final ResourceLocation PLAN_NEARBY = MCAVie.id("plan_nearby");
+    public static final ResourceLocation PLAN_ZONE = MCAVie.id("plan_zone");
 
     private VillageNetwork() {
     }
@@ -94,7 +96,7 @@ public final class VillageNetwork {
                 if (!VillageConfig.get().terrainMap) {
                     return;
                 }
-                net.conczin.mca.server.world.data.VillageManager.get(player.serverLevel()).getOrEmpty(villageId).ifPresent(village -> {
+                PlanZones.resolve(player, villageId).ifPresent(village -> {
                     TerrainMap.Data data = TerrainMap.request(player.serverLevel(), player.getUUID(), village, layer);
                     if (data == null) {
                         return;
@@ -157,6 +159,11 @@ public final class VillageNetwork {
                 new GetVillageRequest().handleServer(player);
             });
         });
+        ServerPlayNetworking.registerGlobalReceiver(PLAN_ZONE, (server, player, handler, buf, responseSender) -> {
+            boolean extend = buf.readBoolean();
+            server.execute(() -> PlanZones.open(player, extend));
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> PlanZones.forget(handler.player.getUUID()));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             FriendlyByteBuf buf = PacketByteBufs.create();
             buf.writeUtf(VillageConfig.get().toJson(), 1 << 20);

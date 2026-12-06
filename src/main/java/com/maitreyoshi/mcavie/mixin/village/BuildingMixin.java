@@ -187,8 +187,6 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
         floorRegions = List.of(BuildingFloorRegionInvoker.mcavie$fromFootprint(floor, footprint));
         self.setLastScan(world.getGameTime());
         if (!world.isClientSide()) {
-            // Départs : cases couvertes hors du pourtour (un avant-toit dessiné dans la forme reste « dehors »),
-            // la plus proche du centre d'abord ; le pourtour seulement s'il n'y a rien d'autre.
             List<BlockPos> start = seeds.isEmpty() ? borderSeeds : seeds;
             double cx = (minX + maxX) / 2.0, cz = (minZ + maxZ) / 2.0;
             start.sort(java.util.Comparator.comparingDouble(b -> (b.getX() - cx) * (b.getX() - cx) + (b.getZ() - cz) * (b.getZ() - cz)));
@@ -207,7 +205,6 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
         return false;
     }
 
-    // MCA 7.7.36 cherche la pièce à 2 blocs du sol près : une forme dessinée couvre toute sa hauteur
     @Inject(method = "containsFloorPosition", at = @At("HEAD"), cancellable = true)
     private void mcavie$shapeFloor(Vec3i pos, CallbackInfoReturnable<Boolean> cir) {
         if (mcavie$shape != null) {

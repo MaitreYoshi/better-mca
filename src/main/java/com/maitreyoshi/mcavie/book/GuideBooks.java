@@ -34,10 +34,6 @@ public final class GuideBooks {
                 () -> new ExtendedWrittenBookItem(com.maitreyoshi.mcavie.compat.Registration.item("tombs_book").stacksTo(1), tombsBook()), item -> TOMBS_BOOK = item);
     }
 
-    /**
-     * Échanges vanilla en données depuis 26.x : clerc et bibliothécaire de niveau 1 proposent
-     * en plus chacun des deux livres avec une chance sur quatre (appelé par VillagerTradesMixin).
-     */
     public static void addTrades(net.minecraft.world.entity.npc.Villager villager, net.minecraft.util.RandomSource random) {
         var data = villager.getVillagerData();
         if (data.getLevel() != 1 || !(data.getProfession() == VillagerProfession.CLERIC || data.getProfession() == VillagerProfession.LIBRARIAN)) {

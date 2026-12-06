@@ -26,8 +26,6 @@ public abstract class PregnancyMixin {
 
     @Unique
     private boolean mcavie$sameSexPartner() {
-        // genres des entités (chargées, MCA l'exige pour la grossesse) : le genre stocké dans l'arbre peut être
-        // faux chez les villageois d'avant l'addon, ce qui bloquait toute grossesse de ces couples
         return mother.getRelationships().getPartner()
                 .filter(VillagerEntityMCA.class::isInstance)
                 .map(p -> ((VillagerEntityMCA) p).getGenetics().getGender() == mother.getGenetics().getGender())

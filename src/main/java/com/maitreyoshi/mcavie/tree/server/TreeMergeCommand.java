@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-// Fusionne deux fiches de l'arbre qui désignent la même personne : la première disparaît au profit de la seconde.
 public final class TreeMergeCommand {
     private TreeMergeCommand() {
     }
@@ -60,7 +59,6 @@ public final class TreeMergeCommand {
         return found.size();
     }
 
-    // Les guillemets éventuels et les espaces multiples ne comptent pas.
     private static String clean(String text) {
         return FamilyGraph.normalize(text.replace("\"", "")).replaceAll("\\s+", " ");
     }
@@ -139,7 +137,6 @@ public final class TreeMergeCommand {
         if (dropSpouse.id().equals(keep.id())) {
             return "spouses";
         }
-        // Un couple en double (les deux époux ont chacun leur doublon) reste fusionnable, époux après époux.
         boolean sameSpouse = keepSpouse == null || keepSpouse.id().equals(dropSpouse.id())
                 || FamilyGraph.normalize(graph.fullName(keepSpouse)).equals(FamilyGraph.normalize(graph.fullName(dropSpouse)));
         return sameSpouse ? null : "spouses";

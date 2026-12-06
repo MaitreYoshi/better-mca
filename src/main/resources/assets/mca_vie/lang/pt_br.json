@@ -754,6 +754,8 @@
   "tree.mca_vie.alive.m": "Vivo",
   "tree.mca_vie.alive.f": "Viva",
   "tree.mca_vie.details.age": "Idade: %s",
+  "tree.mca_vie.details.golden_apple.m": "O fruto proibido que ele comeu o fez crescer mais rápido.",
+  "tree.mca_vie.details.golden_apple.f": "O fruto proibido que ela comeu a fez crescer mais rápido.",
   "tree.mca_vie.details.spouse.m": "Cônjuge: %s",
   "tree.mca_vie.details.spouse.f": "Cônjuge: %s",
   "tree.mca_vie.details.past_spouses": "Ex-cônjuges: %s",
@@ -1769,6 +1771,7 @@
   "gui.mca_vie.player_age": "Idade",
   "gui.mca_vie.final_sleep": "Adormecer pela última vez",
   "msg.mca_vie.final_sleep.death": "%s adormeceu pela última vez",
+  "death.mca_vie.old_age": "Você morreu de velhice aos %s anos",
   "msg.mca_vie.old_age.death": "%s morreu de velhice",
   "gui.mca_vie.rebirth.relative.male": "Parente",
   "gui.mca_vie.rebirth.relative.female": "Parente",
@@ -1796,5 +1799,14 @@
   "toast.mca_vie.marriage": "%1$s e %2$s se casaram",
   "toast.mca_vie.marriage.female": "%1$s e %2$s se casaram",
   "toast.mca_vie.zombie": "%s virou um zumbi",
-  "toast.mca_vie.zombie.female": "%s virou uma zumbi"
+  "toast.mca_vie.zombie.female": "%s virou uma zumbi",
+  "gui.mca_vie.plan.outside": "Você não está em nenhuma vila. Expanda uma vila próxima ou funde uma nova e depois desenhe seus prédios no mapa.",
+  "gui.mca_vie.plan.extend": "Expandir %s",
+  "gui.mca_vie.plan.extend_none": "Expandir uma vila",
+  "gui.mca_vie.plan.extend.tooltip": "Esta vila está a %s blocos. O mapa dela chega até aqui: depois desenhe seu prédio.",
+  "gui.mca_vie.plan.extend.none": "Nenhuma vila a menos de %s blocos.",
+  "gui.mca_vie.plan.found": "Fundar uma vila",
+  "gui.mca_vie.plan.found.tooltip": "Abre um mapa aqui. O primeiro prédio que você desenhar cria a vila.",
+  "gui.mca_vie.plan.found.near": "Há uma vila perto demais: expanda-a.",
+  "msg.mca_vie.map.near_village": "Perto demais de uma vila existente: expanda-a."
 }

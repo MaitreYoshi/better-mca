@@ -67,7 +67,6 @@ public final class TreeSelection {
             Walk walk = queue.poll();
             result.add(walk.id);
             if (walk.depth == 0 && maxUp > 0 && !Collections.disjoint(graph.parents(walk.id), graph.parents(root))) {
-                // l'autre parent d'un demi-frère ou d'une demi-sœur
                 for (UUID parent : graph.parents(walk.id)) {
                     if (result.size() >= max) {
                         break;

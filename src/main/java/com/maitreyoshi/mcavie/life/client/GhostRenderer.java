@@ -17,9 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 
-/** Dessine le fantôme avec le rendu MCA du défunt, blanchâtre et translucide. */
 public class GhostRenderer extends EntityRenderer<GhostEntity> {
-    /** Lus par le mixin de VillagerLayer : les couches MCA passent en translucide et pâlissent. */
     public static boolean active;
     public static float alpha = 0.45f;
     private static final float ALPHA = 0.45f;
@@ -47,7 +45,7 @@ public class GhostRenderer extends EntityRenderer<GhostEntity> {
         ghost.clientLook = look;
         ghost.clientBody = null;
         CompoundTag nbt = look.copy();
-        nbt.remove("isPanicking"); // mort en panique : le fantôme revient apaisé
+        nbt.remove("isPanicking");
         Entity entity = EntityType.create(nbt, ghost.level()).orElse(null);
         if (entity instanceof LivingEntity body) {
             body.setId(com.maitreyoshi.mcavie.compat.client.GuiEntity.fakeId());
@@ -114,7 +112,6 @@ public class GhostRenderer extends EntityRenderer<GhostEntity> {
         }
     }
 
-    /** Couleur ARVB tirée vers un blanc bleuté, avec l'alpha du fantôme. */
     public static int pale(int color) {
         int r = color >> 16 & 0xFF;
         int g = color >> 8 & 0xFF;

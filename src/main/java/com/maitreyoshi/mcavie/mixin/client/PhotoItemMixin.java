@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// L'objet photo (modèle builtin/entity) montre l'image prise.
 @Mixin(BlockEntityWithoutLevelRenderer.class)
 public abstract class PhotoItemMixin {
     @Inject(method = "renderByItem", at = @At("HEAD"), cancellable = true)

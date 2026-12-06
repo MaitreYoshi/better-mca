@@ -20,7 +20,6 @@ public final class ChatHeads {
     private static final int SIZE = 8;
     private static final int MIN_ALPHA = 80;
     public static final int CHAT_RAISE = 12;
-    /** Contexte de dessin du tchat en cours (renseigné par ChatHudMixin). */
     public static GuiGraphics context;
 
     private ChatHeads() {
@@ -39,7 +38,6 @@ public final class ChatHeads {
         if (villager == null) {
             return;
         }
-        // fantôme : la taille du défunt, pas celle de l'entité fantôme
         float height = villager instanceof com.maitreyoshi.mcavie.life.GhostEntity ghost && ghost.clientBody instanceof LivingEntity body
                 ? body.getBbHeight() : villager.getBbHeight();
         int scale = Math.max(1, Math.round(SIZE / (height * 0.25f)));

@@ -28,7 +28,6 @@ public abstract class PhotoHeldItemMixin {
     @Shadow
     protected abstract void renderOneHandedMap(PoseStack matrices, MultiBufferSource consumers, int light, float equipProgress, HumanoidArm arm, float swingProgress, ItemStack stack);
 
-    // Iris (shaders) appelle ce rendu directement, sans passer par GameRenderer.renderItemInHand.
     @Inject(method = "renderHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/player/LocalPlayer;I)V",
             at = @At("HEAD"), cancellable = true)
     private void mcavie$hideInCamera(float tickDelta, PoseStack matrices, MultiBufferSource.BufferSource consumers, LocalPlayer player, int light, CallbackInfo ci) {
@@ -37,7 +36,6 @@ public abstract class PhotoHeldItemMixin {
         }
     }
 
-    // La photo se tient comme une carte. NeoForge teste MapItem au lieu de FILLED_MAP : on passe par l'entrée de la méthode.
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void mcavie$photoAsMap(AbstractClientPlayer player, float tickDelta, float pitch, InteractionHand hand, float swingProgress, ItemStack stack,
                                    float equipProgress, PoseStack matrices, MultiBufferSource consumers, int light, CallbackInfo ci) {

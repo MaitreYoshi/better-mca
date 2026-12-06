@@ -296,7 +296,6 @@ public final class WorkManager {
         return birth == null ? -1 : LifeCycle.ageInYears(birth, WorldCalendar.now(world).dayIndex());
     }
 
-    // clé de traduction du refus d'un métier proposé par un joueur, ou null s'il l'accepte
     public static String jobRefusal(VillagerEntityMCA villager) {
         if (!(villager.level() instanceof ServerLevel world)) {
             return null;

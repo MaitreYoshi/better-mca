@@ -26,7 +26,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public class SpouseRegistry extends SavedData {
     private static final String DATA_ID = "mca_surnames_spouses";
 
-    // REMEMBER : simple mémoire ; MARRIED : ce couple devient le plus récent ; DIVORCED : séparation volontaire ; REVIVED : résurrection
     private enum Op { REMEMBER, MARRIED, DIVORCED, REVIVED }
 
     private record Pending(Op op, UUID a, UUID b) {
@@ -34,7 +33,6 @@ public class SpouseRegistry extends SavedData {
 
     private static final Queue<Pending> PENDING = new ConcurrentLinkedQueue<>();
 
-    // ordre d'insertion = ordre chronologique des mariages
     private final Map<UUID, Set<UUID>> spouses = new HashMap<>();
     private final Set<String> divorced = new HashSet<>();
 
@@ -95,7 +93,6 @@ public class SpouseRegistry extends SavedData {
         }
     }
 
-    // Fusion de deux fiches : tout ce qui visait « from » vise désormais « to », sans changer l'ordre des mariages.
     public void replace(UUID from, UUID to) {
         Set<UUID> old = spouses.remove(from);
         for (Map.Entry<UUID, Set<UUID>> entry : spouses.entrySet()) {
@@ -143,7 +140,6 @@ public class SpouseRegistry extends SavedData {
         return divorced.contains(key(a, b));
     }
 
-    // dernier conjoint en date, null s'il n'y en a pas
     @Nullable
     public UUID latest(UUID uuid) {
         Set<UUID> set = spouses.get(uuid);
@@ -156,7 +152,6 @@ public class SpouseRegistry extends SavedData {
         return last;
     }
 
-    // veuvage : l'un des deux est mort, et le défunt reste l'époux tant que le survivant ne s'est pas remarié
     @Nullable
     public UUID widowedSpouse(FamilyTree tree, FamilyTreeNode node) {
         UUID last = lastSpouse(tree, node);
@@ -167,7 +162,6 @@ public class SpouseRegistry extends SavedData {
         return dead ? last : null;
     }
 
-    // sans conjoint actuel : le dernier conjoint, s'il n'y a pas eu divorce et que ni l'un ni l'autre ne s'est remarié
     @Nullable
     private UUID lastSpouse(FamilyTree tree, FamilyTreeNode node) {
         if (FamilyTreeNode.isValid(node.partner())) {
@@ -233,7 +227,6 @@ public class SpouseRegistry extends SavedData {
         }
     }
 
-    // ressuscité : il retrouve son conjoint si celui-ci est en vie et ne s'est pas remarié entre-temps
     private void revive(MinecraftServer server, UUID uuid) {
         FamilyTree tree = FamilyTree.get(server.overworld());
         FamilyTreeNode node = tree.getOrEmpty(uuid).orElse(null);

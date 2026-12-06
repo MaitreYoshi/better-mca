@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** « Définir le lit » : le lit le plus proche du joueur, réservé exactement (voir BedClaims). */
 @Mixin(value = Residency.class, remap = false)
 public abstract class ResidencyMixin {
     @Shadow

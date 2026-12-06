@@ -39,19 +39,16 @@ public final class PhoneMap {
     private PhoneMap() {
     }
 
-    /** Oublie le monde quitté ; la texture est réutilisée à la prochaine ouverture. */
     public static void clear() {
         world = null;
         CACHE.clear();
         order = List.of();
     }
 
-    /** Taille de la texture en pixels (= blocs). */
     public static int size() {
         return (2 * radius + 1) * 16;
     }
 
-    /** Coordonnée bloc du coin nord-ouest de la texture. */
     public static int originX() {
         return (centerX - radius) * 16;
     }
@@ -60,7 +57,6 @@ public final class PhoneMap {
         return (centerZ - radius) * 16;
     }
 
-    /** Met à jour la carte autour du joueur. Retourne false si rien n'est affichable. */
     public static boolean update(Minecraft client) {
         if (client.level == null || client.player == null) {
             return false;
@@ -188,7 +184,6 @@ public final class PhoneMap {
         return true;
     }
 
-    /** Remplit column = {hauteur, profondeur d'eau, id couleur} comme une carte vanilla. */
     private static void surface(LevelChunk chunk, int x, int z, BlockPos.MutableBlockPos mutable, int[] column) {
         int bottom = world.getMinBuildHeight();
         int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) + 1;

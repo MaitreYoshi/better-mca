@@ -32,8 +32,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-// Appli « Employés » : liste des PNJ dont le joueur est l'employeur (registre des métiers) et licenciement à distance.
-// Un PNJ dont le chunk n'est pas chargé est décrit par son dernier instantané ; un licenciement s'applique à son rechargement.
 public final class PhoneEmployees {
     public static final ResourceLocation REQUEST = MCAVie.id("employees_request");
     public static final ResourceLocation LIST = MCAVie.id("employees_list");
@@ -55,13 +53,11 @@ public final class PhoneEmployees {
     private static final int SNAPSHOT_INTERVAL = 5;
     private static final int RATE_WINDOW = 20;
     private static final int RATE_MAX = 20;
-    // [début de la fenêtre, paquets reçus] ; seulement lu et écrit sur le thread serveur
     private static final Map<ServerPlayer, long[]> RATE = new WeakHashMap<>();
 
     private PhoneEmployees() {
     }
 
-    // status : ordinal de WorkStatus, ou -1 si le PNJ ne travaille pas (repos)
     public record Employee(UUID uuid, String name, int job, int status, boolean loaded, float health, float maxHealth,
                            BlockPos pos, String dimension, long seenAgo, @Nullable CompoundTag look,
                            int alerts, String order, String pending, CompoundTag report) {
@@ -129,7 +125,6 @@ public final class PhoneEmployees {
         EmployeeChat.register();
     }
 
-    // appelé par WorkManager.update (toutes les ~20 ticks) pour un PNJ chargé
     public static void update(VillagerEntityMCA villager, ServerLevel world, WorkRegistry.Record record) {
         MinecraftServer server = world.getServer();
         if (ORDER_FIRE.equals(record.pendingOrder)) {
@@ -222,7 +217,6 @@ public final class PhoneEmployees {
         employer.displayClientMessage(Component.translatable("msg.mca_vie.employee.alert." + ALERT_KEYS[bit], villager.getName()), true);
     }
 
-    // appelé sur le thread serveur pour chaque paquet de l'appli
     static boolean allowed(ServerPlayer player) {
         if (!hasPhone(player)) {
             return false;
@@ -278,10 +272,6 @@ public final class PhoneEmployees {
         record.order = order;
     }
 
-    /**
-     * Ordre à distance donné par l'employeur : true s'il est appliqué tout de suite, false s'il attend le
-     * rechargement du PNJ, null si refusé (pas l'employeur, ordre inconnu).
-     */
     @Nullable
     public static Boolean order(ServerPlayer player, UUID uuid, String order) {
         MinecraftServer server = player.level().getServer();
@@ -332,7 +322,6 @@ public final class PhoneEmployees {
         return record.reportDay == today(server) ? record.report : new CompoundTag();
     }
 
-    // apparence compacte pour l'appli : données suivies par MCA (genre, génétique, vêtements, cheveux, traits…) + âge
     public static CompoundTag look(VillagerEntityMCA villager) {
         CompoundTag nbt = new CompoundTag();
         villager.getTypeDataManager().save(villager, nbt);
@@ -362,7 +351,6 @@ public final class PhoneEmployees {
         return tree.getOrEmpty(uuid).map(FamilyTreeNode::isDeceased).orElse(false);
     }
 
-    // mort et non ressuscité : ni réponse aux SMS ni place dans l'appli
     public static boolean isDead(MinecraftServer server, UUID uuid) {
         return find(server, uuid) == null && isDead(FamilyTree.get(server.overworld()), uuid);
     }
@@ -377,7 +365,6 @@ public final class PhoneEmployees {
         player.displayClientMessage(Component.translatable("job.mca_vie.fired", name), true);
     }
 
-    // fin du contrat (licenciement ou démission) : immédiate si le PNJ est chargé, sinon à son rechargement
     public static String dismiss(MinecraftServer server, UUID uuid, WorkRegistry.Record record) {
         VillagerEntityMCA villager = find(server, uuid);
         String name = villager != null ? villager.getName().getString() : nameOf(server, uuid, record);
@@ -426,7 +413,6 @@ public final class PhoneEmployees {
             }
             UUID uuid = entry.getKey();
             VillagerEntityMCA villager = find(server, uuid);
-            // un mort ne figure plus dans la liste ; sa fiche reste pour le cas où il serait ressuscité
             if (villager == null && isDead(tree, uuid)) {
                 continue;
             }

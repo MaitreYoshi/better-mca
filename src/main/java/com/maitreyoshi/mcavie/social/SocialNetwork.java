@@ -38,7 +38,6 @@ public final class SocialNetwork {
     private static final double MAX_DISTANCE_SQ = 64 * 64;
     private static final long REQUEST_COOLDOWN = 10;
     private static final Map<UUID, Long> LAST_REQUEST = new HashMap<>();
-    /** Villageois que le joueur peut consulter à distance : ceux listés dans une fiche déjà envoyée. */
     private static final Map<UUID, Set<UUID>> REACHABLE = new HashMap<>();
     private static final int MAX_REACHABLE = 2048;
 
@@ -76,7 +75,6 @@ public final class SocialNetwork {
         });
     }
 
-    /** {@code villager} peut être null : villageois non chargé ou mort, ses liens restent dans le registre. */
     private static void send(ServerPlayer player, UUID owner, @Nullable VillagerEntityMCA villager) {
         ServerLevel world = player.serverLevel();
         Map<UUID, Link> links = SocialRegistry.get(world.getServer()).links(owner);

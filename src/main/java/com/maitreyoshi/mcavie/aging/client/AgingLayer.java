@@ -46,7 +46,6 @@ public class AgingLayer extends VillagerLayer<VillagerEntityMCA, VillagerEntityM
         super.render(transform, provider, light, villager, limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
     }
 
-    // MCA trace la surcouche (barbe) avec un alpha nul : on la rend opaque
     @Override
     protected void renderModel(PoseStack pose, MultiBufferSource collector, int light, VillagerEntityModelMCA<VillagerEntityMCA> model, int color, ResourceLocation texture, int overlay, boolean visible, boolean glowing) {
         super.renderModel(pose, collector, light, model, color | 0xFF000000, texture, overlay, visible, glowing);

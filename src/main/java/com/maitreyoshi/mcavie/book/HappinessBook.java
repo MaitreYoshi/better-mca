@@ -25,7 +25,6 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.UUID;
 
-/** Livre illustré du bonheur, donné une fois dans le 2e emplacement de la barre rapide, en même temps que le livre de MCA (succès mca:root). */
 public final class HappinessBook {
     private static final String TAG = "mca_vie.happiness_book_given";
     private static final String P = "mca_vie.books.happiness.";

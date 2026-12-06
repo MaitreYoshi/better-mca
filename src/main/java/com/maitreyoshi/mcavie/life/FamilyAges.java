@@ -34,7 +34,6 @@ public final class FamilyAges {
 
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            // plus de réparation automatique des âges au démarrage : un âge ne change que par le temps ou par une commande
             com.maitreyoshi.mcavie.Surnames.uppercaseTree(server.overworld());
             com.maitreyoshi.mcavie.village.CivilRegistry.fillExactDates(server.overworld());
         });
@@ -116,7 +115,6 @@ public final class FamilyAges {
         int[] age;
         long[] birth;
         boolean[] bornInGame;
-        /** Naissance vue en jeu (date exacte enregistrée) : la réparation n'y touche jamais. */
         boolean[] recorded;
         int[] lo;
         int[] hi;

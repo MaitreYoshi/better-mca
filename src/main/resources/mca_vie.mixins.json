@@ -26,6 +26,8 @@
     "VillagerTrackerItemMixin",
     "path.PathNodeMakerAccessor",
     "path.PathNodeNavigatorMixin",
+    "path.McaClimbNavigationMixin",
+    "path.McaClimbNodesMixin",
     "path.EntityNavigationMixin",
     "path.MobNavigationMixin",
     "village.BuildingMixin",

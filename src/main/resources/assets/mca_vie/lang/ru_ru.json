@@ -754,6 +754,8 @@
   "tree.mca_vie.alive.m": "Жив",
   "tree.mca_vie.alive.f": "Жива",
   "tree.mca_vie.details.age": "Возраст: %s",
+  "tree.mca_vie.details.golden_apple.m": "Запретный плод, который он съел, заставил его быстрее вырасти.",
+  "tree.mca_vie.details.golden_apple.f": "Запретный плод, который она съела, заставил её быстрее вырасти.",
   "tree.mca_vie.details.spouse.m": "Супруга: %s",
   "tree.mca_vie.details.spouse.f": "Супруг: %s",
   "tree.mca_vie.details.past_spouses": "Бывшие супруги: %s",
@@ -1769,6 +1771,7 @@
   "gui.mca_vie.player_age": "Возраст",
   "gui.mca_vie.final_sleep": "Уснуть в последний раз",
   "msg.mca_vie.final_sleep.death": "%s уснул в последний раз",
+  "death.mca_vie.old_age": "Вы умерли от старости в возрасте %s лет",
   "msg.mca_vie.old_age.death": "%s умер от старости",
   "gui.mca_vie.rebirth.relative.male": "Родственник",
   "gui.mca_vie.rebirth.relative.female": "Родственница",
@@ -1796,5 +1799,14 @@
   "toast.mca_vie.marriage": "%1$s и %2$s поженились",
   "toast.mca_vie.marriage.female": "%1$s и %2$s поженились",
   "toast.mca_vie.zombie": "%s превратился в зомби",
-  "toast.mca_vie.zombie.female": "%s превратилась в зомби"
+  "toast.mca_vie.zombie.female": "%s превратилась в зомби",
+  "gui.mca_vie.plan.outside": "Ты не в деревне. Расширь ближайшую деревню или основай новую, затем нарисуй здания на карте.",
+  "gui.mca_vie.plan.extend": "Расширить %s",
+  "gui.mca_vie.plan.extend_none": "Расширить деревню",
+  "gui.mca_vie.plan.extend.tooltip": "Эта деревня в %s блоках. Её карта доходит сюда: затем нарисуй здание.",
+  "gui.mca_vie.plan.extend.none": "Нет деревень ближе %s блоков.",
+  "gui.mca_vie.plan.found": "Основать деревню",
+  "gui.mca_vie.plan.found.tooltip": "Открывает карту здесь. Первое нарисованное здание создаёт деревню.",
+  "gui.mca_vie.plan.found.near": "Деревня слишком близко: лучше расширь её.",
+  "msg.mca_vie.map.near_village": "Слишком близко к существующей деревне: лучше расширь её."
 }

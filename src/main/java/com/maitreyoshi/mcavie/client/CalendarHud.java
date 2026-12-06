@@ -19,7 +19,6 @@ public final class CalendarHud {
     private CalendarHud() {
     }
 
-    /** Appelé par le mixin sur Hud (chemin commun à Fabric et NeoForge). */
     public static void render(GuiGraphics context) {
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;

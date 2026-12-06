@@ -58,7 +58,6 @@ public final class VillageState {
     public long lastArrivalDay = NONE;
 
     public final Map<UUID, TaxEntry> taxRoll = new HashMap<>();
-    /** Habitants morts, rafraîchi à chaque envoi du plan (affichage seul). */
     public final Set<UUID> deadResidents = new HashSet<>();
 
     public boolean marketActive;

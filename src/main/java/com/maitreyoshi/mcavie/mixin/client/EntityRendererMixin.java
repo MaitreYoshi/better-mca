@@ -76,7 +76,6 @@ public abstract class EntityRendererMixin {
         poseStack.popPose();
     }
 
-    // en 1.21 le fond passe devant les lettres : le texte est redessiné juste devant lui
     @Unique
     private static void mcavie$draw(Font font, Component text, float x, PoseStack poseStack, MultiBufferSource buffer, int light) {
         font.drawInBatch(text, x, 0, 0xFFFFFFFF, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0x40000000, light);

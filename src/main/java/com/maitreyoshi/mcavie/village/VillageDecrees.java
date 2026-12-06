@@ -240,7 +240,7 @@ public final class VillageDecrees {
         int count = 0;
         for (UUID uuid : village.getResidentsUUIDs().toList()) {
             Job job = work.getJob(uuid);
-            Long birth = life.getBirthDay(uuid);
+            Long birth = life.ageBirthDay(uuid);
             if (job != Job.NONE && job != Job.RETIRED && birth != null) {
                 int age = LifeCycle.ageInYears(birth, day);
                 if (age >= config.apprenticeMinAge && age < config.taxAdultAge) {
@@ -301,7 +301,7 @@ public final class VillageDecrees {
         if (!(villager.level() instanceof ServerLevel world)) {
             return amount;
         }
-        Long birth = LifeRegistry.get(world.getServer()).getBirthDay(villager.getUUID());
+        Long birth = LifeRegistry.get(world.getServer()).ageBirthDay(villager.getUUID());
         if (birth == null) {
             return amount;
         }

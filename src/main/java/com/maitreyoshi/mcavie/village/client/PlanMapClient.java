@@ -10,12 +10,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Réception de la carte du terrain et des résultats de dessin pour l'écran du plan. */
 public final class PlanMapClient {
     private PlanMapClient() {
     }
 
-    /** Texture de la carte d'un village ; à fermer quand l'écran se ferme. */
     public static final class MapTexture {
         final int villageId;
         final int originX;
@@ -83,6 +81,14 @@ public final class PlanMapClient {
 
     public static void register() {
         com.maitreyoshi.mcavie.compat.client.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(PlanMapClient::clearCache));
+        ClientPlayNetworking.registerGlobalReceiver(VillageNetwork.PLAN_NEARBY, (client, handler, buf, sender) -> {
+            boolean found = buf.readBoolean();
+            String name = buf.readUtf();
+            int distance = buf.readVarInt();
+            int range = buf.readVarInt();
+            boolean canFound = buf.readBoolean();
+            client.execute(() -> PlanScreen.setNearby(found, name, distance, range, canFound));
+        });
         ClientPlayNetworking.registerGlobalReceiver(VillageNetwork.MAP_DATA, (client, handler, buf, sender) -> {
             int villageId = buf.readInt();
             int originX = buf.readInt();

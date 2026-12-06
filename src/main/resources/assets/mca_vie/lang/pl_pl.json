@@ -754,6 +754,8 @@
   "tree.mca_vie.alive.m": "Żywy",
   "tree.mca_vie.alive.f": "Żywa",
   "tree.mca_vie.details.age": "Wiek: %s",
+  "tree.mca_vie.details.golden_apple.m": "Zakazany owoc, który zjadł, sprawił, że szybciej dorósł.",
+  "tree.mca_vie.details.golden_apple.f": "Zakazany owoc, który zjadła, sprawił, że szybciej dorosła.",
   "tree.mca_vie.details.spouse.m": "Małżonek: %s",
   "tree.mca_vie.details.spouse.f": "Małżonka: %s",
   "tree.mca_vie.details.past_spouses": "Byli małżonkowie: %s",
@@ -1769,6 +1771,7 @@
   "gui.mca_vie.player_age": "Wiek",
   "gui.mca_vie.final_sleep": "Zasnąć po raz ostatni",
   "msg.mca_vie.final_sleep.death": "%s zasnął po raz ostatni",
+  "death.mca_vie.old_age": "Zmarłeś ze starości w wieku %s lat",
   "msg.mca_vie.old_age.death": "%s zmarł ze starości",
   "gui.mca_vie.rebirth.relative.male": "Krewny",
   "gui.mca_vie.rebirth.relative.female": "Krewna",
@@ -1796,5 +1799,14 @@
   "toast.mca_vie.marriage": "%1$s i %2$s wzięli ślub",
   "toast.mca_vie.marriage.female": "%1$s i %2$s wzięły ślub",
   "toast.mca_vie.zombie": "%s zamienił się w zombie",
-  "toast.mca_vie.zombie.female": "%s zamieniła się w zombie"
+  "toast.mca_vie.zombie.female": "%s zamieniła się w zombie",
+  "gui.mca_vie.plan.outside": "Nie jesteś w żadnej wiosce. Rozszerz pobliską wioskę lub załóż nową, a potem narysuj budynki na mapie.",
+  "gui.mca_vie.plan.extend": "Rozszerz %s",
+  "gui.mca_vie.plan.extend_none": "Rozszerz wioskę",
+  "gui.mca_vie.plan.extend.tooltip": "Ta wioska jest %s bloków stąd. Jej mapa sięga tutaj: narysuj potem budynek.",
+  "gui.mca_vie.plan.extend.none": "Brak wioski w promieniu %s bloków.",
+  "gui.mca_vie.plan.found": "Załóż wioskę",
+  "gui.mca_vie.plan.found.tooltip": "Otwiera tu mapę. Pierwszy narysowany budynek tworzy wioskę.",
+  "gui.mca_vie.plan.found.near": "Wioska jest za blisko: rozszerz ją zamiast tego.",
+  "msg.mca_vie.map.near_village": "Za blisko istniejącej wioski: rozszerz ją zamiast tego."
 }

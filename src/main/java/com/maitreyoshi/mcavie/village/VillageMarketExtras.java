@@ -25,10 +25,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-/**
- * Le Marché « manuel » : étals des joueurs (tonneaux du Marché vendus en fin de marché),
- * rabais et offre rare des villageois le jour du marché, marchands de passage.
- */
 public final class VillageMarketExtras {
     private static final Map<Villager, MerchantOffer> RARE = new WeakHashMap<>();
     private static final Map<Villager, Map<MerchantOffer, int[]>> DISCOUNTS = new WeakHashMap<>();
@@ -42,7 +38,6 @@ public final class VillageMarketExtras {
                 .orElse(List.of());
     }
 
-    // --- Marchands de passage ---
 
     public static boolean spawnMerchants(Village village, ServerLevel world) {
         List<BlockPos> stalls = stalls(village);
@@ -73,7 +68,6 @@ public final class VillageMarketExtras {
         return spawned > 0;
     }
 
-    // --- Étals des joueurs ---
 
     public static void sellStalls(Village village, ServerLevel world, VillageState state) {
         VillageConfig config = VillageConfig.get();
@@ -151,7 +145,6 @@ public final class VillageMarketExtras {
         }
     }
 
-    // --- Rabais et offre rare du jour de marché ---
 
     private static final Object[][] RARE_GOODS = {
             {Items.DIAMOND, 1, 8}, {Items.NAME_TAG, 1, 6}, {Items.SADDLE, 1, 6}, {Items.GOLDEN_APPLE, 1, 5},

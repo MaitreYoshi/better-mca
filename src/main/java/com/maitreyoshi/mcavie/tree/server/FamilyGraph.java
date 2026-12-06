@@ -130,7 +130,6 @@ public final class FamilyGraph {
         });
     }
 
-    // conjoint actuel, ou défunt conjoint tant que le survivant ne s'est pas remarié ; NIL sinon
     public UUID currentSpouse(FamilyTreeNode node) {
         if (FamilyTreeNode.isValid(node.partner()) && node.getRelationshipState() != RelationshipState.SINGLE) {
             return node.partner();
@@ -147,7 +146,6 @@ public final class FamilyGraph {
         return spouses(node).stream().filter(s -> spouseHistory.isDivorced(node.id(), s)).toList();
     }
 
-    // vrais mariages enregistrés, hors conjoint actuel et divorces ; les co-parents jamais mariés n'y figurent pas
     public List<UUID> formerSpouses(FamilyTreeNode node) {
         UUID current = currentSpouse(node);
         return spouseHistory.get(node.id()).stream()
@@ -209,7 +207,8 @@ public final class FamilyGraph {
                 node.isDeceased() ? life.exactDeath(id) : null,
                 currentSpouse(node),
                 divorced(node),
-                formerSpouses(node)
+                formerSpouses(node),
+                life.ageBoost(id)
         );
     }
 

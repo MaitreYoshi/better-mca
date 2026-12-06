@@ -40,7 +40,6 @@ public abstract class TasksMixin {
         mcavie$filtered = marker;
     }
 
-    /** MCA ne marque pas les tâches de succès comme requises : un titre (monarque) exige aussi ses succès (Faucheuse tuée). */
     @Inject(method = "getRank", at = @At("RETURN"), cancellable = true)
     private static void mcavie$requireAdvancements(Village village, ServerPlayer player, CallbackInfoReturnable<Rank> cir) {
         Tasks tasks = Tasks.getInstance();

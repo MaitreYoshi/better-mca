@@ -11,7 +11,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiConsumer;
 
-/** Règle mcaVieTimeSpeed sur NeoForge (même principe que la version Forge 1.20.1). */
 final class NeoForgeTimeSpeedRule implements TimeSpeedRule {
     private GameRules.Key<Rule> key;
 

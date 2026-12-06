@@ -19,10 +19,6 @@ public final class GuiEntity {
         return nextFakeId--;
     }
 
-    /**
-     * Tête de face (rotation du corps/tête figée à 180), rendu identique à InventoryScreen.drawEntity de 1.20.1 :
-     * échelle appliquée à la matrice de position seulement, pieds en (centerX, feetY). Le rognage est à la charge de l'appelant.
-     */
     public static void head(GuiGraphics context, LivingEntity entity, int centerX, int feetY, int scale) {
         float yBodyRot = entity.yBodyRot;
         float yRot = entity.getYRot();
@@ -45,7 +41,6 @@ public final class GuiEntity {
         }
     }
 
-    /** Comme InventoryScreen.renderEntityInInventory (1.21.1) : l'échelle (s, s, -s) retourne aussi les normales, sinon les visages sont dans l'ombre. */
     private static void drawEntity(GuiGraphics context, int x, int y, int size, Quaternionf rotation, Quaternionf cameraRotation, LivingEntity entity) {
         PoseStack pose = context.pose();
         pose.pushPose();

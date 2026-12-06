@@ -17,7 +17,6 @@ import net.minecraft.network.FriendlyByteBuf;
 public final class MCAVieClient {
     private static String ownSurname = "";
 
-    /** Plateforme : exécute plus tard (NeoForge : après l'enregistrement des registres) ; Fabric : tout de suite. */
     public static java.util.function.Consumer<Runnable> AFTER_REGISTRIES = Runnable::run;
 
     private MCAVieClient() {
@@ -37,6 +36,7 @@ public final class MCAVieClient {
         com.maitreyoshi.mcavie.aging.client.AgingClient.register();
         com.maitreyoshi.mcavie.village.client.PlanMapClient.register();
         com.maitreyoshi.mcavie.village.client.VillageNewsClient.register();
+        com.maitreyoshi.mcavie.village.client.BigVillageClient.register();
         ClientPlayNetworking.registerGlobalReceiver(VillageNetwork.CONFIG, (client, handler, buf, responseSender) -> {
             String json = buf.readUtf(1 << 20);
             client.execute(() -> VillageConfig.applyRemote(json));
@@ -76,9 +76,10 @@ public final class MCAVieClient {
         ClientPlayNetworking.registerGlobalReceiver(SurnameNetwork.BIRTH_DAY_RESULT, (client, handler, buf, responseSender) -> {
             UUID villager = buf.readUUID();
             long birthDay = buf.readLong();
+            long ageBoost = buf.readLong();
             client.execute(() -> {
                 if (client.screen instanceof BirthDayHolder holder && holder.mcavie$getVillagerUuid().equals(villager)) {
-                    holder.mcavie$setBirthDay(birthDay);
+                    holder.mcavie$setBirthDay(birthDay, ageBoost);
                 }
             });
         });

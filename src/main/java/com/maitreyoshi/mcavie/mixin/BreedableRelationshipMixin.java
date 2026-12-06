@@ -39,6 +39,15 @@ public abstract class BreedableRelationshipMixin extends Relationship<VillagerEn
             }
             player.displayClientMessage(Component.translatable("gui.mca_vie.cured", villager.getName()), true);
             ci.cancel();
+            return;
+        }
+        if (stack.is(Items.GOLDEN_APPLE) && villager.isBaby() && !villager.isInfected()
+                && villager.level() instanceof ServerLevel world && LifeCycle.growUp(villager, world, 18)) {
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
+            }
+            world.broadcastEntityEvent(villager, net.minecraft.world.entity.EntityEvent.LOVE_HEARTS);
+            ci.cancel();
         }
     }
 

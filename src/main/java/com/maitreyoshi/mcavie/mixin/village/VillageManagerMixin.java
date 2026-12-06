@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Un bâtiment dessiné sur la carte possède sa zone : MCA ne lance plus son inondation dedans (elle recréerait une autre forme). */
 @Mixin(value = VillageManager.class, remap = false)
 public abstract class VillageManagerMixin {
     @Shadow
@@ -35,7 +34,6 @@ public abstract class VillageManagerMixin {
         throw new AssertionError();
     }
 
-    /** Bloc signalé dans un bâtiment dessiné : on recompte sa forme au lieu de détecter une nouvelle structure. */
     @Inject(method = "processBuilding(Lnet/minecraft/core/BlockPos;)Lnet/conczin/mca/server/world/data/Building$validationResult;", at = @At("HEAD"), cancellable = true, remap = true)
     private void mcavie$drawnBuildings(BlockPos pos, CallbackInfoReturnable<Building.validationResult> cir) {
         ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(world.getBlockState(pos).getBlock());
@@ -57,7 +55,6 @@ public abstract class VillageManagerMixin {
         }
     }
 
-    /** La mise à jour complète de MCA ne parcourt que ses structures. */
     @Inject(method = "fullScan", at = @At("RETURN"))
     private void mcavie$fullScan(Village village, CallbackInfoReturnable<Building.validationResult> cir) {
         if (village != null) {
@@ -65,7 +62,6 @@ public abstract class VillageManagerMixin {
         }
     }
 
-    /** Village du bâtiment dessiné qui contient ce point (recompté au besoin), sinon null. */
     @Unique
     private Village mcavie$rescanDrawn(BlockPos pos, boolean enforce) {
         Optional<Village> village = ((VillageManager) (Object) this).findNearestVillage(pos, 64);

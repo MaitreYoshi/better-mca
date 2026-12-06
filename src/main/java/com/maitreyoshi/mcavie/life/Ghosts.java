@@ -34,9 +34,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Apparence des défunts (NBT du PNJ au moment de sa mort) et choix du défunt sur l'autel du souvenir.
- */
 public class Ghosts extends SavedData {
     public static final ResourceLocation OPEN = MCAVie.id("ghost_altar_open");
     public static final ResourceLocation CHOOSE = MCAVie.id("ghost_altar_choose");
@@ -88,7 +85,6 @@ public class Ghosts extends SavedData {
         setDirty();
     }
 
-    /** Appelé à la mort d'un PNJ : on garde son apparence de ce moment-là. */
     public static void died(VillagerEntityMCA villager, ServerLevel world) {
         CompoundTag nbt = Nbt.saveEntity(villager);
         if (nbt == null) {
@@ -101,7 +97,6 @@ public class Ghosts extends SavedData {
 
     private static CompoundTag strip(CompoundTag nbt) {
         CompoundTag copy = nbt.copy();
-        // maison = position du lit (mémoire HOME du PNJ), gardée avant d'alléger le NBT
         int[] home = com.maitreyoshi.mcavie.util.Nbt.compound(nbt.getCompound("Brain").getCompound("memories").getCompound("minecraft:home"), "value").getIntArray("pos");
         if (home.length == 3) {
             copy.putIntArray(HOME, home);
@@ -116,7 +111,6 @@ public class Ghosts extends SavedData {
         return copy;
     }
 
-    /** Morts avant cette version : leur tombe MCA garde leurs données. */
     private void searchTombs(ServerLevel world, BlockPos around, List<UUID> missing) {
         if (missing.isEmpty()) {
             return;
@@ -168,7 +162,6 @@ public class Ghosts extends SavedData {
                 .filter(n -> n.isDeceased() && !n.isPlayer() && portraits.get(n.id()) != null).toList();
         List<UUID> missing = new ArrayList<>(dead.stream().map(FamilyTreeNode::id).filter(id -> ghosts.look(id) == null).toList());
         ghosts.searchTombs(player.serverLevel(), altar.getBlockPos(), missing);
-        // seulement les défunts dont le lit était dans la maison où l'autel est posé
         Building house = VillageManager.get(player.serverLevel()).findNearestVillage(altar.getBlockPos(), 0)
                 .flatMap(v -> v.getBuildingAt(altar.getBlockPos())).orElse(null);
         List<Entry> entries = new ArrayList<>(dead.stream().filter(n -> livedIn(ghosts.look(n.id()), house))

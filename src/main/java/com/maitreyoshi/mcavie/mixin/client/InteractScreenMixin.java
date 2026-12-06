@@ -46,6 +46,9 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
     private Long mcavie$birthDay;
 
     @Unique
+    private long mcavie$ageBoost;
+
+    @Unique
     private Component mcavie$birthLine;
 
     @Unique
@@ -162,9 +165,8 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
 
     @Unique
     private Component mcavie$createBirthLine(long birth, long today) {
-        // birth = jour calendaire exact envoyé par le serveur ; today = jour exact du calendrier qui défile
         LocalDate date = WorldCalendar.dateOfCalendarDay(birth);
-        int age = com.maitreyoshi.mcavie.tree.client.TreeTexts.ageBetween(birth, 0, today);
+        int age = com.maitreyoshi.mcavie.tree.client.TreeTexts.ageBetween(birth - mcavie$ageBoost, 0, today);
 
         Component day = date.getDayOfMonth() == 1
                 ? Component.translatable("calendar.mca_vie.first_day")
@@ -184,7 +186,9 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
     }
 
     @Override
-    public void mcavie$setBirthDay(long birthDay) {
+    public void mcavie$setBirthDay(long birthDay, long ageBoost) {
         mcavie$birthDay = birthDay;
+        mcavie$ageBoost = ageBoost;
+        mcavie$birthLine = null;
     }
 }

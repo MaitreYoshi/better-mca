@@ -578,7 +578,6 @@ public final class TreeLayout {
                 layout.fallback = e.getMessage();
             }
             if (ok) {
-                // Limite de générations : celui qu'on n'atteint que plus bas que la fenêtre n'est pas dessiné.
                 layout.cards.removeIf(card -> !claimed.contains(card));
                 List<Card> all = new ArrayList<>(layout.cards);
                 all.addAll(copies);
@@ -620,7 +619,6 @@ public final class TreeLayout {
                 }
                 Set<Card> shown = drawn.getOrDefault(unit, Set.of());
                 for (Card kid : kidsOf(unit)) {
-                    // Avec une limite de générations, un ancêtre au bord de la fenêtre garde ses parents hors champ.
                     if (!shown.contains(kid) && !(maxUp >= 0 && blood.contains(kid))) {
                         throw new NotTree("kids");
                     }
@@ -694,8 +692,6 @@ public final class TreeLayout {
             return list;
         }
 
-        // Un ancêtre qui revient (implexe) montre aussi ses parents à chaque apparition,
-        // sur autant de générations que le plafond de cartes le permet.
         private int copyDepth(Card root) {
             int best = 0;
             for (int depth = 1; depth <= MAX_COPY_DEPTH; depth++) {
@@ -790,7 +786,6 @@ public final class TreeLayout {
                 }
             }
             Group middle = group(full, 0, pair);
-            // La fratrie est centrée sous le couple, pas sur l'enfant affiché : sinon, plus il est loin dans la fratrie, plus le parent s'éloigne.
             middle.shape.shift(-(kidLow(middle) + kidHigh(middle)) / 2);
             List<Half> ofFather = halves(fatherSide, pair.get(0));
             List<Half> ofMother = pair.size() == 2 ? halves(motherSide, pair.get(1)) : List.of();
@@ -799,8 +794,6 @@ public final class TreeLayout {
                 placeHalves(ofFather, parent, parent.id().equals(root.person.father()) ? 1 : -1, middle, anc(parent));
                 return;
             }
-            // Comme dans la vue descendants : les autres épouses à droite de l'homme, les autres maris à gauche de la femme.
-            // Les autres épouses du père, quel que soit l'ordre des mariages, s'intercalent entre le père et elle (sauf si la mère a aussi un autre mari : les lignes se croiseraient).
             List<Half> between = new ArrayList<>();
             for (Half half : ofFather) {
                 if (half.mate != null && ofMother.stream().allMatch(h -> h.mate == null)) {
@@ -817,7 +810,6 @@ public final class TreeLayout {
             Shape b = anc(m);
             double distance = coupleDistance(a, f, b, m);
             if (!between.isEmpty()) {
-                // Épouse intercalée : le couple descend au-dessus de l'aîné, sinon le père serait repoussé à gauche de toute la fratrie.
                 middle.shape.shift(-kidLow(middle));
                 placeBetween(between, f, a, m, b, distance, !left.isEmpty() && left.get(0).mate == null, !right.isEmpty() && right.get(0).mate == null, middle);
                 double[] state = betweenEdge;
@@ -836,7 +828,6 @@ public final class TreeLayout {
             placeHalves(right, m, 1, middle, b);
         }
 
-        // Demi-frères et sœurs : l'enfant sans autre parent connu en premier, puis les autres conjoints dans l'ordre des mariages.
         private List<Half> halves(List<Unit> list, Card parent) {
             List<UUID> order = marriageOrder(parent.id(), partnersOf(parent.id()));
             List<Unit> sorted = new ArrayList<>(list);
@@ -1001,7 +992,6 @@ public final class TreeLayout {
             return new Group(acc, placed);
         }
 
-        // Deux descendants mariés entre eux : les enfants sont dessinés sous chacune de leurs deux lignées.
         private boolean mayRepeat(Card card) {
             return !ancestors.contains(card) && copies.size() < MAX_ANCESTOR_CARDS;
         }
@@ -1153,7 +1143,6 @@ public final class TreeLayout {
             }
             List<Card> parents = new ArrayList<>(brood.parents());
             parents.sort(Comparator.comparingInt(c -> c.cx));
-            // Les parents de la carte centrale se placent au milieu de toute la fratrie, pas au-dessus d'elle seule.
             int target = child.cx;
             if (child == layout.root) {
                 int lo = Integer.MAX_VALUE;
@@ -1212,7 +1201,6 @@ public final class TreeLayout {
                         iconX = gapCenter(hub, row.get(hub.index - toHub));
                     }
                     int dy = base - (distance - 1) * step;
-                    // Les deux parents remariés : leurs lignes passent au-dessus du même intervalle.
                     if (distance > 1) {
                         for (Link other : links) {
                             if (other.left().gen == a.gen && other.dy() == dy && other.left().cx < b.cx && a.cx < other.right().cx) {
@@ -2182,7 +2170,6 @@ public final class TreeLayout {
         boolean dashed;
         String icon;
         if (divorced) {
-            // bague cassée : divorce
             color = DIM_COLOR;
             dashed = true;
             icon = "widow";
@@ -2192,7 +2179,6 @@ public final class TreeLayout {
             boolean former = left.person.formerSpouses().contains(right.id()) || right.person.formerSpouses().contains(left.id());
             icon = former ? "married_past" : null;
         } else if (widowed) {
-            // veuvage : toujours mariés, alliance sur un trait gris
             color = WIDOW_COLOR;
             dashed = false;
             icon = "married";
@@ -2289,7 +2275,6 @@ public final class TreeLayout {
             card.y = (gens[i] - minGen) * (maxHeight + ROW_GAP);
         }
 
-        // Ancêtre commun : affiche le couple (l'autre parent partagé par les deux branches).
         Map<Card, int[]> drops = new HashMap<>();
         for (int i = 1; i < n - 1; i++) {
             if (steps[i - 1] != UP || steps[i] != DOWN) {

@@ -21,7 +21,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
-/** Côté client du mode génération : choix du corps à la réapparition, puis cinématique de réveil. */
 public final class RebirthClient {
     public record Candidate(UUID id, String name, int generation, int years, boolean female, CompoundTag look) {
     }
@@ -30,7 +29,6 @@ public final class RebirthClient {
     private static List<Candidate> pending;
     private static boolean chosen;
 
-    // Cinématique de réveil
     private static final int LENGTH = 250;
     private static int wakeTick = -1;
     private static String bodyName = "";
@@ -104,7 +102,6 @@ public final class RebirthClient {
                     return;
                 }
                 generationMode = active;
-                // écran Destin déjà ouvert à la connexion : il se redessine avec ou sans la case Âge
                 if (client.screen instanceof net.conczin.mca.client.gui.DestinyScreen screen) {
                     screen.resize(client, client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
                 }
@@ -122,7 +119,6 @@ public final class RebirthClient {
     }
 
     private static boolean finalSleep;
-    /** Demande d'âge en attente : ouverte dès qu'aucun autre écran n'est affiché. */
     private static boolean askAge;
 
     private static boolean generationMode;
@@ -144,7 +140,6 @@ public final class RebirthClient {
         ClientPlayNetworking.send(com.maitreyoshi.mcavie.life.PlayerAges.FINAL_SLEEP, com.maitreyoshi.mcavie.compat.PacketByteBufs.create());
     }
 
-    /** Remplace le clic sur « Réapparaître » quand un choix de corps est possible. */
     public static boolean interceptRespawn() {
         Minecraft client = Minecraft.getInstance();
         if (pending == null || chosen) {
@@ -158,7 +153,6 @@ public final class RebirthClient {
         chosen = true;
     }
 
-    // ---- cinématique ----
 
     public static boolean active() {
         return wakeTick >= 0;
@@ -186,7 +180,6 @@ public final class RebirthClient {
     }
 
     private static void tick(Minecraft client) {
-        // l'écran Destin de MCA passe toujours avant : il contient déjà la case Âge
         if (askAge && client.screen == null && client.player != null && client.player.isAlive() && wakeTick < 0
                 && !((com.maitreyoshi.mcavie.mixin.client.DestinyManagerAccessor) net.conczin.mca.MCAClient.getDestinyManager()).mcavie$openDestiny()) {
             askAge = false;
@@ -242,12 +235,10 @@ public final class RebirthClient {
         client.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }
 
-    /** Passe de a à b entre t0 et t1, en douceur. */
     private static float ease(float t, float t0, float t1, float a, float b) {
         return Mth.lerp(smooth((t - t0) / (t1 - t0)), a, b);
     }
 
-    /** Tête légèrement baissée, puis vers les mains, puis on la relève. */
     private static float pitchAt(float t) {
         if (t < 110) {
             return 22;
@@ -261,7 +252,6 @@ public final class RebirthClient {
         return ease(t, 218, 245, 44, 4);
     }
 
-    /** Regard : main droite, main gauche, encore la droite, puis les deux (centre). */
     private static float yawAt(float t) {
         if (t < 132) {
             return 0;
@@ -289,12 +279,10 @@ public final class RebirthClient {
 
     private static final float LOOK = 20;
 
-    /** Décalage du regard (-1 gauche, 1 droite), pour que les mains restent en place pendant qu'on tourne la tête. */
     public static float lookShift(float tickDelta) {
         return yawAt(wakeTick + tickDelta) / LOOK;
     }
 
-    /** Ouverture des yeux : 0 = fermés, 1 = grands ouverts. Clignements avant le réveil complet. */
     static float openness(float t) {
         if (t < 36) {
             return 0;
@@ -320,7 +308,6 @@ public final class RebirthClient {
         return 1;
     }
 
-    /** Mains sorties devant soi : 0 = rangées hors champ, 1 = devant les yeux. */
     public static float armsRaised(float tickDelta) {
         float t = wakeTick + tickDelta;
         if (t < 108) {
@@ -343,7 +330,6 @@ public final class RebirthClient {
     private record Quad(float x1, float y1, float x2, float y2, int top, int bottom) {
     }
 
-    /** Paupières, voile sombre et nom du corps. Remplace le HUD pendant la cinématique. */
     public static void render(GuiGraphics context, float tickDelta) {
         Minecraft client = Minecraft.getInstance();
         int w = context.guiWidth();
@@ -358,7 +344,6 @@ public final class RebirthClient {
             quads.add(new Quad(0, 0, w, h, c, c));
         }
 
-        // paupières en amande : plus fermées sur les côtés, bord adouci
         float half = h / 2f;
         float strip = 3;
         float soft = Math.max(4, 18 * (1 - open * 0.6f));
@@ -401,7 +386,6 @@ public final class RebirthClient {
         renderChapter(context, tickDelta);
     }
 
-    // ---- titre de chapitre ----
 
     private static final int CHAPTER_START = 215;
     private static final int CHAPTER_LENGTH = 150;
@@ -409,7 +393,6 @@ public final class RebirthClient {
     private static Component chapter;
     private static int chapterTick = -1;
 
-    /** « Génération N · Prénom NOM, X ans », discret, qui apparaît puis s'efface. */
     public static void renderChapter(GuiGraphics context, float tickDelta) {
         if (chapterTick < 0 || chapter == null) {
             return;
@@ -424,7 +407,6 @@ public final class RebirthClient {
         int w = context.guiWidth();
         int y = context.guiHeight() / 3;
         int textW = client.font.width(chapter);
-        // filet doré qui s'étire sous le titre
         int line = (int) ((textW / 2 + 12) * smooth(t / 40f));
         context.fill(w / 2 - line, y + 12, w / 2 + line, y + 13, ((a * 2 / 3) << 24) | 0xC8A870);
         context.drawCenteredString(client.font, chapter, w / 2, y, (a << 24) | 0xF0E0C0);

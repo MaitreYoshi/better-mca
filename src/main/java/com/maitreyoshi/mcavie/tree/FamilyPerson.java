@@ -28,18 +28,16 @@ public record FamilyPerson(
         List<Long> pastLives,
         @Nullable Long exactBirth,
         @Nullable Long exactDeath,
-        // conjoint actuel, ou défunt conjoint tant que le survivant ne s'est pas remarié ; NIL sinon
         UUID spouse,
-        // anciens conjoints dont on a divorcé
         List<UUID> divorced,
-        // anciens mariages terminés sans divorce (veuvage suivi d'un remariage)
-        List<UUID> formerSpouses
+        List<UUID> formerSpouses,
+        long ageBoost
 ) {
     public FamilyPerson(UUID id, String name, String surname, int gender, boolean player, boolean deceased, UUID father, UUID mother,
                         List<UUID> spouses, List<UUID> children, String professionKey, @Nullable Long birthDay, @Nullable Long deathDay,
                         int happiness, @Nullable UUID portrait, @Nullable RelationInfo relationToViewer) {
         this(id, name, surname, gender, player, deceased, father, mother, spouses, children, professionKey, birthDay, deathDay,
-                happiness, portrait, relationToViewer, List.of(), null, null, Util.NIL_UUID, List.of(), List.of());
+                happiness, portrait, relationToViewer, List.of(), null, null, Util.NIL_UUID, List.of(), List.of(), 0L);
     }
 
     public boolean hasFather() {
@@ -80,6 +78,12 @@ public record FamilyPerson(
         buf.writeUUID(spouse);
         writeUuids(buf, divorced);
         writeUuids(buf, formerSpouses);
+        buf.writeVarLong(ageBoost);
+    }
+
+    @Nullable
+    public Long ageBirth() {
+        return exactBirth == null ? null : exactBirth - ageBoost;
     }
 
     public static FamilyPerson read(FriendlyByteBuf buf) {
@@ -105,7 +109,8 @@ public record FamilyPerson(
                 readNullableLong(buf),
                 buf.readUUID(),
                 readUuids(buf),
-                readUuids(buf)
+                readUuids(buf),
+                buf.readVarLong()
         );
     }
 

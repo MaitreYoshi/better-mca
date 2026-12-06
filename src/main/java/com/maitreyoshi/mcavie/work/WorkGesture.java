@@ -1,6 +1,5 @@
 package com.maitreyoshi.mcavie.work;
 
-// geste de travail joué par le modèle du PNJ ; ordinal envoyé au client : ajouter seulement à la fin
 public enum WorkGesture {
     NONE,
     CHOP,

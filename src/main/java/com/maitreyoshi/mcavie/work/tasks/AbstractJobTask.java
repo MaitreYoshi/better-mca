@@ -203,7 +203,6 @@ public abstract class AbstractJobTask extends Behavior<VillagerEntityMCA> {
         return net.minecraft.world.level.block.Block.getDrops(state, world, pos, world.getBlockEntity(pos), villager, tool);
     }
 
-    /** Use l'outil d'un point ; vrai s'il vient de casser (il est alors retiré de la pile). */
     protected static boolean damageTool(ItemStack tool, ServerLevel world) {
         boolean[] broke = {false};
         tool.hurtAndBreak(1, world, null, item -> broke[0] = true);

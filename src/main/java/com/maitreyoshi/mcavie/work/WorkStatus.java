@@ -2,7 +2,6 @@ package com.maitreyoshi.mcavie.work;
 
 import net.minecraft.network.chat.Component;
 
-// ordinal envoyé au client : ajouter seulement à la fin
 public enum WorkStatus {
     SEARCHING("searching"),
     TRAVELING("traveling"),

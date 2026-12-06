@@ -14,7 +14,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Canne des joueurs âgés (apparence MCA), comme celle des villageois. */
 public class PlayerCaneLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static ItemStack cane;
     private final ItemInHandRenderer itemRenderer;

@@ -131,7 +131,6 @@ public abstract class VillagerEntityMCAMixin implements AgeHolder {
         }
     }
 
-    // apparence MCA d'un joueur : son âge voyage dans les données (cheveux blancs, canne)
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void mcavie$readPlayerAge(net.minecraft.nbt.CompoundTag input, CallbackInfo ci) {
         if (input.contains(com.maitreyoshi.mcavie.life.PlayerAges.YEARS_KEY, net.minecraft.nbt.Tag.TAG_ANY_NUMERIC)) {
@@ -139,12 +138,9 @@ public abstract class VillagerEntityMCAMixin implements AgeHolder {
         }
     }
 
-    // position connue de chaque villageois à l'enregistrement (déchargement du chunk compris) :
-    // MCA ne la note que pour ceux avec qui on a parlé ; le mode génération en a besoin pour la famille éloignée
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void mcavie$trackPosition(net.minecraft.nbt.CompoundTag output, CallbackInfo ci) {
         VillagerEntityMCA self = (VillagerEntityMCA) (Object) this;
-        // un corps jamais placé (apparence de joueur recalculée) n'a pas de position à retenir
         if (self.isAlive() && !self.position().equals(net.minecraft.world.phys.Vec3.ZERO) && self.level() instanceof ServerLevel world) {
             net.conczin.mca.server.world.data.VillagerTrackerManager tracker = net.conczin.mca.server.world.data.VillagerTrackerManager.get(world);
             tracker.set(self);

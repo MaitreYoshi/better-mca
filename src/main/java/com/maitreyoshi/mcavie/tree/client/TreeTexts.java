@@ -96,8 +96,6 @@ public final class TreeTexts {
         return Component.translatable(years <= 1 ? "gui.mca_vie.age_one" : "gui.mca_vie.age", years);
     }
 
-    // âge affiché : date de naissance exacte comparée à la date qui défile, pour qu'il change le jour de
-    // l'anniversaire même en vitesse rapide (« 1 jour = 1 an » fait passer toute l'année dans un seul jour de jeu)
     public static int liveAge(@Nullable Long exactBirth, long birth, long today) {
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
         net.minecraft.client.multiplayer.ClientLevel world = client == null ? null : client.level;
@@ -131,7 +129,7 @@ public final class TreeTexts {
             return null;
         }
         String born = person.exactBirth() != null ? String.valueOf(WorldCalendar.displayYearOfCalendarDay(person.exactBirth())) : year(birth);
-        return Component.translatable(PREFIX + "born_in." + g(person.gender()), born, age(liveAge(person.exactBirth(), birth, today)));
+        return Component.translatable(PREFIX + "born_in." + g(person.gender()), born, age(liveAge(person.ageBirth(), birth, today)));
     }
 
     public static Component date(long day) {
