@@ -36,7 +36,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public class MemorialRegistry extends SavedData {
-    private static final String DATA_ID = "mca_vie_war_memorials";
+    private static final String DATA_ID = "better_mca_war_memorials";
 
     public record Fallen(TombstoneDetails details, String killer) {
         CompoundTag write() {
@@ -190,7 +190,7 @@ public class MemorialRegistry extends SavedData {
         list.removeIf(entry -> entry.details().person().equals(villager.getUUID()));
         list.add(new Fallen(details, net.minecraft.network.chat.ComponentSerialization.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, killer).getOrThrow().toString()));
         registry.setDirty();
-        Component message = Component.translatable("block.mca_vie.war_memorial.added", details.firstName()
+        Component message = Component.translatable("block.better_mca.war_memorial.added", details.firstName()
                 + (details.lastName().isEmpty() ? "" : " " + details.lastName()), village.get().getName());
         registry.refresh(server, id);
         Set<net.minecraft.server.level.ServerPlayer> told = new HashSet<>();

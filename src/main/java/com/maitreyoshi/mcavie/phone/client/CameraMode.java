@@ -207,7 +207,7 @@ public final class CameraMode {
             return;
         }
         if (thumbnail.length > PhoneNetwork.MAX_THUMB_BYTES || full.length > PhoneNetwork.MAX_FULL_BYTES) {
-            client.player.displayClientMessage(Component.translatable("msg.mca_vie.phone.photo_too_big"), true);
+            client.player.displayClientMessage(Component.translatable("msg.better_mca.phone.photo_too_big"), true);
             return;
         }
         flash = FLASH_TICKS;
@@ -230,7 +230,7 @@ public final class CameraMode {
     }
 
     private static byte[] png(NativeImage image) throws IOException {
-        java.nio.file.Path file = java.nio.file.Files.createTempFile("mca_vie_photo", ".png");
+        java.nio.file.Path file = java.nio.file.Files.createTempFile("better_mca_photo", ".png");
         try {
             image.writeToFile(file);
             return java.nio.file.Files.readAllBytes(file);
@@ -309,7 +309,7 @@ public final class CameraMode {
             context.fill(width / 2, height / 2 - 4, width / 2 + 1, height / 2 + 5, 0x90FFFFFF);
             context.fill(x + m + 4, y + m + 4, x + m + 8, y + m + 8, 0xFFE5484D);
             if (selfie) {
-                context.drawString(client.font, Component.translatable("gui.mca_vie.phone.selfie"), x + m + 12, y + m + 4, 0xFFFFFFFF);
+                context.drawString(client.font, Component.translatable("gui.better_mca.phone.selfie"), x + m + 12, y + m + 4, 0xFFFFFFFF);
             }
             String level = String.format("x%.1f", zoom);
             int lw = client.font.width(level);
@@ -321,7 +321,7 @@ public final class CameraMode {
             context.fill(barX, barTop, barX + 2, barBottom, 0x60FFFFFF);
             int knob = barBottom - (int) ((barBottom - barTop) * Math.log(zoom) / Math.log(MAX_ZOOM));
             context.fill(barX - 3, knob - 1, barX + 5, knob + 2, 0xFFFFFFFF);
-            Component hint = Component.translatable("gui.mca_vie.phone.camera_hint", client.options.keySwapOffhand.getTranslatedKeyMessage());
+            Component hint = Component.translatable("gui.better_mca.phone.camera_hint", client.options.keySwapOffhand.getTranslatedKeyMessage());
             int tw = client.font.width(hint);
             context.fill(width / 2 - tw / 2 - 6, y + h - m - 18, width / 2 + tw / 2 + 6, y + h - m - 4, 0x90000000);
             context.drawCenteredString(client.font, hint, width / 2, y + h - m - 15, 0xFFFFFFFF);

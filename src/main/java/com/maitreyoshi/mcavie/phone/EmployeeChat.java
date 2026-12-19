@@ -215,7 +215,7 @@ public final class EmployeeChat {
             if ("yes".equals(effect)) {
                 say(chat, dialogues, "fire_done", context);
                 String name = PhoneEmployees.dismiss(server, uuid, record);
-                player.displayClientMessage(Component.translatable("job.mca_vie.fired", name), true);
+                player.displayClientMessage(Component.translatable("job.better_mca.fired", name), true);
                 return;
             }
             if ("no".equals(effect)) {
@@ -263,7 +263,7 @@ public final class EmployeeChat {
                     chat.putInt("tension", 0);
                     chat.putInt("streak", 0);
                     String name = PhoneEmployees.dismiss(server, uuid, record);
-                    player.displayClientMessage(Component.translatable("msg.mca_vie.employee.resigned", name), true);
+                    player.displayClientMessage(Component.translatable("msg.better_mca.employee.resigned", name), true);
                     return;
                 }
                 if (streak >= 4 || tension >= BLOCK_TENSION) {
@@ -510,12 +510,12 @@ public final class EmployeeChat {
         FamilyTreeNode node = tree.getOrEmpty(c.uuid).orElse(null);
         String partner = node != null && !node.partner().equals(Util.NIL_UUID)
                 ? tree.getOrEmpty(node.partner()).map(FamilyTreeNode::getName).orElse("?")
-                : token(Component.translatable("gui.mca_vie.phone.employees.nobody"));
+                : token(Component.translatable("gui.better_mca.phone.employees.nobody"));
         int children = node != null ? node.children().size() : 0;
         return text.replace("{joueur}", c.player.getName().getString())
                 .replace("{nom}", name)
                 .replace("{metier}", token(r.job.getName()))
-                .replace("{etat}", token(status < 0 ? Component.translatable("gui.mca_vie.phone.employees.resting")
+                .replace("{etat}", token(status < 0 ? Component.translatable("gui.better_mca.phone.employees.resting")
                         : WorkStatus.byId(status).getText()))
                 .replace("{lieu}", pos != null ? pos.getX() + ", " + pos.getY() + ", " + pos.getZ() : "?")
                 .replace("{distance}", distance)
@@ -529,7 +529,7 @@ public final class EmployeeChat {
     private static String harvest(MinecraftServer server, WorkRegistry.Record record) {
         CompoundTag report = PhoneEmployees.report(server, record);
         if (report.isEmpty()) {
-            return token(Component.translatable("gui.mca_vie.phone.employees.report_none"));
+            return token(Component.translatable("gui.better_mca.phone.employees.report_none"));
         }
         List<String> keys = new ArrayList<>(report.getAllKeys());
         keys.sort(Comparator.<String>comparingInt(k -> com.maitreyoshi.mcavie.util.Nbt.getInt(report, k, 0)).reversed());

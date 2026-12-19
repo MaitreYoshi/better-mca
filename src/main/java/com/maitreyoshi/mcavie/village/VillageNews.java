@@ -69,7 +69,7 @@ public final class VillageNews {
                 }
             }
         }
-        String key = "toast.mca_vie.birth." + (child.getGenetics().getGender() == Gender.FEMALE ? "girl" : "boy")
+        String key = "toast.better_mca.birth." + (child.getGenetics().getGender() == Gender.FEMALE ? "girl" : "boy")
                 + (parents.size() >= 2 ? "" : parents.size() == 1 ? ".one" : ".none");
         Object[] args = new Object[parents.size() + 1];
         args[0] = child.getName();
@@ -84,7 +84,7 @@ public final class VillageNews {
         if (muted > 0) {
             return;
         }
-        send(world, MARRIAGE, Component.translatable("toast.mca_vie.marriage" + (female(a) && female(b) ? ".female" : ""), a.getName(), b.getName()), a, b);
+        send(world, MARRIAGE, Component.translatable("toast.better_mca.marriage" + (female(a) && female(b) ? ".female" : ""), a.getName(), b.getName()), a, b);
     }
 
     public static void death(VillagerEntityMCA villager) {
@@ -98,7 +98,7 @@ public final class VillageNews {
         if (muted > 0 || !(villager.level() instanceof ServerLevel world)) {
             return;
         }
-        send(world, ZOMBIE, Component.translatable("toast.mca_vie.zombie" + (female(villager) ? ".female" : ""), villager.getName()), villager);
+        send(world, ZOMBIE, Component.translatable("toast.better_mca.zombie" + (female(villager) ? ".female" : ""), villager.getName()), villager);
     }
 
     private static boolean female(VillagerEntityMCA villager) {

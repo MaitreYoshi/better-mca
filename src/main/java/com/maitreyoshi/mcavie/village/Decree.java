@@ -40,10 +40,10 @@ public enum Decree {
     }
 
     public MutableComponent getName() {
-        return Component.translatable("decree.mca_vie." + id());
+        return Component.translatable("decree.better_mca." + id());
     }
 
     public MutableComponent getDescription() {
-        return Component.translatable("decree.mca_vie." + id() + ".description");
+        return Component.translatable("decree.better_mca." + id() + ".description");
     }
 }

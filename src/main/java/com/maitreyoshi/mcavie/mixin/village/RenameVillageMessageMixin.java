@@ -26,7 +26,7 @@ public abstract class RenameVillageMessageMixin {
         ci.cancel();
         VillageManager.get(player.serverLevel()).getOrEmpty(id).ifPresent(village -> {
             if (!VillageRights.personalRank(village, player).isAtLeast(VillageRights.RENAME)) {
-                player.displayClientMessage(Component.translatable("msg.mca_vie.rights.denied", Component.translatable(VillageRights.RENAME.getTranslationKey())), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.rights.denied", Component.translatable(VillageRights.RENAME.getTranslationKey())), true);
                 return;
             }
             String clean = name == null ? "" : name.strip();

@@ -79,7 +79,7 @@ public class PhoneScreen extends Screen {
 
     private record App(String key, View view, IntSupplier badge) {
         ResourceLocation texture() {
-            return ResourceLocation.fromNamespaceAndPath("mca_vie", "textures/gui/phone/app_" + key + ".png");
+            return ResourceLocation.fromNamespaceAndPath("better_mca", "textures/gui/phone/app_" + key + ".png");
         }
     }
 
@@ -163,7 +163,7 @@ public class PhoneScreen extends Screen {
     private long revealTick;
 
     public PhoneScreen(State state) {
-        super(Component.translatable("item.mca_vie.phone"));
+        super(Component.translatable("item.better_mca.phone"));
         PhoneSettings.load();
         applyTheme();
         this.state = state;
@@ -748,7 +748,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderMap(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.app.map"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.app.map"), true);
         int sx = sx();
         int sw = sw();
         int top = contentTop();
@@ -756,7 +756,7 @@ public class PhoneScreen extends Screen {
         context.fill(sx, top, sx + sw, bottom, 0xFF0A0B0E);
         if (minecraft == null || minecraft.level == null || minecraft.player == null
                 || minecraft.level.dimensionType().hasCeiling() || !PhoneMap.update(minecraft)) {
-            centered(context, fit(Component.translatable("gui.mca_vie.phone.map.no_signal").getString(), sw - 12), sx + sw / 2, (top + bottom) / 2 - 4, MUTED);
+            centered(context, fit(Component.translatable("gui.better_mca.phone.map.no_signal").getString(), sw - 12), sx + sw / 2, (top + bottom) / 2 - 4, MUTED);
             return;
         }
         float scale = MAP_SCALES[mapZoom];
@@ -784,9 +784,8 @@ public class PhoneScreen extends Screen {
         float hx = cx + (float) (ox * Math.cos(rad) - oz * Math.sin(rad));
         float hz = cy + (float) (ox * Math.sin(rad) + oz * Math.cos(rad));
         context.pose().pushPose();
-        context.pose().translate(hx, hz, 0);
-        context.fill(-7, -7, 7, 7, 0xFFFFFFFF);
-        PlayerFaceRenderer.draw(context, minecraft.player.getSkin().texture(), -6, -6, 12, true, false);
+        context.pose().translate(hx - 1.5f, hz - 1.5f, 400);
+        context.fill(0, 0, 3, 3, 0xffff00ff);
         context.pose().popPose();
         context.disableScissor();
 
@@ -863,7 +862,7 @@ public class PhoneScreen extends Screen {
         y += 30;
         drawLockIcon(context, sx + sw / 2 - 4, y);
         y += 14;
-        centered(context, fit(Component.translatable("gui.mca_vie.phone.enter_code").getString(), sw - 12), sx + sw / 2, y, WHITE);
+        centered(context, fit(Component.translatable("gui.better_mca.phone.enter_code").getString(), sw - 12), sx + sw / 2, y, WHITE);
         y += 14;
         drawDots(context, y, codeInput.length());
         renderKeypad(context, y + 14, contentBottom() - 4, true);
@@ -923,7 +922,7 @@ public class PhoneScreen extends Screen {
             context.pose().scale(2f, 2f, 1f);
             centered(context, clock(date), 0, 0, WHITE);
             context.pose().popPose();
-            Component day = Component.translatable("calendar.mca_vie.day." + date.dayOfWeek().getValue());
+            Component day = Component.translatable("calendar.better_mca.day." + date.dayOfWeek().getValue());
             centered(context, fit(day.getString() + " " + date.day() + "/" + date.month(), sw - 12), sx + sw / 2, top + 28, 0xFFDDE2F0);
         }
         int columns = 3;
@@ -936,7 +935,7 @@ public class PhoneScreen extends Screen {
             int cx = sx + 8 + (i % columns) * cell + (cell - icon) / 2;
             int cy = gridTop + (i / columns) * (icon + 22);
             drawApp(context, app, cx, cy, icon);
-            String label = fit(Component.translatable("gui.mca_vie.phone.app." + app.key()).getString(), (int) ((cell - 2) / 0.75f));
+            String label = fit(Component.translatable("gui.better_mca.phone.app." + app.key()).getString(), (int) ((cell - 2) / 0.75f));
             context.pose().pushPose();
             context.pose().translate(cx + icon / 2f, cy + icon + 3, 0);
             context.pose().scale(0.75f, 0.75f, 1f);
@@ -973,13 +972,13 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderContacts(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.app.contacts"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.app.contacts"), true);
         List<Integer> contacts = new ArrayList<>(state.contacts());
         contacts.sort(Comparator.comparing(state::nameOf, String.CASE_INSENSITIVE_ORDER));
         int top = contentTop();
         int bottom = contentBottom();
         if (contacts.isEmpty()) {
-            centered(context, Component.translatable("gui.mca_vie.phone.no_contacts"), sx() + sw() / 2, top + 30, MUTED);
+            centered(context, Component.translatable("gui.better_mca.phone.no_contacts"), sx() + sw() / 2, top + 30, MUTED);
         }
         int maxScroll = Math.max(0, contacts.size() * ROW - (bottom - top));
         scroll = Math.min(scroll, maxScroll);
@@ -1015,20 +1014,20 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderAddContact(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.add"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.add"), true);
         int number = parseNumber(numberInput);
-        renderNumberPad(context, Component.translatable("gui.mca_vie.phone.add_hint"), Component.translatable("gui.mca_vie.phone.add_button"), number >= 0, this::addContact);
+        renderNumberPad(context, Component.translatable("gui.better_mca.phone.add_hint"), Component.translatable("gui.better_mca.phone.add_button"), number >= 0, this::addContact);
     }
 
     private void renderMessages(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.app.messages"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.app.messages"), true);
         List<Summary> conversations = state.conversations();
         int top = contentTop();
         int bottom = contentBottom();
         int sx = sx();
         int sw = sw();
         if (conversations.isEmpty()) {
-            centered(context, Component.translatable("gui.mca_vie.phone.no_messages"), sx + sw / 2, top + 30, MUTED);
+            centered(context, Component.translatable("gui.better_mca.phone.no_messages"), sx + sw / 2, top + 30, MUTED);
         }
         int maxScroll = Math.max(0, conversations.size() * ROW - (bottom - top));
         scroll = Math.min(scroll, maxScroll);
@@ -1050,8 +1049,8 @@ public class PhoneScreen extends Screen {
             Component title = Component.literal(fitHover(name, sw - 50 - timeWidth, sx + 34, ry + 6));
             context.drawString(font, unread ? title.copy().withStyle(ChatFormatting.BOLD) : title, sx + 34, ry + 6, TEXT, false);
             context.drawString(font, time, sx + sw - 8 - timeWidth, ry + 6, unread ? ACCENT : MUTED, false);
-            String body = summary.photo() ? Component.translatable("gui.mca_vie.phone.photo").getString() : summary.preview();
-            String preview = (summary.outgoing() ? Component.translatable("gui.mca_vie.phone.you").getString() + " " : "") + body;
+            String body = summary.photo() ? Component.translatable("gui.better_mca.phone.photo").getString() : summary.preview();
+            String preview = (summary.outgoing() ? Component.translatable("gui.better_mca.phone.you").getString() + " " : "") + body;
             String count = summary.unread() > 99 ? "99+" : String.valueOf(summary.unread());
             int bw = Math.max(10, font.width(count) + 4);
             context.drawString(font, fitHover(preview, sw - 42 - (unread ? bw + 4 : 0), sx + 34, ry + 17), sx + 34, ry + 17, unread ? TEXT : MUTED, false);
@@ -1072,9 +1071,9 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderNewMessage(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.new_message"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.new_message"), true);
         int number = parseNumber(numberInput);
-        renderNumberPad(context, Component.translatable("gui.mca_vie.phone.contact_number"), Component.translatable("gui.mca_vie.phone.open"), number >= 0, () -> openConversation(number));
+        renderNumberPad(context, Component.translatable("gui.better_mca.phone.contact_number"), Component.translatable("gui.better_mca.phone.open"), number >= 0, () -> openConversation(number));
     }
 
     private void renderNumberPad(GuiGraphics context, Component hint, Component action, boolean valid, Runnable onValid) {
@@ -1147,13 +1146,13 @@ public class PhoneScreen extends Screen {
         }
         context.disableScissor();
         if (messages.isEmpty()) {
-            centered(context, Component.translatable("gui.mca_vie.phone.no_messages"), sx() + sw() / 2, areaTop + 30, MUTED);
+            centered(context, Component.translatable("gui.better_mca.phone.no_messages"), sx() + sw() / 2, areaTop + 30, MUTED);
         }
         int barY = contentBottom() - 26;
         context.fill(sx(), barY - 2, sx() + sw(), barY - 1, LINE);
         round(context, sx() + 8, barY + 2, sw() - 38, 18, 9, CARD);
         if (draft.isEmpty() && (mainField == null || !mainField.isFocused())) {
-            context.drawString(font, Component.translatable("gui.mca_vie.phone.write"), sx() + 14, barY + 7, MUTED, false);
+            context.drawString(font, Component.translatable("gui.better_mca.phone.write"), sx() + 14, barY + 7, MUTED, false);
         }
         int bx = sx() + sw() - 26;
         boolean hover = hovered(bx, barY + 1, 20, 20);
@@ -1215,7 +1214,7 @@ public class PhoneScreen extends Screen {
         int sx = sx();
         int sw = sw();
         int hy = sy() + STATUS;
-        renderHeader(context, folderName == null ? Component.translatable("gui.mca_vie.phone.app.gallery") : Component.literal(fit(folderName, sw - 92)), true);
+        renderHeader(context, folderName == null ? Component.translatable("gui.better_mca.phone.app.gallery") : Component.literal(fit(folderName, sw - 92)), true);
         if (folder == 0) {
             boolean hover = hovered(sx + sw - 22, hy + 4, 16, 16);
             int color = hover ? ACCENT_HOVER : ACCENT;
@@ -1239,7 +1238,7 @@ public class PhoneScreen extends Screen {
         int top = contentTop() + 2;
         int bottom = contentBottom();
         if (gallery.isEmpty() && folders.isEmpty() && folder == 0) {
-            for (FormattedCharSequence line : font.split(Component.translatable("gui.mca_vie.phone.no_photos"), sw - 20)) {
+            for (FormattedCharSequence line : font.split(Component.translatable("gui.better_mca.phone.no_photos"), sw - 20)) {
                 centered(context, line, sx + sw / 2, top + 28, MUTED);
                 top += 10;
             }
@@ -1267,14 +1266,14 @@ public class PhoneScreen extends Screen {
                 y += rowH;
             }
         } else {
-            folderRow(context, sx, y, sw, rowH, top, bottom, 0, "↑ " + Component.translatable("gui.mca_vie.phone.app.gallery").getString(), "", this::goBack);
+            folderRow(context, sx, y, sw, rowH, top, bottom, 0, "↑ " + Component.translatable("gui.better_mca.phone.app.gallery").getString(), "", this::goBack);
             y += rowH;
         }
         if (listRows > 0) {
             y += gap;
         }
         if (gallery.isEmpty()) {
-            for (FormattedCharSequence line : font.split(Component.translatable("gui.mca_vie.phone.folder_empty"), sw - 20)) {
+            for (FormattedCharSequence line : font.split(Component.translatable("gui.better_mca.phone.folder_empty"), sw - 20)) {
                 centered(context, line, sx + sw / 2, y + 8, MUTED);
                 y += 10;
             }
@@ -1325,13 +1324,13 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderFolderName(GuiGraphics context) {
-        renderHeader(context, Component.translatable(editingFolder == 0 ? "gui.mca_vie.phone.new_folder" : "gui.mca_vie.phone.rename_folder"), true);
+        renderHeader(context, Component.translatable(editingFolder == 0 ? "gui.better_mca.phone.new_folder" : "gui.better_mca.phone.rename_folder"), true);
         int sx = sx();
         int sw = sw();
         int top = contentTop();
-        context.drawString(font, Component.translatable("gui.mca_vie.phone.folder_name"), sx + 10, top + 14, MUTED, false);
+        context.drawString(font, Component.translatable("gui.better_mca.phone.folder_name"), sx + 10, top + 14, MUTED, false);
         round(context, sx + 8, top + 26, sw - 16, 16, 6, CARD);
-        pill(context, sx + 20, top + 52, sw - 40, Component.translatable("gui.mca_vie.phone.folder_ok"), !folderInput.trim().isEmpty(), this::submitFolder);
+        pill(context, sx + 20, top + 52, sw - 40, Component.translatable("gui.better_mca.phone.folder_ok"), !folderInput.trim().isEmpty(), this::submitFolder);
     }
 
     private void editFolder(int id) {
@@ -1374,7 +1373,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderPickContact(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.send_to"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.send_to"), true);
         List<Integer> contacts = new ArrayList<>(state.contacts());
         contacts.sort(Comparator.comparing(state::nameOf, String.CASE_INSENSITIVE_ORDER));
         int sx = sx();
@@ -1451,7 +1450,7 @@ public class PhoneScreen extends Screen {
     }
 
     private static Component setting(String key) {
-        return Component.translatable("gui.mca_vie.phone.settings." + key);
+        return Component.translatable("gui.better_mca.phone.settings." + key);
     }
 
     private void clampScroll(int contentEnd, int bottom) {
@@ -1464,7 +1463,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderSettings(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.app.settings"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.app.settings"), true);
         int first = hits.size();
         int sx = sx();
         int sw = sw();
@@ -1475,21 +1474,21 @@ public class PhoneScreen extends Screen {
         int y = top + 8 - scroll;
         scissor(context, sx, top, sx + sw, bottom);
         round(context, x, y, w, 56, 8, CARD);
-        scrolling(context, Component.translatable("gui.mca_vie.phone.my_number").getString(), x + 8, y + 5, w - 16, MUTED);
+        scrolling(context, Component.translatable("gui.better_mca.phone.my_number").getString(), x + 8, y + 5, w - 16, MUTED);
         context.drawString(font, String.format("%03d", state.number()), x + 8, y + 16, TEXT, false);
         context.fill(x + 8, y + 27, x + w - 8, y + 28, LINE);
-        scrolling(context, Component.translatable("gui.mca_vie.phone.lock_code").getString(), x + 8, y + 32, w - 16, MUTED);
-        Component status = Component.translatable(state.hasCode() ? "gui.mca_vie.phone.on" : "gui.mca_vie.phone.off");
+        scrolling(context, Component.translatable("gui.better_mca.phone.lock_code").getString(), x + 8, y + 32, w - 16, MUTED);
+        Component status = Component.translatable(state.hasCode() ? "gui.better_mca.phone.on" : "gui.better_mca.phone.off");
         context.drawString(font, status, x + 8, y + 43, state.hasCode() ? 0xFF22C55E : TEXT, false);
         y += 64;
         if (state.owner()) {
-            y = option(context, x, y, w, Component.translatable("gui.mca_vie.phone.wallpaper"), Component.literal(">"), () -> {
+            y = option(context, x, y, w, Component.translatable("gui.better_mca.phone.wallpaper"), Component.literal(">"), () -> {
                 folder = 0;
                 switchTo(View.WALLPAPER);
             });
         }
 
-        y = section(context, x, y + 4, "gui.mca_vie.phone.settings.section.sound");
+        y = section(context, x, y + 4, "gui.better_mca.phone.settings.section.sound");
         y = option(context, x, y, w, setting("mode"), setting("mode." + PhoneSettings.mode), () -> {
             PhoneSettings.mode = (PhoneSettings.mode + 1) % 3;
             PhoneSettings.save();
@@ -1510,7 +1509,7 @@ public class PhoneScreen extends Screen {
             PhoneSettings.preview(PhoneSettings.reminderSound, PhoneSettings.KIND_REMINDER);
         });
 
-        y = section(context, x, y + 4, "gui.mca_vie.phone.settings.section.display");
+        y = section(context, x, y + 4, "gui.better_mca.phone.settings.section.display");
         y = option(context, x, y, w, setting("theme"), setting(PhoneSettings.light ? "theme.light" : "theme.dark"), () -> {
             PhoneSettings.light = !PhoneSettings.light;
             PhoneSettings.save();
@@ -1522,7 +1521,7 @@ public class PhoneScreen extends Screen {
             rebuildWidgets();
         });
 
-        y = section(context, x, y + 4, "gui.mca_vie.phone.settings.section.map");
+        y = section(context, x, y + 4, "gui.better_mca.phone.settings.section.map");
         y = option(context, x, y, w, setting("map_orientation"), setting(PhoneSettings.mapRotate ? "map.rotate" : "map.north"), () -> {
             PhoneSettings.mapRotate = !PhoneSettings.mapRotate;
             PhoneSettings.save();
@@ -1533,17 +1532,17 @@ public class PhoneScreen extends Screen {
             PhoneSettings.save();
         });
 
-        y = section(context, x, y + 4, "gui.mca_vie.phone.settings.section.home");
+        y = section(context, x, y + 4, "gui.better_mca.phone.settings.section.home");
         y = option(context, x, y, w, setting("apps"), Component.literal(">"), () -> switchTo(View.HOME_APPS));
         y += 6;
 
         if (!state.owner()) {
-            for (FormattedCharSequence line : font.split(Component.translatable("gui.mca_vie.phone.owner_only"), w)) {
+            for (FormattedCharSequence line : font.split(Component.translatable("gui.better_mca.phone.owner_only"), w)) {
                 context.drawString(font, line, x, y, MUTED, false);
                 y += 10;
             }
         } else {
-            pill(context, x, y, w, Component.translatable(state.hasCode() ? "gui.mca_vie.phone.change_code" : "gui.mca_vie.phone.set_code"), true, () -> {
+            pill(context, x, y, w, Component.translatable(state.hasCode() ? "gui.better_mca.phone.change_code" : "gui.better_mca.phone.set_code"), true, () -> {
                 codeInput = "";
                 switchTo(View.SET_CODE);
             });
@@ -1551,11 +1550,11 @@ public class PhoneScreen extends Screen {
                 y += 26;
                 boolean hover = hovered(x, y, w, 20);
                 round(context, x, y, w, 20, 10, hover ? (PhoneSettings.light ? 0xFFFBE4E4 : 0xFF3A1D20) : CARD);
-                centered(context, fit(Component.translatable("gui.mca_vie.phone.remove_code").getString(), w - 12), x + w / 2, y + 6, DANGER);
+                centered(context, fit(Component.translatable("gui.better_mca.phone.remove_code").getString(), w - 12), x + w / 2, y + 6, DANGER);
                 hits.add(new Hit(x, y, w, 20, () -> send(PhoneNetwork.OP_SET_CODE, buf -> buf.writeUtf(""))));
             }
             y += 30;
-            for (FormattedCharSequence line : font.split(Component.translatable(state.hasCode() ? "gui.mca_vie.phone.code_on" : "gui.mca_vie.phone.code_off"), w)) {
+            for (FormattedCharSequence line : font.split(Component.translatable(state.hasCode() ? "gui.better_mca.phone.code_on" : "gui.better_mca.phone.code_off"), w)) {
                 context.drawString(font, line, x, y, MUTED, false);
                 y += 10;
             }
@@ -1590,7 +1589,7 @@ public class PhoneScreen extends Screen {
             round(context, x, y, w, 22, 6, CARD);
             context.blit(app.texture(), x + 4, y + 3, 16, 16, 0, 0, 128, 128, 128, 128);
             int controls = 54;
-            scrolling(context, Component.translatable("gui.mca_vie.phone.app." + app.key()).getString(), x + 24, y + 7, w - 26 - controls, visible ? TEXT : MUTED);
+            scrolling(context, Component.translatable("gui.better_mca.phone.app." + app.key()).getString(), x + 24, y + 7, w - 26 - controls, visible ? TEXT : MUTED);
             int bx = x + w - controls;
             arrowButton(context, bx, y + 3, true, i > 0, () -> moveApp(index, -1));
             arrowButton(context, bx + 16, y + 3, false, i < list.size() - 1, () -> moveApp(index, 1));
@@ -1705,17 +1704,17 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderCrop(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.crop"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.crop"), true);
         int sx = sx();
         int sw = sw();
         int by = contentBottom() - 26;
         int half = (sw - 24) / 2;
-        List<FormattedCharSequence> hint = font.split(Component.translatable("gui.mca_vie.phone.crop_hint"), sw - 16);
+        List<FormattedCharSequence> hint = font.split(Component.translatable("gui.better_mca.phone.crop_hint"), sw - 16);
         for (int i = 0; i < hint.size(); i++) {
             centered(context, hint.get(i), sx + sw / 2, by - 4 - (hint.size() - i) * 10, WHITE);
         }
-        pill(context, sx + 8, by, half, Component.translatable("gui.mca_vie.phone.crop_cancel"), true, this::goBack);
-        pill(context, sx + 16 + half, by, half, Component.translatable("gui.mca_vie.phone.crop_apply"), cropId != null, this::applyCrop);
+        pill(context, sx + 8, by, half, Component.translatable("gui.better_mca.phone.crop_cancel"), true, this::goBack);
+        pill(context, sx + 16 + half, by, half, Component.translatable("gui.better_mca.phone.crop_apply"), cropId != null, this::applyCrop);
     }
 
     private void drawWallpaper(GuiGraphics context, int x, int y, int w, int h) {
@@ -1761,7 +1760,7 @@ public class PhoneScreen extends Screen {
         String folderName = folder == 0 ? null : state.folders().get(folder);
         int sx = sx();
         int sw = sw();
-        renderHeader(context, folderName == null ? Component.translatable("gui.mca_vie.phone.wallpaper") : Component.literal(fit(folderName, sw - 56)), true);
+        renderHeader(context, folderName == null ? Component.translatable("gui.better_mca.phone.wallpaper") : Component.literal(fit(folderName, sw - 56)), true);
         String current = state.wallpaper();
         Crop currentCrop = parseCrop(current);
         UUID currentId = currentCrop == null ? null : currentCrop.id();
@@ -1784,7 +1783,7 @@ public class PhoneScreen extends Screen {
         scroll = Math.min(scroll, Math.max(0, total - (bottom - top)));
         scissor(context, sx, top, sx + sw, bottom);
         int y = top - scroll;
-        context.drawString(font, Component.translatable("gui.mca_vie.phone.wallpaper_presets"), sx + 6, y + 3, MUTED, false);
+        context.drawString(font, Component.translatable("gui.better_mca.phone.wallpaper_presets"), sx + 6, y + 3, MUTED, false);
         y += 14;
         for (int i = 0; i < WALLPAPERS.length; i++) {
             int px = sx + 4 + i * (presetW + 4);
@@ -1801,7 +1800,7 @@ public class PhoneScreen extends Screen {
             }
         }
         y += presetH + 8;
-        context.drawString(font, Component.translatable("gui.mca_vie.phone.app.gallery"), sx + 6, y + 3, MUTED, false);
+        context.drawString(font, Component.translatable("gui.better_mca.phone.app.gallery"), sx + 6, y + 3, MUTED, false);
         y += 14;
         if (folder == 0) {
             for (Map.Entry<Integer, String> entry : folders) {
@@ -1814,14 +1813,14 @@ public class PhoneScreen extends Screen {
                 y += rowH;
             }
         } else {
-            folderRow(context, sx, y, sw, rowH, top, bottom, 0, "↑ " + Component.translatable("gui.mca_vie.phone.app.gallery").getString(), "", this::goBack);
+            folderRow(context, sx, y, sw, rowH, top, bottom, 0, "↑ " + Component.translatable("gui.better_mca.phone.app.gallery").getString(), "", this::goBack);
             y += rowH;
         }
         if (listRows > 0) {
             y += gap;
         }
         if (gallery.isEmpty()) {
-            for (FormattedCharSequence line : font.split(Component.translatable(folder == 0 ? "gui.mca_vie.phone.no_photos" : "gui.mca_vie.phone.folder_empty"), sw - 20)) {
+            for (FormattedCharSequence line : font.split(Component.translatable(folder == 0 ? "gui.better_mca.phone.no_photos" : "gui.better_mca.phone.folder_empty"), sw - 20)) {
                 centered(context, line, sx + sw / 2, y + 8, MUTED);
                 y += 10;
             }
@@ -1856,7 +1855,7 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderAgenda(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.app.agenda"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.app.agenda"), true);
         int sx = sx();
         int sw = sw();
         int top = contentTop();
@@ -1870,7 +1869,7 @@ public class PhoneScreen extends Screen {
         }
         int y = top + 4;
         int year = agendaMonth.getYear() <= 0 ? agendaMonth.getYear() - 1 : agendaMonth.getYear();
-        String title = Component.translatable("calendar.mca_vie.month." + agendaMonth.getMonthValue()).getString() + " " + year;
+        String title = Component.translatable("calendar.better_mca.month." + agendaMonth.getMonthValue()).getString() + " " + year;
         centered(context, fit(title, sw - 40), sx + sw / 2, y + 3, TEXT);
         boolean prevHover = hovered(sx + 4, y, 16, 14);
         boolean nextHover = hovered(sx + sw - 20, y, 16, 14);
@@ -1882,7 +1881,7 @@ public class PhoneScreen extends Screen {
         int cell = (sw - 8) / 7;
         int gx = sx + (sw - cell * 7) / 2;
         for (int d = 1; d <= 7; d++) {
-            String letter = Component.translatable("calendar.mca_vie.day." + d).getString().substring(0, 1);
+            String letter = Component.translatable("calendar.better_mca.day." + d).getString().substring(0, 1);
             centered(context, letter, gx + (d - 1) * cell + cell / 2, y, MUTED);
         }
         y += 11;
@@ -1917,8 +1916,8 @@ public class PhoneScreen extends Screen {
         y += 6 * rowH + 4;
         context.fill(sx, y, sx + sw, y + 1, LINE);
         LocalDate selectedDate = PhoneAgenda.date(agendaSelected);
-        Component dayLabel = agendaSelected == today ? Component.translatable("gui.mca_vie.phone.agenda_today")
-                : Component.literal(Component.translatable("calendar.mca_vie.day." + selectedDate.getDayOfWeek().getValue()).getString() + " " + selectedDate.getDayOfMonth() + "/" + selectedDate.getMonthValue());
+        Component dayLabel = agendaSelected == today ? Component.translatable("gui.better_mca.phone.agenda_today")
+                : Component.literal(Component.translatable("calendar.better_mca.day." + selectedDate.getDayOfWeek().getValue()).getString() + " " + selectedDate.getDayOfMonth() + "/" + selectedDate.getMonthValue());
         context.drawString(font, fit(dayLabel.getString(), sw - 16), sx + 8, y + 4, MUTED, false);
         int listTop = y + 15;
         List<PhoneClient.Event> events = new ArrayList<>();
@@ -1930,7 +1929,7 @@ public class PhoneScreen extends Screen {
         }
         int row = 20;
         if (events.isEmpty()) {
-            centered(context, Component.translatable("gui.mca_vie.phone.agenda_empty"), sx + sw / 2, listTop + 8, MUTED);
+            centered(context, Component.translatable("gui.better_mca.phone.agenda_empty"), sx + sw / 2, listTop + 8, MUTED);
         }
         scroll = Math.min(scroll, Math.max(0, events.size() * row - (bottom - listTop)));
         scissor(context, sx, listTop, sx + sw, bottom);
@@ -1944,7 +1943,7 @@ public class PhoneScreen extends Screen {
             context.drawString(font, fitHover(event.title(), sw - 44, sx + 16, ry + 4), sx + 16, ry + 4, TEXT, false);
             if (event.yearly() && event.day() != selectedDay) {
                 int years = selectedDate.getYear() - PhoneAgenda.date(event.day()).getYear();
-                context.drawString(font, Component.translatable("gui.mca_vie.phone.agenda_years", years), sx + 16, ry + 13, MUTED, false);
+                context.drawString(font, Component.translatable("gui.better_mca.phone.agenda_years", years), sx + 16, ry + 13, MUTED, false);
             }
             context.fill(sx + 16, ry + row - 1, sx + sw, ry + row, LINE);
             boolean crossHover = hovered(sx + sw - 22, ry + 2, 16, 16);
@@ -1963,13 +1962,13 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderAgendaEdit(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.agenda_new"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.agenda_new"), true);
         int sx = sx();
         int sw = sw();
         int top = contentTop();
         LocalDate date = PhoneAgenda.date(agendaSelected);
-        String when = date.getDayOfMonth() + " " + Component.translatable("calendar.mca_vie.month." + date.getMonthValue()).getString();
-        context.drawString(font, fit(Component.translatable("gui.mca_vie.phone.agenda_title", when).getString(), sw - 20), sx + 10, top + 14, MUTED, false);
+        String when = date.getDayOfMonth() + " " + Component.translatable("calendar.better_mca.month." + date.getMonthValue()).getString();
+        context.drawString(font, fit(Component.translatable("gui.better_mca.phone.agenda_title", when).getString(), sw - 20), sx + 10, top + 14, MUTED, false);
         round(context, sx + 8, top + 26, sw - 16, 16, 6, CARD);
         int y = top + 50;
         boolean hover = hovered(sx + 8, y, sw - 16, 16);
@@ -1979,9 +1978,9 @@ public class PhoneScreen extends Screen {
         if (eventYearly) {
             context.fill(box + 3, y + 6, box + 7, y + 10, WHITE);
         }
-        context.drawString(font, fit(Component.translatable("gui.mca_vie.phone.agenda_yearly").getString(), sw - 40), box + 15, y + 4, TEXT, false);
+        context.drawString(font, fit(Component.translatable("gui.better_mca.phone.agenda_yearly").getString(), sw - 40), box + 15, y + 4, TEXT, false);
         hits.add(new Hit(sx + 8, y, sw - 16, 16, () -> eventYearly = !eventYearly));
-        pill(context, sx + 20, y + 26, sw - 40, Component.translatable("gui.mca_vie.phone.folder_ok"), !eventInput.trim().isEmpty(), this::submitEvent);
+        pill(context, sx + 20, y + 26, sw - 40, Component.translatable("gui.better_mca.phone.folder_ok"), !eventInput.trim().isEmpty(), this::submitEvent);
     }
 
     private void submitEvent() {
@@ -2019,7 +2018,7 @@ public class PhoneScreen extends Screen {
     }
 
     private static Component employeeStatus(PhoneEmployees.Employee e) {
-        return e.status() < 0 ? Component.translatable("gui.mca_vie.phone.employees.resting")
+        return e.status() < 0 ? Component.translatable("gui.better_mca.phone.employees.resting")
                 : WorkStatus.byId(e.status()).getText();
     }
 
@@ -2035,31 +2034,31 @@ public class PhoneScreen extends Screen {
         var player = Minecraft.getInstance().player;
         if (player != null && player.level().dimension().location().toString().equals(e.dimension())) {
             int distance = (int) Math.sqrt(player.blockPosition().distSqr(e.pos()));
-            return Component.translatable("gui.mca_vie.phone.employees.where", pos, distance);
+            return Component.translatable("gui.better_mca.phone.employees.where", pos, distance);
         }
         return Component.literal(pos);
     }
 
     private static Component employeeSeen(PhoneEmployees.Employee e) {
         if (e.loaded()) {
-            return Component.translatable("gui.mca_vie.phone.employees.live");
+            return Component.translatable("gui.better_mca.phone.employees.live");
         }
         if (e.seenAgo() < 0) {
-            return Component.translatable("gui.mca_vie.phone.employees.unknown");
+            return Component.translatable("gui.better_mca.phone.employees.unknown");
         }
         long minutes = e.seenAgo() / 1200;
-        return minutes < 60 ? Component.translatable("gui.mca_vie.phone.employees.seen_minutes", Math.max(1, minutes))
-                : Component.translatable("gui.mca_vie.phone.employees.seen_hours", minutes / 60);
+        return minutes < 60 ? Component.translatable("gui.better_mca.phone.employees.seen_minutes", Math.max(1, minutes))
+                : Component.translatable("gui.better_mca.phone.employees.seen_hours", minutes / 60);
     }
 
     private void renderEmployees(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.app.employees"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.app.employees"), true);
         int top = contentTop();
         int bottom = contentBottom();
         int sx = sx();
         int sw = sw();
         if (employees.isEmpty()) {
-            Component empty = Component.translatable(employeesLoaded ? "gui.mca_vie.phone.employees.none" : "gui.mca_vie.phone.employees.loading");
+            Component empty = Component.translatable(employeesLoaded ? "gui.better_mca.phone.employees.none" : "gui.better_mca.phone.employees.loading");
             List<FormattedCharSequence> lines = font.split(empty, sw - 24);
             for (int i = 0; i < lines.size(); i++) {
                 centered(context, lines.get(i), sx + sw / 2, top + 30 + i * 10, MUTED);
@@ -2082,7 +2081,7 @@ public class PhoneScreen extends Screen {
             drawEmployeeHead(context, e, sx + 6, ry + 5, 20);
             context.drawString(font, fitHover(e.name(), sw - 50, sx + 30, ry + 6), sx + 30, ry + 6, e.loaded() ? TEXT : MUTED, false);
             String line = Job.byId(e.job()).getName().getString() + " · "
-                    + (e.loaded() ? employeeStatus(e).getString() : Component.translatable("gui.mca_vie.phone.employees.away").getString());
+                    + (e.loaded() ? employeeStatus(e).getString() : Component.translatable("gui.better_mca.phone.employees.away").getString());
             context.drawString(font, fitHover(line, sw - 50, sx + 30, ry + 17), sx + 30, ry + 17, MUTED, false);
             if (employeeAlert(e)) {
                 round(context, sx + sw - 14, ry + ROW / 2 - 3, 6, 6, 3, DANGER);
@@ -2102,7 +2101,7 @@ public class PhoneScreen extends Screen {
     private void renderEmployee(GuiGraphics context) {
         var e = findEmployee();
         if (e == null) {
-            renderHeader(context, Component.translatable("gui.mca_vie.phone.app.employees"), true);
+            renderHeader(context, Component.translatable("gui.better_mca.phone.app.employees"), true);
             return;
         }
         renderHeader(context, Component.literal(e.name()), true);
@@ -2130,15 +2129,15 @@ public class PhoneScreen extends Screen {
         context.renderItem(job.icon(), x, y);
         scrolling(context, job.getName().getString(), x + 22, y + 4, w - 22, TEXT);
         y += 24;
-        context.drawString(font, Component.translatable("gui.mca_vie.phone.employees.state"), x, y, MUTED, false);
+        context.drawString(font, Component.translatable("gui.better_mca.phone.employees.state"), x, y, MUTED, false);
         y += 10;
-        Component state = e.loaded() ? employeeStatus(e) : Component.translatable("gui.mca_vie.phone.employees.away");
+        Component state = e.loaded() ? employeeStatus(e) : Component.translatable("gui.better_mca.phone.employees.away");
         for (FormattedCharSequence l : font.split(state, w)) {
             context.drawString(font, l, x, y, TEXT, false);
             y += 10;
         }
         y += 4;
-        context.drawString(font, Component.translatable("gui.mca_vie.phone.employees.health"), x, y, MUTED, false);
+        context.drawString(font, Component.translatable("gui.better_mca.phone.employees.health"), x, y, MUTED, false);
         y += 11;
         float ratio = e.maxHealth() > 0 ? Mth.clamp(e.health() / e.maxHealth(), 0, 1) : 0;
         round(context, x, y, w, 6, 3, CARD);
@@ -2146,7 +2145,7 @@ public class PhoneScreen extends Screen {
             round(context, x, y, Math.max(6, (int) (w * ratio)), 6, 3, ratio < 0.5f ? DANGER : 0xFF30A46C);
         }
         y += 12;
-        context.drawString(font, Component.translatable("gui.mca_vie.phone.employees.position"), x, y, MUTED, false);
+        context.drawString(font, Component.translatable("gui.better_mca.phone.employees.position"), x, y, MUTED, false);
         y += 10;
         for (FormattedCharSequence l : font.split(employeeWhere(e), w)) {
             context.drawString(font, l, x, y, TEXT, false);
@@ -2155,7 +2154,7 @@ public class PhoneScreen extends Screen {
         context.drawString(font, fit(employeeSeen(e).getString(), w), x, y, MUTED, false);
         y += 18;
         if (!e.loaded()) {
-            for (FormattedCharSequence l : font.split(Component.translatable("gui.mca_vie.phone.employees.pending_hint"), w)) {
+            for (FormattedCharSequence l : font.split(Component.translatable("gui.better_mca.phone.employees.pending_hint"), w)) {
                 context.drawString(font, l, x, y, MUTED, false);
                 y += 10;
             }
@@ -2163,7 +2162,7 @@ public class PhoneScreen extends Screen {
         }
         y = renderEmployeeExtras(context, e, x, y, w);
         int by = Math.max(y, bottom - 30 - scroll);
-        Component label = Component.translatable(confirmFire ? "gui.mca_vie.phone.employees.fire_confirm" : "gui.mca_vie.phone.employees.fire");
+        Component label = Component.translatable(confirmFire ? "gui.better_mca.phone.employees.fire_confirm" : "gui.better_mca.phone.employees.fire");
         boolean hover = hovered(x, by, w, 20);
         round(context, x, by, w, 20, 10, hover ? 0xFFFF6369 : DANGER);
         centered(context, fit(label.getString(), w - 12), x + w / 2, by + 6, WHITE);
@@ -2208,13 +2207,13 @@ public class PhoneScreen extends Screen {
     private int renderEmployeeExtras(GuiGraphics context, PhoneEmployees.Employee e, int x, int y, int w) {
         UUID id = e.uuid();
         if (!e.order().isEmpty()) {
-            context.drawString(font, fit(Component.translatable("gui.mca_vie.phone.employees.order_active",
-                    Component.translatable("gui.mca_vie.phone.employees.order." + e.order())).getString(), w), x, y, MUTED, false);
+            context.drawString(font, fit(Component.translatable("gui.better_mca.phone.employees.order_active",
+                    Component.translatable("gui.better_mca.phone.employees.order." + e.order())).getString(), w), x, y, MUTED, false);
             y += 10;
         }
         if (!e.pending().isEmpty()) {
-            context.drawString(font, fit(Component.translatable("gui.mca_vie.phone.employees.order_waiting",
-                    Component.translatable("gui.mca_vie.phone.employees.order." + e.pending())).getString(), w), x, y, ACCENT, false);
+            context.drawString(font, fit(Component.translatable("gui.better_mca.phone.employees.order_waiting",
+                    Component.translatable("gui.better_mca.phone.employees.order." + e.pending())).getString(), w), x, y, ACCENT, false);
             y += 10;
         }
         y += 2;
@@ -2226,17 +2225,17 @@ public class PhoneScreen extends Screen {
             boolean active = order.equals(e.order());
             boolean hover = hovered(bx, by, bw, 18);
             round(context, bx, by, bw, 18, 9, active ? ACCENT : hover ? CARD_HOVER : CARD);
-            centered(context, fit(Component.translatable("gui.mca_vie.phone.employees.order." + order).getString(), bw - 8),
+            centered(context, fit(Component.translatable("gui.better_mca.phone.employees.order." + order).getString(), bw - 8),
                     bx + bw / 2, by + 5, active ? WHITE : TEXT);
             hits.add(new Hit(bx, by, bw, 18, () -> sendEmployeeOrder(id, order)));
         }
         y += 46;
         boolean hover = hovered(x, y, w, 20);
         round(context, x, y, w, 20, 10, hover ? ACCENT_HOVER : ACCENT);
-        centered(context, fit(Component.translatable("gui.mca_vie.phone.employees.message").getString(), w - 12), x + w / 2, y + 6, WHITE);
+        centered(context, fit(Component.translatable("gui.better_mca.phone.employees.message").getString(), w - 12), x + w / 2, y + 6, WHITE);
         hits.add(new Hit(x, y, w, 20, () -> openEmployeeChat()));
         y += 28;
-        context.drawString(font, Component.translatable("gui.mca_vie.phone.employees.report"), x, y, MUTED, false);
+        context.drawString(font, Component.translatable("gui.better_mca.phone.employees.report"), x, y, MUTED, false);
         CompoundTag report = e.report();
         int total = 0;
         for (String key : report.getAllKeys()) {
@@ -2244,10 +2243,10 @@ public class PhoneScreen extends Screen {
         }
         y += 10;
         if (report.isEmpty()) {
-            context.drawString(font, fit(Component.translatable("gui.mca_vie.phone.employees.report_empty").getString(), w), x, y, MUTED, false);
+            context.drawString(font, fit(Component.translatable("gui.better_mca.phone.employees.report_empty").getString(), w), x, y, MUTED, false);
             return y + 14;
         }
-        context.drawString(font, fit(Component.translatable("gui.mca_vie.phone.employees.report_total", total).getString(), w), x, y, TEXT, false);
+        context.drawString(font, fit(Component.translatable("gui.better_mca.phone.employees.report_total", total).getString(), w), x, y, TEXT, false);
         y += 12;
         List<String> keys = new ArrayList<>(report.getAllKeys());
         keys.sort(Comparator.comparingInt((String k) -> com.maitreyoshi.mcavie.util.Nbt.getInt(report, k, 0)).reversed());
@@ -2385,7 +2384,7 @@ public class PhoneScreen extends Screen {
         }
         context.disableScissor();
         if (employeeChat.isEmpty()) {
-            Component empty = Component.translatable(employeeChatLoaded ? "gui.mca_vie.phone.employees.chat_empty" : "gui.mca_vie.phone.employees.loading");
+            Component empty = Component.translatable(employeeChatLoaded ? "gui.better_mca.phone.employees.chat_empty" : "gui.better_mca.phone.employees.loading");
             List<FormattedCharSequence> lines = font.split(empty, w - 8);
             for (int i = 0; i < lines.size(); i++) {
                 centered(context, lines.get(i), sx() + sw() / 2, areaTop + 30 + i * 10, MUTED);
@@ -2393,7 +2392,7 @@ public class PhoneScreen extends Screen {
         }
         int cw = (w - 4) / 2;
         for (int i = 0; i < 4; i++) {
-            String suggestion = Component.translatable("gui.mca_vie.phone.employees.suggest." + (i + 1)).getString();
+            String suggestion = Component.translatable("gui.better_mca.phone.employees.suggest." + (i + 1)).getString();
             int cx = x + (i % 2) * (cw + 4);
             int cy = chipsTop + (i / 2) * 16;
             boolean hover = hovered(cx, cy, cw, 14);
@@ -2405,7 +2404,7 @@ public class PhoneScreen extends Screen {
         context.fill(sx(), barY - 2, sx() + sw(), barY - 1, LINE);
         round(context, sx() + 8, barY + 2, sw() - 38, 18, 9, CARD);
         if (draft.isEmpty() && (mainField == null || !mainField.isFocused())) {
-            context.drawString(font, Component.translatable("gui.mca_vie.phone.write"), sx() + 14, barY + 7, MUTED, false);
+            context.drawString(font, Component.translatable("gui.better_mca.phone.write"), sx() + 14, barY + 7, MUTED, false);
         }
         int bx = sx() + sw() - 26;
         boolean hover = hovered(bx, barY + 1, 20, 20);
@@ -2415,11 +2414,11 @@ public class PhoneScreen extends Screen {
     }
 
     private void renderSetCode(GuiGraphics context) {
-        renderHeader(context, Component.translatable("gui.mca_vie.phone.lock_code"), true);
+        renderHeader(context, Component.translatable("gui.better_mca.phone.lock_code"), true);
         int sx = sx();
         int sw = sw();
         int y = contentTop() + 10;
-        centered(context, fit(Component.translatable("gui.mca_vie.phone.new_code").getString(), sw - 12), sx + sw / 2, y, MUTED);
+        centered(context, fit(Component.translatable("gui.better_mca.phone.new_code").getString(), sw - 12), sx + sw / 2, y, MUTED);
         drawDots(context, y + 16, codeInput.length());
         renderKeypad(context, y + 36, contentBottom() - 4, false);
     }

@@ -1,0 +1,23 @@
+{
+  "parent": "better_mca:better_mca/long_life",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.better_mca.better_mca.centenarian.title"
+    },
+    "description": {
+      "translate": "advancements.better_mca.better_mca.centenarian.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -19,7 +19,7 @@ public abstract class FinalSleepScreenMixin extends ChatScreen {
     @Inject(method = "init", at = @At("TAIL"))
     private void mcavie$finalSleep(CallbackInfo ci) {
         if (RebirthClient.finalSleepOffered()) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.final_sleep"), b -> RebirthClient.sleepForever())
+            addRenderableWidget(Button.builder(Component.translatable("gui.better_mca.final_sleep"), b -> RebirthClient.sleepForever())
                     .bounds(width / 2 - 100, height - 64, 200, 20).build());
         }
     }

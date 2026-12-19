@@ -34,7 +34,7 @@ public class RebirthScreen extends Screen {
     private Button wakeButton;
 
     public RebirthScreen(List<RebirthClient.Candidate> candidates) {
-        super(Component.translatable("gui.mca_vie.rebirth.title"));
+        super(Component.translatable("gui.better_mca.rebirth.title"));
         this.candidates = candidates;
     }
 
@@ -54,16 +54,16 @@ public class RebirthScreen extends Screen {
             }
         }
         confirmNormal = false;
-        addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.rebirth.normal"), b -> {
+        addRenderableWidget(Button.builder(Component.translatable("gui.better_mca.rebirth.normal"), b -> {
             if (!confirmNormal) {
                 confirmNormal = true;
                 select(-1);
-                b.setMessage(Component.translatable("gui.mca_vie.rebirth.normal_confirm"));
+                b.setMessage(Component.translatable("gui.better_mca.rebirth.normal_confirm"));
                 return;
             }
             pick(null);
         }).bounds(width / 2 - 155, height - 30, 150, 20).build());
-        wakeButton = addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.rebirth.choose"), b -> {
+        wakeButton = addRenderableWidget(Button.builder(Component.translatable("gui.better_mca.rebirth.choose"), b -> {
             if (selected >= 0 && selected < candidates.size()) {
                 pick(candidates.get(selected).id());
             }
@@ -78,8 +78,8 @@ public class RebirthScreen extends Screen {
         }
         wakeButton.active = index >= 0 && index < candidates.size();
         wakeButton.setMessage(wakeButton.active
-                ? Component.translatable("gui.mca_vie.rebirth.wake_as", candidates.get(index).name())
-                : Component.translatable("gui.mca_vie.rebirth.choose"));
+                ? Component.translatable("gui.better_mca.rebirth.wake_as", candidates.get(index).name())
+                : Component.translatable("gui.better_mca.rebirth.choose"));
     }
 
     @Override
@@ -123,12 +123,12 @@ public class RebirthScreen extends Screen {
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredString(font, title, width / 2, 14, 0xFFF0E0C0);
-        Component hint = sent ? Component.translatable("gui.mca_vie.rebirth.waking") : Component.translatable("gui.mca_vie.rebirth.hint");
+        Component hint = sent ? Component.translatable("gui.better_mca.rebirth.waking") : Component.translatable("gui.better_mca.rebirth.hint");
         context.drawCenteredString(font, hint, width / 2, 28, 0xFFA09890);
         int hovered = sent ? -1 : indexAt(mouseX, mouseY);
         int treeHintY = cardY(0) + CARD_H + 16;
         if (!sent && treeHintY + 9 < height - 32) {
-            context.drawCenteredString(font, Component.translatable("gui.mca_vie.rebirth.tree_hint"), width / 2, treeHintY, 0xFF807868);
+            context.drawCenteredString(font, Component.translatable("gui.better_mca.rebirth.tree_hint"), width / 2, treeHintY, 0xFF807868);
         }
         if (grow.length != candidates.size()) {
             grow = new float[candidates.size()];
@@ -184,7 +184,7 @@ public class RebirthScreen extends Screen {
             drawCentered(context, Component.literal(candidate.name()), x, y + 88, 0xFFFFFFFF);
             drawCentered(context, relation(candidate), x, y + 98, 0xFFC0B090);
             if (candidate.years() >= 0) {
-                drawCentered(context, Component.translatable("gui.mca_vie.rebirth.age", candidate.years()), x, y + 108, 0xFF909090);
+                drawCentered(context, Component.translatable("gui.better_mca.rebirth.age", candidate.years()), x, y + 108, 0xFF909090);
             }
         }
         context.pose().popPose();
@@ -227,7 +227,7 @@ public class RebirthScreen extends Screen {
         int generation = candidate.generation();
         String key = generation < 0 ? "relative" : generation == 0 ? "stranger" : generation == 1 ? "child" : generation == 2 ? "grandchild"
                 : generation == 3 ? "great_grandchild" : "descendant";
-        return Component.translatable("gui.mca_vie.rebirth." + key + (candidate.female() ? ".female" : ".male"));
+        return Component.translatable("gui.better_mca.rebirth." + key + (candidate.female() ? ".female" : ".male"));
     }
 
     @Override

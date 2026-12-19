@@ -22,7 +22,7 @@ public enum WorkStatus {
     }
 
     public Component getText() {
-        return Component.translatable("job.mca_vie.status." + id);
+        return Component.translatable("job.better_mca.status." + id);
     }
 
     public static WorkStatus byId(int ordinal) {

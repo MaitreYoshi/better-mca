@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Random;
 
 public final class EmployeeDialogues {
-    public static final String PATH = "/data/mca_vie/employee_dialogues/";
+    public static final String PATH = "/data/better_mca/employee_dialogues/";
     private static final Map<String, EmployeeDialogues> CACHE = new HashMap<>();
     private static final String[] PARTS = {"intro", "body", "end"};
 

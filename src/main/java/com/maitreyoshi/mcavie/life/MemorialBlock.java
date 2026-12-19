@@ -201,7 +201,7 @@ public class MemorialBlock extends Block implements EntityBlock {
                 : net.conczin.mca.server.world.data.VillageManager.get(world).findNearestVillage(memorial.getBlockPos(), 32);
         if (village.isEmpty()) {
             if (player != null) {
-                player.displayClientMessage(Component.translatable("tomb.mca_vie.no_village").withStyle(ChatFormatting.RED), true);
+                player.displayClientMessage(Component.translatable("tomb.better_mca.no_village").withStyle(ChatFormatting.RED), true);
             }
             return;
         }
@@ -283,7 +283,7 @@ public class MemorialBlock extends Block implements EntityBlock {
 
     private static void openEdit(ServerPlayer player, MemorialBlockEntity memorial) {
         if (!canEdit(player, memorial)) {
-            player.displayClientMessage(Component.translatable("block.mca_vie.war_memorial.not_owner").withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(Component.translatable("block.better_mca.war_memorial.not_owner").withStyle(ChatFormatting.RED), true);
             return;
         }
         FriendlyByteBuf out = PacketByteBufs.create();

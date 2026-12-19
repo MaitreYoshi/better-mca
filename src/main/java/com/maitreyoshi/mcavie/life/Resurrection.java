@@ -70,7 +70,7 @@ public final class Resurrection {
             String key = relative ? "family." + random.nextInt(FAMILY_VARIANTS)
                     : elapsed < SHOCK_PART ? "shock." + random.nextInt(SHOCK_VARIANTS)
                     : "rumor." + random.nextInt(RUMOR_VARIANTS);
-            SocialConversation.remark(world, other, Component.translatable("chat.mca_vie.resurrection." + key, villager.getName()));
+            SocialConversation.remark(world, other, Component.translatable("chat.better_mca.resurrection." + key, villager.getName()));
         }
     }
 

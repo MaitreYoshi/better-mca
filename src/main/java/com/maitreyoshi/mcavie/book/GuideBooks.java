@@ -18,8 +18,8 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import java.util.function.Supplier;
 
 public final class GuideBooks {
-    private static final String M = "mca_vie.books.memory.";
-    private static final String T = "mca_vie.books.tombs.";
+    private static final String M = "better_mca.books.memory.";
+    private static final String T = "better_mca.books.tombs.";
 
     public static Item MEMORY_BOOK;
     public static Item TOMBS_BOOK;
@@ -54,21 +54,21 @@ public final class GuideBooks {
     private static Book memoryBook() {
         return new Book("memory", Component.translatable(M + "author").withStyle(ChatFormatting.GRAY))
                 .setBackground(MCAVie.id("textures/gui/books/happiness.png"))
-                .addPage(new TitlePage("item.mca_vie.memory_book", M + "author"))
+                .addPage(new TitlePage("item.better_mca.memory_book", M + "author"))
                 .addPage(new TextPage(Component.translatable(M + "intro")))
                 .addPage(new IllustratedPage(M + "build")
-                        .recipe("mca_vie:ghost_altar",
+                        .recipe("better_mca:ghost_altar",
                                 "minecraft:candle", "minecraft:gold_nugget", "minecraft:candle",
                                 "minecraft:dark_oak_planks", "minecraft:item_frame", "minecraft:dark_oak_planks",
                                 "", "", "")
                         .note(M + "wall"))
                 .addPage(new IllustratedPage(M + "photo")
-                        .info("mca_vie:phone", M + "take_photo", "")
+                        .info("better_mca:phone", M + "take_photo", "")
                         .info("minecraft:oak_sapling", M + "set_portrait", "")
                         .note(M + "photo.note"))
                 .addPage(new IllustratedPage(M + "choose")
                         .info("minecraft:leather_boots", M + "sneak", "")
-                        .info("mca_vie:ghost_altar", M + "click", "")
+                        .info("better_mca:ghost_altar", M + "click", "")
                         .info("minecraft:writable_book", M + "pick", "")
                         .note(M + "choose.note"))
                 .addPage(new IllustratedPage(M + "night")
@@ -81,25 +81,25 @@ public final class GuideBooks {
     private static Book tombsBook() {
         return new Book("tombs", Component.translatable(T + "author").withStyle(ChatFormatting.GRAY))
                 .setBackground(MCAVie.id("textures/gui/books/happiness.png"))
-                .addPage(new TitlePage("item.mca_vie.tombs_book", T + "author"))
+                .addPage(new TitlePage("item.better_mca.tombs_book", T + "author"))
                 .addPage(new TextPage(Component.translatable(T + "intro")))
                 .addPage(new IllustratedPage(T + "kinds")
-                        .info("mca_vie:wooden_cross_tomb", T + "cross", "")
-                        .info("mca_vie:stele_tomb", T + "stele", "")
-                        .info("mca_vie:marble_tomb", T + "marble", "")
+                        .info("better_mca:wooden_cross_tomb", T + "cross", "")
+                        .info("better_mca:stele_tomb", T + "stele", "")
+                        .info("better_mca:marble_tomb", T + "marble", "")
                         .info("mca:upright_headstone", T + "mca", ""))
                 .addPage(new IllustratedPage(T + "reserve")
                         .info("minecraft:leather_boots", T + "sneak", "")
-                        .info("mca_vie:stele_tomb", T + "click", "")
+                        .info("better_mca:stele_tomb", T + "click", "")
                         .info("minecraft:name_tag", T + "pick", "")
                         .note(T + "reserve.note"))
                 .addPage(new IllustratedPage(T + "vault")
-                        .big("mca_vie:family_vault")
+                        .big("better_mca:family_vault")
                         .line(T + "vault_size", "3×2×2")
                         .line(T + "vault_places", "4")
                         .note(T + "vault.note"))
                 .addPage(new IllustratedPage(T + "vault_craft")
-                        .recipe("mca_vie:family_vault",
+                        .recipe("better_mca:family_vault",
                                 "minecraft:quartz_block", "minecraft:polished_blackstone", "minecraft:quartz_block",
                                 "minecraft:quartz_block", "minecraft:gold_ingot", "minecraft:quartz_block",
                                 "minecraft:smooth_stone", "minecraft:smooth_stone", "minecraft:smooth_stone"))
@@ -107,7 +107,7 @@ public final class GuideBooks {
                         .intro(T + "vault_name.intro"))
                 .addPage(new MemorialModelPage())
                 .addPage(new IllustratedPage(T + "memorial")
-                        .recipe("mca_vie:war_memorial",
+                        .recipe("better_mca:war_memorial",
                                 "minecraft:chiseled_quartz_block", "minecraft:gold_ingot", "minecraft:chiseled_quartz_block",
                                 "minecraft:copper_block", "minecraft:nether_star", "minecraft:copper_block",
                                 "minecraft:chiseled_quartz_block", "minecraft:gold_ingot", "minecraft:chiseled_quartz_block")

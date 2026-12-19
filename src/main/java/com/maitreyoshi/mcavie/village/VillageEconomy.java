@@ -217,7 +217,7 @@ public final class VillageEconomy {
         state.depositedThisWeek = 0;
         state.appliedRate = Math.round(village.getTaxes() * 100);
 
-        VillageServer.notify(world, village, Component.translatable("msg.mca_vie.taxes.levied", village.getName(), income, upkeep, state.treasury)
+        VillageServer.notify(world, village, Component.translatable("msg.better_mca.taxes.levied", village.getName(), income, upkeep, state.treasury)
                 .withStyle(state.treasury < 0 ? ChatFormatting.RED : ChatFormatting.GOLD));
     }
 
@@ -265,7 +265,7 @@ public final class VillageEconomy {
             }
             state.decayed.add(b.getCenter().asLong());
             current = Prestige.evaluate(village, state.rank);
-            VillageServer.notify(world, village, Component.translatable("msg.mca_vie.taxes.decayed", village.getName(),
+            VillageServer.notify(world, village, Component.translatable("msg.better_mca.taxes.decayed", village.getName(),
                     Component.translatable("buildingType." + b.getType())).withStyle(ChatFormatting.RED));
         }
     }
@@ -273,13 +273,13 @@ public final class VillageEconomy {
     public static void withdraw(ServerPlayer player, int villageId, int amount) {
         VillageManager.get(player.serverLevel()).getOrEmpty(villageId).ifPresent(village -> {
             if (!VillageRights.personalRank(village, player).isAtLeast(VillageRights.WITHDRAW)) {
-                player.displayClientMessage(Component.translatable("msg.mca_vie.rights.denied", Component.translatable(VillageRights.WITHDRAW.getTranslationKey())), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.rights.denied", Component.translatable(VillageRights.WITHDRAW.getTranslationKey())), true);
                 return;
             }
             VillageState state = VillageState.of(village);
             long taken = Math.min(Math.max(0, amount), availableShare(state));
             if (taken <= 0) {
-                player.displayClientMessage(Component.translatable("msg.mca_vie.treasury.nothing"), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.treasury.nothing"), true);
                 return;
             }
             state.treasury -= taken;
@@ -293,14 +293,14 @@ public final class VillageEconomy {
                 left -= stack;
             }
             village.markDirty();
-            player.displayClientMessage(Component.translatable("msg.mca_vie.treasury.withdrawn", taken, village.getName()), true);
+            player.displayClientMessage(Component.translatable("msg.better_mca.treasury.withdrawn", taken, village.getName()), true);
         });
     }
 
     public static void deposit(ServerPlayer player, int villageId, int amount) {
         VillageManager.get(player.serverLevel()).getOrEmpty(villageId).ifPresent(village -> {
             if (!VillageRights.personalRank(village, player).isAtLeast(VillageRights.DEPOSIT)) {
-                player.displayClientMessage(Component.translatable("msg.mca_vie.rights.denied", Component.translatable(VillageRights.DEPOSIT.getTranslationKey())), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.rights.denied", Component.translatable(VillageRights.DEPOSIT.getTranslationKey())), true);
                 return;
             }
             net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
@@ -316,7 +316,7 @@ public final class VillageEconomy {
             }
             long given = wanted - left;
             if (given <= 0) {
-                player.displayClientMessage(Component.translatable("msg.mca_vie.treasury.no_emerald"), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.treasury.no_emerald"), true);
                 return;
             }
             inventory.setChanged();
@@ -326,14 +326,14 @@ public final class VillageEconomy {
             state.depositedThisWeek += given;
             state.addWithdrawal(new VillageState.Withdrawal(state.lastDay, player.getName().getString(), given, true));
             village.markDirty();
-            player.displayClientMessage(Component.translatable("msg.mca_vie.treasury.deposited", given, village.getName()), true);
+            player.displayClientMessage(Component.translatable("msg.better_mca.treasury.deposited", given, village.getName()), true);
         });
     }
 
     public static void changeNature(ServerPlayer player, int villageId, int direction) {
         VillageManager.get(player.serverLevel()).getOrEmpty(villageId).ifPresent(village -> {
             if (!VillageRights.personalRank(village, player).isAtLeast(VillageRights.SET_TAXES)) {
-                player.displayClientMessage(Component.translatable("msg.mca_vie.rights.denied", Component.translatable(VillageRights.SET_TAXES.getTranslationKey())), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.rights.denied", Component.translatable(VillageRights.SET_TAXES.getTranslationKey())), true);
                 return;
             }
             VillageState state = VillageState.of(village);

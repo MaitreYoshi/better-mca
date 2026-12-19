@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class PhotoItem extends Item {
-    private static final String PHOTO_KEY = "mca_vie_photo";
+    private static final String PHOTO_KEY = "better_mca_photo";
 
     public PhotoItem(Properties settings) {
         super(settings);
@@ -101,7 +101,7 @@ public class PhotoItem extends Item {
         Direction top = PhotoFrameEntity.topFor(side, player.getDirection());
         PhotoFrameEntity frame = new PhotoFrameEntity(world, pos, side, top, width, height, photo, com.maitreyoshi.mcavie.util.Nbt.getString(nbt, "author", ""), com.maitreyoshi.mcavie.util.Nbt.getLong(nbt, "date", 0L));
         if (!frame.survives()) {
-            player.displayClientMessage(Component.translatable("msg.mca_vie.photo.no_support"), true);
+            player.displayClientMessage(Component.translatable("msg.better_mca.photo.no_support"), true);
             return;
         }
         frame.playPlacementSound();
@@ -118,10 +118,10 @@ public class PhotoItem extends Item {
             return;
         }
         if (!com.maitreyoshi.mcavie.util.Nbt.getString(nbt, "author", "").isEmpty()) {
-            tooltip.add(Component.translatable("item.mca_vie.photo.author", com.maitreyoshi.mcavie.util.Nbt.getString(nbt, "author", "")).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.better_mca.photo.author", com.maitreyoshi.mcavie.util.Nbt.getString(nbt, "author", "")).withStyle(ChatFormatting.GRAY));
         }
         CalendarDate date = WorldCalendar.flowingFromTicks(com.maitreyoshi.mcavie.util.Nbt.getLong(nbt, "date", 0L));
-        tooltip.add(Component.translatable("item.mca_vie.photo.date", date.day() + "/" + date.month() + "/" + date.year()).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.mca_vie.photo.hint").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("item.better_mca.photo.date", date.day() + "/" + date.month() + "/" + date.year()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.better_mca.photo.hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

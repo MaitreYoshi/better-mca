@@ -68,7 +68,7 @@ public final class TombReservations {
             }
             Claim claim = Registry.get(world.getServer()).at(GlobalPos.of(world.dimension(), pos));
             if (claim != null) {
-                player.displayClientMessage(Component.translatable("tomb.mca_vie.reserved_for", claim.name()).withStyle(ChatFormatting.GOLD), true);
+                player.displayClientMessage(Component.translatable("tomb.better_mca.reserved_for", claim.name()).withStyle(ChatFormatting.GOLD), true);
             }
             return EventResult.pass();
         });
@@ -91,7 +91,7 @@ public final class TombReservations {
         }
         Claim claim = Registry.get(world.getServer()).at(GlobalPos.of(world.dimension(), pos));
         if (claim != null) {
-            player.displayClientMessage(Component.translatable("tomb.mca_vie.reserved_for", claim.name()).withStyle(ChatFormatting.GOLD), true);
+            player.displayClientMessage(Component.translatable("tomb.better_mca.reserved_for", claim.name()).withStyle(ChatFormatting.GOLD), true);
         }
     }
 
@@ -127,7 +127,7 @@ public final class TombReservations {
     private static void open(ServerPlayer player, ServerLevel world, BlockPos pos) {
         Optional<Village> village = village(world, pos, player);
         if (village.isEmpty()) {
-            player.displayClientMessage(Component.translatable("tomb.mca_vie.no_village").withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(Component.translatable("tomb.better_mca.no_village").withStyle(ChatFormatting.RED), true);
             return;
         }
         Registry registry = Registry.get(world.getServer());
@@ -158,7 +158,7 @@ public final class TombReservations {
         Registry registry = Registry.get(world.getServer());
         if (villager == null) {
             registry.releaseAt(target);
-            player.displayClientMessage(Component.translatable("tomb.mca_vie.cleared").withStyle(ChatFormatting.YELLOW), true);
+            player.displayClientMessage(Component.translatable("tomb.better_mca.cleared").withStyle(ChatFormatting.YELLOW), true);
             return;
         }
         Optional<Candidate> candidate = village(world, pos, player)
@@ -167,7 +167,7 @@ public final class TombReservations {
             return;
         }
         registry.claim(target, villager, candidate.get().name());
-        player.displayClientMessage(Component.translatable("tomb.mca_vie.reserved", candidate.get().name()).withStyle(ChatFormatting.GREEN), true);
+        player.displayClientMessage(Component.translatable("tomb.better_mca.reserved", candidate.get().name()).withStyle(ChatFormatting.GREEN), true);
     }
 
     public static Optional<BlockPos> findTomb(ServerLevel world, Entity dead, BlockPos deathPos, int chunkRange) {
@@ -194,7 +194,7 @@ public final class TombReservations {
     }
 
     private static final class Registry extends SavedData {
-        private static final String DATA_ID = "mca_vie_tombs";
+        private static final String DATA_ID = "better_mca_tombs";
         private final Map<GlobalPos, Claim> claims = new HashMap<>();
 
         static Registry get(MinecraftServer server) {

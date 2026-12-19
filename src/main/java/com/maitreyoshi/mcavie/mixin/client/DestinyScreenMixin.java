@@ -89,9 +89,9 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
         }
 
         EditBox field = new EditBox(font, x, nameY + ROW_HEIGHT,
-                com.maitreyoshi.mcavie.life.client.RebirthClient.generationMode() ? DATA_WIDTH / 2 - 1 : DATA_WIDTH / 3 * 2 - 1, 18, Component.translatable("gui.mca_vie.surname"));
+                com.maitreyoshi.mcavie.life.client.RebirthClient.generationMode() ? DATA_WIDTH / 2 - 1 : DATA_WIDTH / 3 * 2 - 1, 18, Component.translatable("gui.better_mca.surname"));
         field.setMaxLength(SurnameText.MAX_LENGTH);
-        field.setHint(Component.translatable("gui.mca_vie.surname"));
+        field.setHint(Component.translatable("gui.better_mca.surname"));
         field.setValue(mcavie$typedSurname != null ? mcavie$typedSurname : MCAVieClient.getOwnSurname());
         mcavie$surnameField = field;
         field.setResponder(surname -> {
@@ -103,9 +103,9 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
         addRenderableWidget(new ButtonWidget(x + DATA_WIDTH / 3 * 2 + 1, nameY + ROW_HEIGHT - 1, DATA_WIDTH / 3 - 2, 20,
                 Component.translatable("gui.button.random"), b -> MCAVieClient.requestRandomSurname()));
 
-        EditBox age = new EditBox(font, x + DATA_WIDTH / 2 + 1, nameY + ROW_HEIGHT, DATA_WIDTH / 3 * 2 - DATA_WIDTH / 2 - 2, 18, Component.translatable("gui.mca_vie.player_age"));
+        EditBox age = new EditBox(font, x + DATA_WIDTH / 2 + 1, nameY + ROW_HEIGHT, DATA_WIDTH / 3 * 2 - DATA_WIDTH / 2 - 2, 18, Component.translatable("gui.better_mca.player_age"));
         age.setMaxLength(3);
-        age.setHint(Component.translatable("gui.mca_vie.player_age"));
+        age.setHint(Component.translatable("gui.better_mca.player_age"));
         age.setValue(mcavie$typedAge != null ? mcavie$typedAge : "");
         age.setResponder(text -> {
             String digits = text.replaceAll("[^0-9]", "");

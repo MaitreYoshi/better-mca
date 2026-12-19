@@ -13,7 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class SocialConfig {
-    private static final String FILE = "mca_vie_social.json";
+    private static final String FILE = "better_mca_social.json";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static SocialConfig instance;

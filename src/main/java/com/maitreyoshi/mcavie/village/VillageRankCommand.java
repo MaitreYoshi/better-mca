@@ -28,19 +28,19 @@ public final class VillageRankCommand {
                                     String name = StringArgumentType.getString(ctx, "rank").toUpperCase(Locale.ROOT);
                                     VillageRank rank = Arrays.stream(VillageRank.values()).filter(r -> r.name().equals(name)).findFirst().orElse(null);
                                     if (rank == null) {
-                                        ctx.getSource().sendFailure(Component.translatable("command.mca_vie.villagerank.unknown", name.toLowerCase(Locale.ROOT)));
+                                        ctx.getSource().sendFailure(Component.translatable("command.better_mca.villagerank.unknown", name.toLowerCase(Locale.ROOT)));
                                         return 0;
                                     }
                                     Optional<Village> village = VillageManager.get(player.serverLevel()).findNearestVillage(player);
                                     if (village.isEmpty()) {
-                                        ctx.getSource().sendFailure(Component.translatable("command.mca_vie.villagerank.no_village"));
+                                        ctx.getSource().sendFailure(Component.translatable("command.better_mca.villagerank.no_village"));
                                         return 0;
                                     }
                                     VillageState state = VillageState.of(village.get());
                                     state.rank = rank;
                                     state.descentDaysLeft = -1;
                                     village.get().markDirty();
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.mca_vie.villagerank.set", village.get().getName(), rank.getName()), true);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.better_mca.villagerank.set", village.get().getName(), rank.getName()), true);
                                     return 1;
                                 })));
             dispatcher.register(Commands.literal("villagemarket").requires(s -> s.hasPermission(2))
@@ -48,11 +48,11 @@ public final class VillageRankCommand {
                         ServerPlayer player = ctx.getSource().getPlayerOrException();
                         Optional<Village> village = VillageManager.get(player.serverLevel()).findNearestVillage(player);
                         if (village.isEmpty()) {
-                            ctx.getSource().sendFailure(Component.translatable("command.mca_vie.villagerank.no_village"));
+                            ctx.getSource().sendFailure(Component.translatable("command.better_mca.villagerank.no_village"));
                             return 0;
                         }
                         VillageMarket.devHold(village.get(), player.serverLevel());
-                        ctx.getSource().sendSuccess(() -> Component.translatable("command.mca_vie.villagemarket.done", village.get().getName()), true);
+                        ctx.getSource().sendSuccess(() -> Component.translatable("command.better_mca.villagemarket.done", village.get().getName()), true);
                         return 1;
                     }));
         });

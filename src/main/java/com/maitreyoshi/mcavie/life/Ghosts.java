@@ -37,13 +37,13 @@ import java.util.UUID;
 public class Ghosts extends SavedData {
     public static final ResourceLocation OPEN = MCAVie.id("ghost_altar_open");
     public static final ResourceLocation CHOOSE = MCAVie.id("ghost_altar_choose");
-    private static final String DATA_ID = "mca_vie_ghosts";
+    private static final String DATA_ID = "better_mca_ghosts";
     private static final String[] STRIPPED = {"Brain", "Inventory", "Offers", "Gossips", "HandItems", "ArmorItems", "HandDropChances",
             "ArmorDropChances", "ActiveEffects", "Passengers", "Leash", "Pos", "Motion", "Rotation", "UUID", "Health", "DeathTime",
             "HurtTime", "HurtByTimestamp", "isPanicking", "Fire", "FallDistance", "Air", "Attributes", "SleepingX", "SleepingY", "SleepingZ"};
 
-    static final String HOME = "mcavie_home";
-    static final String WORK = "mcavie_work";
+    static final String HOME = "better_mca_home";
+    static final String WORK = "better_mca_work";
 
     private final Map<UUID, CompoundTag> looks = new HashMap<>();
 

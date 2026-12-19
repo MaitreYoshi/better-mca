@@ -83,7 +83,7 @@ public class PlanScreen extends BlueprintScreen {
         }
 
         Component label() {
-            return Component.translatable("gui.mca_vie.plan.page." + name().toLowerCase(java.util.Locale.ROOT));
+            return Component.translatable("gui.better_mca.plan.page." + name().toLowerCase(java.util.Locale.ROOT));
         }
     }
 
@@ -149,7 +149,6 @@ public class PlanScreen extends BlueprintScreen {
         super();
     }
 
-
     @Override
     public void setVillage(Village village) {
         if (terrain != null && (village == null || terrain.villageId != village.getId())) {
@@ -198,7 +197,7 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private static Component locked(Rank required) {
-        return Component.translatable("gui.mca_vie.plan.locked", Component.translatable(required.getTranslationKey()));
+        return Component.translatable("gui.better_mca.plan.locked", Component.translatable(required.getTranslationKey()));
     }
 
     private long today() {
@@ -218,7 +217,6 @@ public class PlanScreen extends BlueprintScreen {
         buf.writeInt(value);
         ClientPlayNetworking.send(channel, buf);
     }
-
 
     private void rebuild() {
         if (renameField != null) {
@@ -258,7 +256,7 @@ public class PlanScreen extends BlueprintScreen {
         addRenderableWidget(Button.builder(Component.literal("⟳"), b -> {
             Network.sendToServer(new ReportBuildingMessage(ReportBuildingMessage.Action.FULL_SCAN));
             refreshVillage();
-        }).bounds(fx + fw - 20, fy + 3, 16, 14).tooltip(Tooltip.create(Component.translatable("gui.mca_vie.plan.refresh"))).build());
+        }).bounds(fx + fw - 20, fy + 3, 16, 14).tooltip(Tooltip.create(Component.translatable("gui.better_mca.plan.refresh"))).build());
 
         if (renaming) {
             buildRename();
@@ -305,17 +303,17 @@ public class PlanScreen extends BlueprintScreen {
         int x = fx + fw / 2;
         int y = fy + fh / 2 + 10;
         Button extend = addRenderableWidget(Button.builder(nearbyFound
-                        ? Component.translatable("gui.mca_vie.plan.extend", nearbyName)
-                        : Component.translatable("gui.mca_vie.plan.extend_none"), b -> openZone(true))
+                        ? Component.translatable("gui.better_mca.plan.extend", nearbyName)
+                        : Component.translatable("gui.better_mca.plan.extend_none"), b -> openZone(true))
                 .bounds(x - 132, y, 130, 20)
                 .tooltip(Tooltip.create(nearbyFound
-                        ? Component.translatable("gui.mca_vie.plan.extend.tooltip", nearbyDistance)
-                        : Component.translatable("gui.mca_vie.plan.extend.none", nearbyRange)))
+                        ? Component.translatable("gui.better_mca.plan.extend.tooltip", nearbyDistance)
+                        : Component.translatable("gui.better_mca.plan.extend.none", nearbyRange)))
                 .build());
         extend.active = nearbyFound;
-        Button found = addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.plan.found"), b -> openZone(false))
+        Button found = addRenderableWidget(Button.builder(Component.translatable("gui.better_mca.plan.found"), b -> openZone(false))
                 .bounds(x + 2, y, 130, 20)
-                .tooltip(Tooltip.create(Component.translatable(nearbyCanFound ? "gui.mca_vie.plan.found.tooltip" : "gui.mca_vie.plan.found.near")))
+                .tooltip(Tooltip.create(Component.translatable(nearbyCanFound ? "gui.better_mca.plan.found.tooltip" : "gui.better_mca.plan.found.near")))
                 .build());
         found.active = nearbyCanFound;
     }
@@ -403,10 +401,10 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private void buildLayer(int x, int y, int w) {
-        Component tooltip = Component.translatable("gui.mca_vie.map.layer.tooltip");
+        Component tooltip = Component.translatable("gui.better_mca.map.layer.tooltip");
         button(Component.literal("▼"), b -> changeLayer(-(hasShiftDown() ? 5 : 1)), x, y, 20, 18, null, tooltip);
-        Component label = layer == com.maitreyoshi.mcavie.village.TerrainMap.SURFACE ? Component.translatable("gui.mca_vie.map.layer.surface")
-                : Component.translatable("gui.mca_vie.map.layer", layer);
+        Component label = layer == com.maitreyoshi.mcavie.village.TerrainMap.SURFACE ? Component.translatable("gui.better_mca.map.layer.surface")
+                : Component.translatable("gui.better_mca.map.layer", layer);
         Button center = button(label, b -> changeLayer(0), x + 22, y, w - 44, 18, null, tooltip);
         center.active = layer != com.maitreyoshi.mcavie.village.TerrainMap.SURFACE;
         button(Component.literal("▲"), b -> changeLayer(hasShiftDown() ? 5 : 1), x + w - 20, y, 20, 18, null, tooltip);
@@ -471,28 +469,28 @@ public class PlanScreen extends BlueprintScreen {
             drawing = !drawRects.isEmpty();
             buildLayer(x, cy + (drawing ? 20 : 40), w);
             if (drawing) {
-                Button ok = button(Component.translatable("gui.mca_vie.map.validate"), b -> sendDraw(false, ""), x, y, w, 18, null,
-                        Component.translatable("gui.mca_vie.map.validate.tooltip"));
+                Button ok = button(Component.translatable("gui.better_mca.map.validate"), b -> sendDraw(false, ""), x, y, w, 18, null,
+                        Component.translatable("gui.better_mca.map.validate.tooltip"));
                 ok.active = !waiting;
                 return;
             }
             Building selected = selectedBuilding();
             if (selected != null) {
                 int by = cy + ch - 38;
-                Button retype = button(Component.translatable("gui.mca_vie.map.retype"), b -> openRetype(), x, by, w, 18, null, null);
+                Button retype = button(Component.translatable("gui.better_mca.map.retype"), b -> openRetype(), x, by, w, 18, null, null);
                 if (selected.getBuildingType().grouped()) {
                     retype.active = false;
                 }
-                button(Component.translatable("gui.mca_vie.map.remove"), b -> sendEdit(selected.getId(), true, ""), x, by + 20, w, 18,
-                        null, Component.translatable("gui.mca_vie.map.remove.tooltip"));
+                button(Component.translatable("gui.better_mca.map.remove"), b -> sendEdit(selected.getId(), true, ""), x, by + 20, w, 18,
+                        null, Component.translatable("gui.better_mca.map.remove.tooltip"));
             }
         }
         boolean terrain = terrainMode();
         button(Component.translatable("gui.blueprint.removeBuilding"), b -> report(ReportBuildingMessage.Action.REMOVE), x, y, w, 18, null,
-                Component.translatable("gui.mca_vie.plan.remove.tooltip"));
+                Component.translatable("gui.better_mca.plan.remove.tooltip"));
         y -= 20;
         if (!terrain) {
-            button(Component.translatable(village.isAutoScan() ? "gui.mca_vie.plan.autoscan.on" : "gui.mca_vie.plan.autoscan.off"),
+            button(Component.translatable(village.isAutoScan() ? "gui.better_mca.plan.autoscan.on" : "gui.better_mca.plan.autoscan.off"),
                     b -> report(ReportBuildingMessage.Action.AUTO_SCAN), x, y + 40, w, 18, null, Component.translatable("gui.blueprint.autoScan.tooltip"));
             y += 20;
         }
@@ -534,7 +532,7 @@ public class PlanScreen extends BlueprintScreen {
         for (int i = 0; i < 3; i++) {
             int y = cy + i * rulesRow() - 4;
             int row = i;
-            Component tip = row < 3 ? Component.translatable("gui.mca_vie.plan.rules.step") : null;
+            Component tip = row < 3 ? Component.translatable("gui.better_mca.plan.rules.step") : null;
             button(Component.literal("-"), b -> changeRule(row, -1), right - 76, y, 18, 16, required[i], tip);
             button(Component.literal("+"), b -> changeRule(row, 1), right - 18, y, 18, 16, required[i], tip);
         }
@@ -589,7 +587,7 @@ public class PlanScreen extends BlueprintScreen {
         Button[] withdraws = {
                 button(Component.literal("1"), b -> withdraw(1), x, y, 30, 18, VillageRights.WITHDRAW, empty),
                 button(Component.literal("10"), b -> withdraw(10), x + 32, y, 30, 18, VillageRights.WITHDRAW, empty),
-                button(Component.translatable("gui.mca_vie.treasury.all"), b -> withdraw((int) Math.min(Integer.MAX_VALUE,
+                button(Component.translatable("gui.better_mca.treasury.all"), b -> withdraw((int) Math.min(Integer.MAX_VALUE,
                         VillageEconomy.availableShare(VillageState.of(village)))), x + 64, y, 44, 18, VillageRights.WITHDRAW, empty)};
         if (nothing) {
             for (Button w : withdraws) {
@@ -599,12 +597,12 @@ public class PlanScreen extends BlueprintScreen {
         y += 20;
         button(Component.literal("1"), b -> send(VillageNetwork.DEPOSIT, 1), x, y, 30, 18, VillageRights.DEPOSIT, null);
         button(Component.literal("10"), b -> send(VillageNetwork.DEPOSIT, 10), x + 32, y, 30, 18, VillageRights.DEPOSIT, null);
-        button(Component.translatable("gui.mca_vie.treasury.all"), b -> send(VillageNetwork.DEPOSIT, 64 * 36), x + 64, y, 44, 18, VillageRights.DEPOSIT,
-                Component.translatable("gui.mca_vie.plan.deposit_all"));
+        button(Component.translatable("gui.better_mca.treasury.all"), b -> send(VillageNetwork.DEPOSIT, 64 * 36), x + 64, y, 44, 18, VillageRights.DEPOSIT,
+                Component.translatable("gui.better_mca.plan.deposit_all"));
     }
 
     private static Component withdrawNone() {
-        return Component.translatable("gui.mca_vie.plan.withdraw_none", com.maitreyoshi.mcavie.village.VillageConfig.get().playerSharePercent);
+        return Component.translatable("gui.better_mca.plan.withdraw_none", com.maitreyoshi.mcavie.village.VillageConfig.get().playerSharePercent);
     }
 
     private void withdraw(int amount) {
@@ -624,7 +622,7 @@ public class PlanScreen extends BlueprintScreen {
         for (Decree decree : Decree.values()) {
             MutableComponent reason = VillageDecrees.unavailable(village, decree, today);
             boolean active = state.activeDecrees.contains(decree);
-            Component label = decree.kind == Decree.Kind.TOGGLE && active ? Component.translatable("gui.mca_vie.decree.stop", decree.getName()) : decree.getName();
+            Component label = decree.kind == Decree.Kind.TOGGLE && active ? Component.translatable("gui.better_mca.decree.stop", decree.getName()) : decree.getName();
             Button b = button(label, w -> launch(decree), cx, y, decreeButtonWidth(), 19, VillageRights.DECREES, decree.getDescription());
             if (reason != null) {
                 b.active = false;
@@ -687,11 +685,11 @@ public class PlanScreen extends BlueprintScreen {
 
     private void collectButton(VillageState state) {
         int y = cy + ch - 18;
-        Button collect = addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.market.collect"), b -> {
+        Button collect = addRenderableWidget(Button.builder(Component.translatable("gui.better_mca.market.collect"), b -> {
             FriendlyByteBuf buf = PacketByteBufs.create();
             buf.writeInt(village.getId());
             ClientPlayNetworking.send(VillageNetwork.COLLECT, buf);
-        }).bounds(cx + cw - 80, y, 80, 18).tooltip(Tooltip.create(Component.translatable("gui.mca_vie.plan.collect.tooltip"))).build());
+        }).bounds(cx + cw - 80, y, 80, 18).tooltip(Tooltip.create(Component.translatable("gui.better_mca.plan.collect.tooltip"))).build());
         collect.active = minecraft != null && minecraft.player != null
                 && state.orders.stream().anyMatch(o -> o.ready && o.player.equals(minecraft.player.getUUID()));
     }
@@ -712,7 +710,7 @@ public class PlanScreen extends BlueprintScreen {
         int w = (cw - 6) / 4;
         for (int i = -1; i < 3; i++) {
             int filter = i;
-            Button b = addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.registry.filter." + (filter + 1)), w2 -> {
+            Button b = addRenderableWidget(Button.builder(Component.translatable("gui.better_mca.registry.filter." + (filter + 1)), w2 -> {
                 registryFilter = filter;
                 scroll = 0;
                 rebuild();
@@ -731,19 +729,19 @@ public class PlanScreen extends BlueprintScreen {
         int pages = Math.max(1, (state.cases.size() + rows - 1) / rows);
         justicePage = Math.max(0, Math.min(pages - 1, justicePage));
         int y = cy + 36;
-        Component noPrison = Component.translatable("gui.mca_vie.plan.justice.no_prison");
+        Component noPrison = Component.translatable("gui.better_mca.plan.justice.no_prison");
         for (int i = 0; i < rows; i++) {
             int index = justicePage * rows + i;
             if (index >= state.cases.size()) {
                 break;
             }
             UUID suspect = state.cases.get(index).suspect;
-            Button prison = button(Component.translatable("gui.mca_vie.justice.prison"), b -> judge(suspect, 0), cx + cw - 92, y, 45, 18,
+            Button prison = button(Component.translatable("gui.better_mca.justice.prison"), b -> judge(suspect, 0), cx + cw - 92, y, 45, 18,
                     VillageRights.JUSTICE, state.prisonActive ? null : noPrison);
             if (!state.prisonActive) {
                 prison.active = false;
             }
-            button(Component.translatable("gui.mca_vie.justice.pardon"), b -> judge(suspect, 1), cx + cw - 45, y, 45, 18, VillageRights.JUSTICE, null);
+            button(Component.translatable("gui.better_mca.justice.pardon"), b -> judge(suspect, 1), cx + cw - 45, y, 45, 18, VillageRights.JUSTICE, null);
             y += 22;
         }
         if (pages > 1) {
@@ -769,7 +767,6 @@ public class PlanScreen extends BlueprintScreen {
         ClientPlayNetworking.send(VillageNetwork.JUDGE, buf);
     }
 
-
     private Component villageName() {
         if (village == null) {
             return Component.empty();
@@ -784,9 +781,9 @@ public class PlanScreen extends BlueprintScreen {
 
         Component footer = null;
         if (!loaded) {
-            context.drawCenteredString(font, Component.translatable("gui.mca_vie.plan.waiting"), fx + fw / 2, fy + fh / 2 - 4, GRAY);
+            context.drawCenteredString(font, Component.translatable("gui.better_mca.plan.waiting"), fx + fw / 2, fy + fh / 2 - 4, GRAY);
         } else if (village == null) {
-            BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.outside"), fx + 20, fy + fh / 2 - 30, fw - 40, WHITE);
+            BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.outside"), fx + 20, fy + fh / 2 - 30, fw - 40, WHITE);
         } else {
             renderHeader(context);
             renderSidebar(context, mouseX, mouseY);
@@ -817,7 +814,7 @@ public class PlanScreen extends BlueprintScreen {
         context.drawString(font, name, fx + PAD, fy + 6, WHITE);
         VillageState state = VillageState.of(village);
         Component title = rank == null ? Component.literal("?") : Component.translatable(rank.getTranslationKey());
-        Component info = Component.translatable("gui.mca_vie.plan.header",
+        Component info = Component.translatable("gui.better_mca.plan.header",
                 state.rank.getName().copy().withStyle(ChatFormatting.GOLD),
                 title.copy().withStyle(ChatFormatting.GOLD),
                 Component.literal(String.valueOf(reputation)).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.GRAY);
@@ -858,7 +855,7 @@ public class PlanScreen extends BlueprintScreen {
             int y = tabY(p);
             if (p.group != group) {
                 group = p.group;
-                context.drawString(font, Component.translatable("gui.mca_vie.plan.group." + GROUPS[group]), fx + 5, y - 10, DIM);
+                context.drawString(font, Component.translatable("gui.better_mca.plan.group." + GROUPS[group]), fx + 5, y - 10, DIM);
             }
             boolean selected = p == page && !renaming;
             boolean hover = mouseX >= fx + 2 && mouseX < fx + SIDEBAR - 1 && mouseY >= y - 2 && mouseY < y + 10;
@@ -923,7 +920,7 @@ public class PlanScreen extends BlueprintScreen {
                 int y = beginScroll(context, cy);
                 int end = BlueprintPanels.renderRank(context, font, village, cx, y, cw - 6);
                 endScroll(context, cy, y, end);
-                yield scrollMax > 0 ? Component.translatable("gui.mca_vie.plan.hint.scroll") : Component.translatable("gui.mca_vie.plan.hint.prestige");
+                yield scrollMax > 0 ? Component.translatable("gui.better_mca.plan.hint.scroll") : Component.translatable("gui.better_mca.plan.hint.prestige");
             }
             case CATALOG -> renderCatalog(context);
             case VILLAGERS -> renderVillagers(context, mouseX, mouseY);
@@ -938,7 +935,7 @@ public class PlanScreen extends BlueprintScreen {
                 int end = BlueprintPanels.renderPersonal(context, font, rank, reputation,
                         tasks == null || rank == null ? null : tasks.get(rank.promote()), completedTasks, cx, y, cw - 6);
                 endScroll(context, cy, y, end);
-                yield Component.translatable("gui.mca_vie.plan.hint.title");
+                yield Component.translatable("gui.better_mca.plan.hint.title");
             }
         };
     }
@@ -966,7 +963,6 @@ public class PlanScreen extends BlueprintScreen {
         }
     }
 
-
     private Building selectedBuilding() {
         return selectedId == null || village == null ? null : village.getBuildings().get(selectedId);
     }
@@ -984,7 +980,7 @@ public class PlanScreen extends BlueprintScreen {
             return;
         }
         waiting = true;
-        mapMessage = Component.translatable("gui.mca_vie.map.scanning");
+        mapMessage = Component.translatable("gui.better_mca.map.scanning");
         mapMessageColor = GRAY;
         FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeInt(village.getId());
@@ -1110,7 +1106,7 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private Component missingBlocks(BuildingType bt) {
-        MutableComponent text = Component.translatable("gui.mca_vie.map.missing");
+        MutableComponent text = Component.translatable("gui.better_mca.map.missing");
         for (Map.Entry<ResourceLocation, Integer> e : bt.getGroups().entrySet()) {
             text.append(Component.literal("\n" + e.getValue() + " x ")).append(blockName(e.getKey()));
         }
@@ -1153,15 +1149,7 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private static int[] dragRect(int[] a, int[] b) {
-        int x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
-        int z0 = Math.min(a[1], b[1]), z1 = Math.max(a[1], b[1]);
-        if (x1 - x0 < 1) {
-            x1 = x0 + 1;
-        }
-        if (z1 - z0 < 1) {
-            z1 = z0 + 1;
-        }
-        return new int[]{x0, z0, x1, z1};
+        return new int[]{Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])};
     }
 
     private void shape(GuiGraphics c, int[] flat, int fill, int border) {
@@ -1252,7 +1240,7 @@ public class PlanScreen extends BlueprintScreen {
             int[] box = chooserBox();
             context.fill(box[0], box[1], box[0] + box[2], box[1] + box[3], 0xf0101014);
             context.renderOutline(box[0], box[1], box[2], box[3], GOLD);
-            context.drawCenteredString(font, Component.translatable(chooserRetype ? "gui.mca_vie.map.choose.retype" : "gui.mca_vie.map.choose"),
+            context.drawCenteredString(font, Component.translatable(chooserRetype ? "gui.better_mca.map.choose.retype" : "gui.better_mca.map.choose"),
                     box[0] + box[2] / 2, box[1] + 6, GOLD);
         }
 
@@ -1263,30 +1251,30 @@ public class PlanScreen extends BlueprintScreen {
             y = BlueprintPanels.wrapped(context, font, mapMessage, x, y, w, mapMessageColor) + 4;
         }
         if (drawing) {
-            BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.map.drawing.help"), x, y, w, GRAY);
-            return Component.translatable("gui.mca_vie.plan.hint.drawing");
+            BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.map.drawing.help"), x, y, w, GRAY);
+            return Component.translatable("gui.better_mca.plan.hint.drawing");
         }
         Building selected = selectedBuilding();
         if (selected != null) {
             BuildingType bt = selected.getBuildingType();
             y = BlueprintPanels.wrapped(context, font, Component.translatable("buildingType." + bt.name()), x, y, w, bt.getColor() | 0xff000000);
             List<String> residents = village.getResidents(selected.getId());
-            y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.map.residents", residents.size()), x, y, w, WHITE);
+            y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.map.residents", residents.size()), x, y, w, WHITE);
             for (String name : residents) {
                 if (y > cy + ch - 50) {
                     break;
                 }
                 y = BlueprintPanels.wrapped(context, font, Component.literal(name), x + 4, y, w - 4, 0xff55ffff);
             }
-            return Component.translatable("gui.mca_vie.plan.hint.terrain");
+            return Component.translatable("gui.better_mca.plan.hint.terrain");
         }
         VillageState state = VillageState.of(village);
         Prestige.Result result = Prestige.evaluateCached(village, state.rank);
-        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
-        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
-        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
-        BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
-        return Component.translatable("gui.mca_vie.plan.hint.terrain");
+        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
+        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
+        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
+        BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
+        return Component.translatable("gui.better_mca.plan.hint.terrain");
     }
 
     private Component renderMap(GuiGraphics context, int mouseX, int mouseY) {
@@ -1296,7 +1284,7 @@ public class PlanScreen extends BlueprintScreen {
         int size = mapSize();
         if (mapPending()) {
             context.fill(cx, cy, cx + size, cy + size, 0xff2a2a2a);
-            context.drawCenteredString(font, Component.translatable("gui.mca_vie.map.loading"), cx + size / 2, cy + size / 2 - 4, GRAY);
+            context.drawCenteredString(font, Component.translatable("gui.better_mca.map.loading"), cx + size / 2, cy + size / 2 - 4, GRAY);
             return null;
         }
         WidgetUtils.drawRectangle(context, cx, cy, cx + size, cy + size, 0x60ffffff);
@@ -1336,15 +1324,15 @@ public class PlanScreen extends BlueprintScreen {
         int y = cy + 104;
         VillageState state = VillageState.of(village);
         Prestige.Result result = Prestige.evaluateCached(village, state.rank);
-        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
-        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
-        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
-        BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
+        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
+        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
+        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
+        BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
 
         if (!village.isAutoScan() && village.getBuildings().size() <= 1) {
-            return Component.translatable("gui.mca_vie.plan.hint.autoscan");
+            return Component.translatable("gui.better_mca.plan.hint.autoscan");
         }
-        return Component.translatable("gui.mca_vie.plan.hint.map");
+        return Component.translatable("gui.better_mca.plan.hint.map");
     }
 
     private void renderMapTooltips(GuiGraphics context, int mouseX, int mouseY) {
@@ -1433,7 +1421,6 @@ public class PlanScreen extends BlueprintScreen {
         return Component.translatable("tag." + id);
     }
 
-
     private Component renderCatalog(GuiGraphics context) {
         int x = cx + 112;
         int w = cx + cw - x - 6;
@@ -1448,7 +1435,7 @@ public class PlanScreen extends BlueprintScreen {
             y = BlueprintPanels.renderCatalogInfo(context, font, selectedBuilding, x, y, w);
             if (!selectedBuilding.getGroups().isEmpty()) {
                 y += 4;
-                y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.blocks"), x, y, w, LABEL);
+                y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.blocks"), x, y, w, LABEL);
                 for (Map.Entry<ResourceLocation, Integer> b : selectedBuilding.getGroups().entrySet()) {
                     y = BlueprintPanels.wrapped(context, font, Component.literal(b.getValue() + " x ").append(blockName(b.getKey())), x + 4, y, w - 4, WHITE);
                 }
@@ -1458,7 +1445,6 @@ public class PlanScreen extends BlueprintScreen {
         return Component.translatable("gui.blueprint.catalogHint");
     }
 
-
     private List<Map.Entry<UUID, String>> residents() {
         Set<UUID> dead = VillageState.of(village).deadResidents;
         return village.getResidentNames().entrySet().stream().filter(e -> !dead.contains(e.getKey())).sorted(Map.Entry.comparingByValue()).toList();
@@ -1467,7 +1453,7 @@ public class PlanScreen extends BlueprintScreen {
     private Component renderVillagers(GuiGraphics context, int mouseX, int mouseY) {
         VillageState state = VillageState.of(village);
         List<Map.Entry<UUID, String>> residents = residents();
-        context.drawString(font, Component.translatable("gui.mca_vie.plan.villagers.count", residents.size(), village.getMaxPopulation()), cx, cy, LABEL);
+        context.drawString(font, Component.translatable("gui.better_mca.plan.villagers.count", residents.size(), village.getMaxPopulation()), cx, cy, LABEL);
         int top = cy + 14;
         int y = beginScroll(context, top);
         int start = y;
@@ -1482,8 +1468,8 @@ public class PlanScreen extends BlueprintScreen {
             VillageState.TaxEntry entry = state.taxRoll.get(resident.getKey());
             if (entry != null) {
                 Job job = Job.values()[Math.max(0, Math.min(Job.values().length - 1, entry.job()))];
-                Component line = Component.translatable("gui.mca_vie.villagers.tax", job.getName(),
-                        Component.translatable("job.mca_vie.level." + entry.level()), BlueprintPanels.format(Math.round(entry.amount() * 10) / 10.0));
+                Component line = Component.translatable("gui.better_mca.villagers.tax", job.getName(),
+                        Component.translatable("job.better_mca.level." + entry.level()), BlueprintPanels.format(Math.round(entry.amount() * 10) / 10.0));
                 int room = cw - 12 - nameWidth - 8;
                 if (room > 20) {
                     FormattedCharSequence trimmed = Language.getInstance().getVisualOrder(font.substrByWidth(line, room));
@@ -1493,9 +1479,8 @@ public class PlanScreen extends BlueprintScreen {
             y += LINE;
         }
         endScroll(context, top, start, y);
-        return Component.translatable("gui.mca_vie.plan.hint.villagers");
+        return Component.translatable("gui.better_mca.plan.hint.villagers");
     }
-
 
     private Component renderRules(GuiGraphics context) {
         VillageState state = VillageState.of(village);
@@ -1505,13 +1490,13 @@ public class PlanScreen extends BlueprintScreen {
         int equilibrium = VillageEconomy.equilibrium(village, Prestige.evaluateCached(village, state.rank), values[0]);
         boolean storage = Prestige.hasActive(Prestige.evaluateCached(village, state.rank), village, "storage");
         Component[] labels = {Component.translatable("gui.blueprint.taxes"), Component.translatable("gui.blueprint.birth"),
-                Component.translatable("gui.blueprint.marriage"), Component.translatable("gui.mca_vie.rules.nature")};
-        Component[] hints = {Component.translatable("gui.mca_vie.rules.tax_line", max, state.rank.getName(), equilibrium),
-                Component.translatable("gui.mca_vie.rules.birth_hint"), Component.translatable("gui.mca_vie.rules.marriage_hint"),
-                Component.translatable(storage ? "gui.mca_vie.rules.nature_hint" : "gui.mca_vie.rules.nature_storage")};
+                Component.translatable("gui.blueprint.marriage"), Component.translatable("gui.better_mca.rules.nature")};
+        Component[] hints = {Component.translatable("gui.better_mca.rules.tax_line", max, state.rank.getName(), equilibrium),
+                Component.translatable("gui.better_mca.rules.birth_hint"), Component.translatable("gui.better_mca.rules.marriage_hint"),
+                Component.translatable(storage ? "gui.better_mca.rules.nature_hint" : "gui.better_mca.rules.nature_storage")};
         int textW = cw - 84;
         int valueX = cx + cw - 38;
-        Component footer = Component.translatable("gui.mca_vie.plan.hint.rules");
+        Component footer = Component.translatable("gui.better_mca.plan.hint.rules");
         for (int i = 0; i < 3; i++) {
             int y = cy + i * rulesRow();
             boolean ok = allowed(required[i]);
@@ -1525,10 +1510,9 @@ public class PlanScreen extends BlueprintScreen {
         return footer;
     }
 
-
     private Component renderTreasury(GuiGraphics context) {
         if (!allowed(VillageRights.VIEW_TREASURY)) {
-            BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.plan.locked_page", Component.translatable(VillageRights.VIEW_TREASURY.getTranslationKey())), cx, cy, cw, RED);
+            BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.locked_page", Component.translatable(VillageRights.VIEW_TREASURY.getTranslationKey())), cx, cy, cw, RED);
             return null;
         }
         boolean actions = treasuryActions();
@@ -1543,20 +1527,19 @@ public class PlanScreen extends BlueprintScreen {
         if (actions) {
             int by = cy + ch - 38;
             context.fill(cx - 2, by - 4, cx + cw + 2, by - 3, 0x30ffffff);
-            context.drawString(font, Component.translatable("gui.mca_vie.treasury.withdraw"), cx, by + 5, allowed(VillageRights.WITHDRAW) ? WHITE : DIM);
-            context.drawString(font, Component.translatable("gui.mca_vie.treasury.deposit"), cx, by + 25, allowed(VillageRights.DEPOSIT) ? WHITE : DIM);
+            context.drawString(font, Component.translatable("gui.better_mca.treasury.withdraw"), cx, by + 5, allowed(VillageRights.WITHDRAW) ? WHITE : DIM);
+            context.drawString(font, Component.translatable("gui.better_mca.treasury.deposit"), cx, by + 25, allowed(VillageRights.DEPOSIT) ? WHITE : DIM);
             int x = cx + 50 + 112;
             if (!allowed(VillageRights.WITHDRAW)) {
                 Component why = locked(VillageRights.WITHDRAW);
                 context.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(why, cx + cw - x)), x, by + 5, RED);
             } else if (VillageEconomy.availableShare(VillageState.of(village)) <= 0) {
                 context.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(
-                        Component.translatable("gui.mca_vie.plan.withdraw_empty"), cx + cw - x)), x, by + 5, GRAY);
+                        Component.translatable("gui.better_mca.plan.withdraw_empty"), cx + cw - x)), x, by + 5, GRAY);
             }
         }
-        return scrollMax > 0 ? Component.translatable("gui.mca_vie.plan.hint.scroll") : Component.translatable("gui.mca_vie.plan.hint.treasury");
+        return scrollMax > 0 ? Component.translatable("gui.better_mca.plan.hint.scroll") : Component.translatable("gui.better_mca.plan.hint.treasury");
     }
-
 
     private Component renderDecrees(GuiGraphics context) {
         long today = today();
@@ -1573,13 +1556,13 @@ public class PlanScreen extends BlueprintScreen {
                 status = reason;
                 color = GRAY;
             } else if (decree.kind == Decree.Kind.TOGGLE) {
-                status = Component.translatable(active ? "gui.mca_vie.decree.active" : "gui.mca_vie.decree.weekly");
+                status = Component.translatable(active ? "gui.better_mca.decree.active" : "gui.better_mca.decree.weekly");
                 color = active ? GREEN : WHITE;
             } else if (decree == Decree.RENOVATION) {
-                status = Component.translatable("gui.mca_vie.decree.renovation_cost", VillageConfig.get().renovationWeeks);
+                status = Component.translatable("gui.better_mca.decree.renovation_cost", VillageConfig.get().renovationWeeks);
                 color = WHITE;
             } else {
-                status = Component.translatable("gui.mca_vie.decree.cost", VillageDecrees.launchCost(village, decree));
+                status = Component.translatable("gui.better_mca.decree.cost", VillageDecrees.launchCost(village, decree));
                 color = WHITE;
             }
             List<FormattedCharSequence> lines = font.split(status, Math.max(40, w));
@@ -1592,15 +1575,14 @@ public class PlanScreen extends BlueprintScreen {
             y += 21;
         }
         if (!allowed(VillageRights.DECREES)) {
-            return Component.translatable("gui.mca_vie.decree.rank_low", Component.translatable(VillageRights.DECREES.getTranslationKey())).withStyle(ChatFormatting.RED);
+            return Component.translatable("gui.better_mca.decree.rank_low", Component.translatable(VillageRights.DECREES.getTranslationKey())).withStyle(ChatFormatting.RED);
         }
-        return Component.translatable("gui.mca_vie.plan.hint.decrees");
+        return Component.translatable("gui.better_mca.plan.hint.decrees");
     }
-
 
     private Component marketInactiveReason(VillageState state) {
         if (!state.economyActive) {
-            return Component.translatable("gui.mca_vie.market.inactive.economy");
+            return Component.translatable("gui.better_mca.market.inactive.economy");
         }
         Prestige.Result result = Prestige.evaluateCached(village, state.rank);
         for (String type : new String[]{"market"}) {
@@ -1609,30 +1591,30 @@ public class PlanScreen extends BlueprintScreen {
                 return reason;
             }
         }
-        return Component.translatable("gui.mca_vie.market.inactive");
+        return Component.translatable("gui.better_mca.market.inactive");
     }
 
     private Component buildingInactiveReason(Prestige.Result result, String type) {
         Component name = Component.translatable("buildingType." + type);
         List<Building> buildings = village.getBuildingsOfType(type).toList();
         if (buildings.isEmpty()) {
-            return Component.translatable("gui.mca_vie.market.inactive.missing", name);
+            return Component.translatable("gui.better_mca.market.inactive.missing", name);
         }
         if (Prestige.hasActive(result, village, type)) {
             return null;
         }
         Prestige.Score score = result.score(buildings.get(0));
         if (score == null || score.rule() == null) {
-            return Component.translatable("gui.mca_vie.market.inactive.reason", name, Component.translatable("gui.mca_vie.building.not_rated"));
+            return Component.translatable("gui.better_mca.market.inactive.reason", name, Component.translatable("gui.better_mca.building.not_rated"));
         }
         Component why = switch (score.status()) {
-            case NEXT_RANK, TOO_HIGH -> Component.translatable("gui.mca_vie.market.inactive.rank", score.rule().requiredRank().getName());
-            case TOO_SMALL -> Component.translatable("gui.mca_vie.market.inactive.small", score.surface(), score.rule().minSurface);
-            case OVER_MAX -> Component.translatable("gui.mca_vie.building.over_max");
-            case DECAYED -> Component.translatable("gui.mca_vie.building.decayed");
-            default -> Component.translatable("gui.mca_vie.building.not_rated");
+            case NEXT_RANK, TOO_HIGH -> Component.translatable("gui.better_mca.market.inactive.rank", score.rule().requiredRank().getName());
+            case TOO_SMALL -> Component.translatable("gui.better_mca.market.inactive.small", score.surface(), score.rule().minSurface);
+            case OVER_MAX -> Component.translatable("gui.better_mca.building.over_max");
+            case DECAYED -> Component.translatable("gui.better_mca.building.decayed");
+            default -> Component.translatable("gui.better_mca.building.not_rated");
         };
-        return Component.translatable("gui.mca_vie.market.inactive.reason", name, why);
+        return Component.translatable("gui.better_mca.market.inactive.reason", name, why);
     }
 
     private Component renderMarket(GuiGraphics context) {
@@ -1642,24 +1624,24 @@ public class PlanScreen extends BlueprintScreen {
         if (!state.marketActive) {
             y = BlueprintPanels.wrapped(context, font, marketInactiveReason(state), cx, y, cw, RED) - LINE;
         } else {
-            Component day = Component.translatable("calendar.mca_vie.day." + config.marketDayOfWeek);
-            context.drawString(font, Component.translatable("gui.mca_vie.market.day", day, config.marketStartHour, config.marketEndHour), cx, y, GOLD);
+            Component day = Component.translatable("calendar.better_mca.day." + config.marketDayOfWeek);
+            context.drawString(font, Component.translatable("gui.better_mca.market.day", day, config.marketStartHour, config.marketEndHour), cx, y, GOLD);
         }
         y += LINE;
         if (!com.maitreyoshi.mcavie.village.VillageMarket.AUTOMATIC_TRADE) {
             int top = y;
             y = beginScroll(context, top);
             int startY = y;
-            y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.market.manual"), cx, y, cw - 6, GRAY) + 4;
+            y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.market.manual"), cx, y, cw - 6, GRAY) + 4;
             if (state.lastMarketSales > 0 || state.lastMarketOrders > 0) {
-                y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.market.last", state.lastMarketSales, state.lastMarketOrders), cx, y, cw - 6, GOLD) + 4;
+                y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.market.last", state.lastMarketSales, state.lastMarketOrders), cx, y, cw - 6, GOLD) + 4;
             }
-            y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.market.pricelist"), cx, y, cw - 6, GOLD);
+            y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.market.pricelist"), cx, y, cw - 6, GOLD);
             List<String> products = BlueprintPanels.marketProducts();
             int colW = (cw - 10) / 2;
             for (int i = 0; i < products.size(); i++) {
                 String id = products.get(i);
-                Component line = Component.translatable("gui.mca_vie.market.price", config.unitsPerEmerald(id), Component.translatable(BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(id)).getDescriptionId()));
+                Component line = Component.translatable("gui.better_mca.market.price", config.unitsPerEmerald(id), Component.translatable(BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(id)).getDescriptionId()));
                 context.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(line, colW)), cx + (i % 2) * (colW + 4), y + (i / 2) * LINE, GRAY);
             }
             y += (products.size() + 1) / 2 * LINE;
@@ -1667,17 +1649,16 @@ public class PlanScreen extends BlueprintScreen {
             return null;
         }
         if (state.lastMarketSales > 0 || state.lastMarketOrders > 0) {
-            context.drawString(font, Component.translatable("gui.mca_vie.market.last", state.lastMarketSales, state.lastMarketOrders), cx, y, GRAY);
+            context.drawString(font, Component.translatable("gui.better_mca.market.last", state.lastMarketSales, state.lastMarketOrders), cx, y, GRAY);
         }
         y += LINE;
         UUID me = minecraft == null || minecraft.player == null ? null : minecraft.player.getUUID();
         long waiting = state.orders.stream().filter(o -> o.player.equals(me) && !o.ready).count();
         long ready = state.orders.stream().filter(o -> o.player.equals(me) && o.ready).count();
-        context.drawString(font, Component.translatable("gui.mca_vie.market.orders", waiting, ready), cx, y, WHITE);
+        context.drawString(font, Component.translatable("gui.better_mca.market.orders", waiting, ready), cx, y, WHITE);
         context.drawCenteredString(font, Component.literal((marketPage + 1) + " / " + marketPages()), cx + 35, cy + ch - 13, GRAY);
-        return Component.translatable("gui.mca_vie.plan.hint.market");
+        return Component.translatable("gui.better_mca.plan.hint.market");
     }
-
 
     private List<CivilRegistry.Entry> registryEntries() {
         return VillageState.of(village).registry.stream().filter(e -> registryFilter < 0 || e.kind() == registryFilter).toList();
@@ -1690,7 +1671,7 @@ public class PlanScreen extends BlueprintScreen {
         int start = y;
         Component hovered = null;
         if (entries.isEmpty()) {
-            context.drawString(font, Component.translatable("gui.mca_vie.registry.empty"), cx, y, GRAY);
+            context.drawString(font, Component.translatable("gui.better_mca.registry.empty"), cx, y, GRAY);
             y += LINE;
         }
         int width = cw - 6;
@@ -1718,25 +1699,24 @@ public class PlanScreen extends BlueprintScreen {
                 counts[e.kind()]++;
             }
         }
-        return Component.translatable("gui.mca_vie.registry.year", year, counts[0], counts[1], counts[2]);
+        return Component.translatable("gui.better_mca.registry.year", year, counts[0], counts[1], counts[2]);
     }
-
 
     private Component renderJustice(GuiGraphics context) {
         VillageState state = VillageState.of(village);
         VillageConfig config = VillageConfig.get();
         long today = today();
-        Component status = state.prisonActive ? Component.translatable("gui.mca_vie.justice.prison_ok", config.prisonDays)
-                : Component.translatable("gui.mca_vie.justice.no_prison", config.building("prison") == null ? "" : config.building("prison").requiredRank().getName());
+        Component status = state.prisonActive ? Component.translatable("gui.better_mca.justice.prison_ok", config.prisonDays)
+                : Component.translatable("gui.better_mca.justice.no_prison", config.building("prison") == null ? "" : config.building("prison").requiredRank().getName());
         List<FormattedCharSequence> statusLines = font.split(status, cw);
         for (int i = 0; i < Math.min(2, statusLines.size()); i++) {
             context.drawString(font, statusLines.get(i), cx, cy + i * 10, state.prisonActive ? GREEN : GRAY);
         }
-        context.drawString(font, Component.translatable("gui.mca_vie.plan.justice.cases", state.cases.size()), cx, cy + 24, LABEL);
+        context.drawString(font, Component.translatable("gui.better_mca.plan.justice.cases", state.cases.size()), cx, cy + 24, LABEL);
         int rows = justiceRows();
         int y = cy + 36;
         if (state.cases.isEmpty()) {
-            context.drawString(font, Component.translatable("gui.mca_vie.justice.no_case"), cx + 4, y + 5, GRAY);
+            context.drawString(font, Component.translatable("gui.better_mca.justice.no_case"), cx + 4, y + 5, GRAY);
         }
         int textW = cw - 98;
         for (int i = 0; i < rows; i++) {
@@ -1746,26 +1726,25 @@ public class PlanScreen extends BlueprintScreen {
             }
             VillageState.Case c = state.cases.get(index);
             long left = Math.max(0, c.day + config.judgmentDays - today);
-            context.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(Component.translatable("gui.mca_vie.justice.case", c.name, c.amount), textW)), cx + 4, y, WHITE);
-            context.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(Component.translatable("gui.mca_vie.justice.case_due", left), textW)), cx + 4, y + 10, GRAY);
+            context.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(Component.translatable("gui.better_mca.justice.case", c.name, c.amount), textW)), cx + 4, y, WHITE);
+            context.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(Component.translatable("gui.better_mca.justice.case_due", left), textW)), cx + 4, y + 10, GRAY);
             y += 22;
         }
         int top = cy + 36 + rows * 22 + 4;
         context.fill(cx - 2, top - 3, cx + cw + 2, top - 2, 0x30ffffff);
         int py = beginScroll(context, top);
         int start = py;
-        py = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.justice.prisoners", state.prisoners.size()), cx, py, cw - 6, GOLD);
+        py = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.justice.prisoners", state.prisoners.size()), cx, py, cw - 6, GOLD);
         for (VillageState.Prisoner p : state.prisoners.values()) {
-            py = BlueprintPanels.wrapped(context, font, Component.translatable("gui.mca_vie.justice.prisoner", p.name, Math.max(0, p.releaseDay - today)), cx + 6, py, cw - 12, GRAY);
+            py = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.justice.prisoner", p.name, Math.max(0, p.releaseDay - today)), cx + 6, py, cw - 12, GRAY);
         }
         endScroll(context, top, start, py);
         if (!allowed(VillageRights.JUSTICE)) {
-            return Component.translatable("gui.mca_vie.justice.rank_low", Component.translatable(VillageRights.JUSTICE.getTranslationKey()),
+            return Component.translatable("gui.better_mca.justice.rank_low", Component.translatable(VillageRights.JUSTICE.getTranslationKey()),
                     rank == null ? Component.literal("?") : Component.translatable(rank.getTranslationKey())).withStyle(ChatFormatting.RED);
         }
-        return Component.translatable("gui.mca_vie.justice.hint", config.crimeHappiness);
+        return Component.translatable("gui.better_mca.justice.hint", config.crimeHappiness);
     }
-
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -1854,13 +1833,16 @@ public class PlanScreen extends BlueprintScreen {
                 if (drawRects.isEmpty()) {
                     List<Building> hit = buildingsAt(a[0], a[1]);
                     Integer id = hit.isEmpty() ? null : hit.get(0).getId();
-                    if (!java.util.Objects.equals(id, selectedId)) {
-                        selectedId = id;
-                        mapMessage = null;
-                        rebuild();
+                    if (id != null || selectedId != null) {
+                        if (!java.util.Objects.equals(id, selectedId)) {
+                            selectedId = id;
+                            mapMessage = null;
+                            rebuild();
+                        }
+                        return true;
                     }
                 }
-                return true;
+                b = a;
             }
             selectedId = null;
             addRect(dragRect(a, b));
@@ -1877,7 +1859,7 @@ public class PlanScreen extends BlueprintScreen {
         }
         next.add(r);
         if (next.size() > 16) {
-            mapMessage = Component.translatable("msg.mca_vie.map.too_many");
+            mapMessage = Component.translatable("msg.better_mca.map.too_many");
             mapMessageColor = RED;
             return;
         }
@@ -1889,7 +1871,7 @@ public class PlanScreen extends BlueprintScreen {
             maxZ = Math.max(maxZ, q[3]);
         }
         if (maxX - minX >= 128 || maxZ - minZ >= 128) {
-            mapMessage = Component.translatable("msg.mca_vie.map.too_big");
+            mapMessage = Component.translatable("msg.better_mca.map.too_big");
             mapMessageColor = RED;
             return;
         }

@@ -39,7 +39,7 @@ public class TombReservationScreen extends Screen {
     private EditBox search;
 
     private TombReservationScreen(BlockPos pos, String village, @Nullable UUID current, List<Entry> entries) {
-        super(Component.translatable("gui.mca_vie.tomb.title", village));
+        super(Component.translatable("gui.better_mca.tomb.title", village));
         this.pos = pos;
         this.current = current;
         this.entries = entries;
@@ -69,15 +69,15 @@ public class TombReservationScreen extends Screen {
     protected void init() {
         if (entries.size() >= SEARCH_FROM) {
             String text = search != null ? search.getValue() : "";
-            search = addRenderableWidget(new EditBox(font, left(), LIST_TOP - 2, ROW_W, 16, Component.translatable("tree.mca_vie.search")));
-            search.setHint(Component.translatable("tree.mca_vie.search_hint").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            search = addRenderableWidget(new EditBox(font, left(), LIST_TOP - 2, ROW_W, 16, Component.translatable("tree.better_mca.search")));
+            search.setHint(Component.translatable("tree.better_mca.search_hint").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             search.setValue(text);
             search.setResponder(this::filter);
             setInitialFocus(search);
         }
         int y = height - BOTTOM + 7;
         if (current != null) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.tomb.clear"), b -> send(null))
+            addRenderableWidget(Button.builder(Component.translatable("gui.better_mca.tomb.clear"), b -> send(null))
                     .bounds(width / 2 - 104, y, 100, 20).build());
             addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose())
                     .bounds(width / 2 + 4, y, 100, 20).build());
@@ -137,7 +137,7 @@ public class TombReservationScreen extends Screen {
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredString(font, title, width / 2, 10, 0xFFFFFFFF);
-        Component hint = entries.isEmpty() ? Component.translatable("gui.mca_vie.tomb.empty") : Component.translatable("gui.mca_vie.tomb.hint");
+        Component hint = entries.isEmpty() ? Component.translatable("gui.better_mca.tomb.empty") : Component.translatable("gui.better_mca.tomb.hint");
         context.drawCenteredString(font, hint, width / 2, 21, 0xFFA0A0A0);
         int hovered = indexAt(mouseX, mouseY);
         context.enableScissor(0, top(), width, height - BOTTOM);
@@ -154,13 +154,13 @@ public class TombReservationScreen extends Screen {
             int color = selected ? 0xFF80FF80 : entry.hasTomb() ? 0xFF909090 : 0xFFFFFFFF;
             context.drawString(font, entry.name(), left() + 4, y + 3, color);
             if (entry.hasTomb() && !selected) {
-                Component tag = Component.translatable("gui.mca_vie.tomb.has_one");
+                Component tag = Component.translatable("gui.better_mca.tomb.has_one");
                 context.drawString(font, tag, left() + ROW_W - 4 - font.width(tag), y + 3, 0xFF909090);
             }
         }
         context.disableScissor();
         if (visible.isEmpty() && !entries.isEmpty()) {
-            context.drawCenteredString(font, Component.translatable("tree.mca_vie.no_result"), width / 2, top() + 4, 0xFF808080);
+            context.drawCenteredString(font, Component.translatable("tree.better_mca.no_result"), width / 2, top() + 4, 0xFF808080);
         }
     }
 

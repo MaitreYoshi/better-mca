@@ -179,7 +179,7 @@ public final class FamilyGraph {
         if (job == Job.RETIRED) {
             return work.retiredKey(node.id(), node.isDeceased());
         }
-        return job != Job.NONE ? "job.mca_vie." + job.id() : "entity.minecraft.villager." + node.getProfessionName();
+        return job != Job.NONE ? "job.better_mca." + job.id() : "entity.minecraft.villager." + node.getProfessionName();
     }
 
     public FamilyPerson person(FamilyTreeNode node, @Nullable RelationInfo relationToViewer) {

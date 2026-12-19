@@ -43,7 +43,7 @@ public abstract class VillageMixin implements VillageState.Holder {
         if (nbt.contains(VillageState.NBT_KEY)) {
             mcavie$state.readNbt(com.maitreyoshi.mcavie.util.Nbt.compound(nbt, VillageState.NBT_KEY));
         }
-        int[] zone = nbt.getIntArray("mca_vie_zone");
+        int[] zone = nbt.getIntArray("better_mca_zone");
         if (zone.length == 6 && ((Village) (Object) this).getBuildings().isEmpty()) {
             box = new net.conczin.mca.util.BlockBoxExtended(zone[0], zone[1], zone[2], zone[3], zone[4], zone[5]);
         }

@@ -44,7 +44,7 @@ public class RelationsScreen extends Screen {
     }
 
     public RelationsScreen(UUID villager, Component name, @Nullable Screen parent) {
-        super(Component.translatable("gui.mca_vie.relations.title", name));
+        super(Component.translatable("gui.better_mca.relations.title", name));
         this.villager = villager;
         this.villagerName = name;
         this.previousScreen = parent instanceof RelationsScreen relations ? relations : null;
@@ -132,16 +132,16 @@ public class RelationsScreen extends Screen {
                 RelationsClient.request(villager);
                 requestedAt = System.currentTimeMillis();
             }
-            context.drawCenteredString(font, Component.translatable("gui.mca_vie.relations.loading"), width / 2, TOP + 10, 0xFFAAAAAA);
+            context.drawCenteredString(font, Component.translatable("gui.better_mca.relations.loading"), width / 2, TOP + 10, 0xFFAAAAAA);
             return;
         }
         if (relations.entries().isEmpty()) {
-            context.drawCenteredString(font, Component.translatable("gui.mca_vie.relations.empty", villagerName), width / 2, TOP + 10, 0xFFAAAAAA);
+            context.drawCenteredString(font, Component.translatable("gui.better_mca.relations.empty", villagerName), width / 2, TOP + 10, 0xFFAAAAAA);
             return;
         }
         int pages = pages(relations);
         if (pages > 1) {
-            context.drawCenteredString(font, Component.translatable("gui.mca_vie.relations.page", page + 1, pages), width / 2, height - 40, 0xFFAAAAAA);
+            context.drawCenteredString(font, Component.translatable("gui.better_mca.relations.page", page + 1, pages), width / 2, height - 40, 0xFFAAAAAA);
         }
 
         int left = width / 2 - HALF_WIDTH;
@@ -150,7 +150,7 @@ public class RelationsScreen extends Screen {
             Row row = rows.get(i);
             int y = TOP + i * ROW;
             if (row.entry() == null) {
-                context.drawString(font, Component.translatable("gui.mca_vie.relations.grudges").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD), left, y + 3, 0xFFFFFFFF);
+                context.drawString(font, Component.translatable("gui.better_mca.relations.grudges").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD), left, y + 3, 0xFFFFFFFF);
                 continue;
             }
             Entry entry = row.entry();
@@ -184,7 +184,7 @@ public class RelationsScreen extends Screen {
     }
 
     private static MutableComponent tag(Entry entry) {
-        String key = "gui.mca_vie.relations.tag." + entry.tag();
+        String key = "gui.better_mca.relations.tag." + entry.tag();
         return Component.translatable(entry.female() ? key + ".female" : key);
     }
 
@@ -205,14 +205,14 @@ public class RelationsScreen extends Screen {
     private List<Component> tooltip(Entry entry, long today) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal(entry.name()).withStyle(ChatFormatting.WHITE));
-        lines.add(Component.translatable(entry.score() >= 0 ? "gui.mca_vie.relations.affinity" : "gui.mca_vie.relations.grudge", Math.abs(entry.score()))
+        lines.add(Component.translatable(entry.score() >= 0 ? "gui.better_mca.relations.affinity" : "gui.better_mca.relations.grudge", Math.abs(entry.score()))
                 .withStyle(entry.score() >= 0 ? ChatFormatting.RED : ChatFormatting.DARK_GRAY));
         long days = today - entry.lastSeen();
-        lines.add((days <= 0 ? Component.translatable("gui.mca_vie.relations.seen_today")
-                : days == 1 ? Component.translatable("gui.mca_vie.relations.seen_yesterday")
-                : Component.translatable("gui.mca_vie.relations.seen_days", days)).withStyle(ChatFormatting.GRAY));
+        lines.add((days <= 0 ? Component.translatable("gui.better_mca.relations.seen_today")
+                : days == 1 ? Component.translatable("gui.better_mca.relations.seen_yesterday")
+                : Component.translatable("gui.better_mca.relations.seen_days", days)).withStyle(ChatFormatting.GRAY));
         if (entry.openable()) {
-            lines.add(Component.translatable("gui.mca_vie.relations.click").withStyle(ChatFormatting.YELLOW));
+            lines.add(Component.translatable("gui.better_mca.relations.click").withStyle(ChatFormatting.YELLOW));
         }
         return lines;
     }

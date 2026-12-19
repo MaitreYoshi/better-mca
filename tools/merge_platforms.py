@@ -15,7 +15,7 @@ def reloc(src, prefix):
     subprocess.run([JAVA, '-cp', cp, os.path.join(here, 'RelocateMca.java'), src, dst, prefix, 'com.maitreyoshi.mcavie'], check=True)
     return zipfile.ZipFile(dst)
 
-MIX = re.compile(r'\bmca_vie((?:\.[a-z]+)?\.mixins\.json)')
+MIX = re.compile(r'\bbetter_mca((?:\.[a-z]+)?\.mixins\.json)')
 o = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)
 seen = {}
 def put(name, data, plat):
@@ -29,9 +29,9 @@ for plat, src in (('fabric', fab), ('neoforge', neo)):
     for n in z.namelist():
         d = z.read(n)
         if n in ('fabric.mod.json', 'META-INF/neoforge.mods.toml'):
-            d = MIX.sub(rf'mca_vie.{plat}\1', d.decode('utf-8')).encode('utf-8')
+            d = MIX.sub(rf'better_mca.{plat}\1', d.decode('utf-8')).encode('utf-8')
         elif n == 'META-INF/MANIFEST.MF' and plat != 'fabric':
             continue
-        put(MIX.sub(rf'mca_vie.{plat}\1', n), d, plat)
+        put(MIX.sub(rf'better_mca.{plat}\1', n), d, plat)
 o.close()
 print('ok', out)

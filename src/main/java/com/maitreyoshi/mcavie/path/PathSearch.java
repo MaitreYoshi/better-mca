@@ -64,6 +64,7 @@ final class PathSearch {
     private final Long2ObjectOpenHashMap<LevelChunk> chunks = new Long2ObjectOpenHashMap<>();
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
     private final int budget;
+    private final boolean exact;
     private int expanded;
     private BlockPos startPos;
     private Node closest;
@@ -72,11 +73,20 @@ final class PathSearch {
     private boolean finished;
 
     PathSearch(ServerLevel world, BlockPos start, BlockPos bed, int budget) {
+        this(world, start, bed, budget, false);
+    }
+
+    PathSearch(ServerLevel world, BlockPos start, BlockPos bed, int budget, boolean exact) {
         this.world = world;
         this.target = bed;
         this.budget = budget;
+        this.exact = exact;
         bestG.defaultReturnValue(Double.MAX_VALUE);
-        goals(bed);
+        if (exact) {
+            goals.add(bed.asLong());
+        } else {
+            goals(bed);
+        }
         BlockPos from = start;
         for (int i = 0; i < 3 && !support(from.getX(), from.getY() - 1, from.getZ()); i++) {
             from = from.below();
@@ -292,7 +302,11 @@ final class PathSearch {
                     points.add(entry.immutable());
                 }
             }
-            if (i == cells.size() - 1 || i - last >= 6 || door || turn || ladder) {
+            boolean afterDoor = exact && world.getBlockState(before).getBlock() instanceof DoorBlock;
+            if (exact && door && i - 1 > last) {
+                points.add(before);
+            }
+            if (i == cells.size() - 1 || i - last >= 6 || door || afterDoor || turn || ladder) {
                 points.add(p);
                 last = i;
             }

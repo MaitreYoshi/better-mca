@@ -155,7 +155,7 @@ public class DepositTask extends Behavior<VillagerEntityMCA> {
         }
         NOTIFIED.put(villager.getUUID(), day);
         WorkRegistry.Record record = WorkManager.findRecord(villager);
-        Component message = Component.translatable(record == null || record.depot == null ? "job.mca_vie.no_depot_full" : "job.mca_vie.depot_full",
+        Component message = Component.translatable(record == null || record.depot == null ? "job.better_mca.no_depot_full" : "job.better_mca.depot_full",
                 villager.getName()).withStyle(ChatFormatting.YELLOW);
         for (ServerPlayer player : recipients(world, villager, record)) {
             player.sendSystemMessage(message);

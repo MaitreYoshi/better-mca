@@ -39,6 +39,12 @@ public class SurnameLists extends SimpleJsonResourceReloadListener {
         MCAVie.LOGGER.info("Listes de noms de famille chargées : {} régions", POOLS.size());
     }
 
+    public static String pickAny() {
+        List<String> all = new ArrayList<>(POOLS.values().stream()
+                .flatMap(p -> p.names.stream()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)));
+        return all.isEmpty() ? pick(DEFAULT_REGION) : all.get(RANDOM.nextInt(all.size()));
+    }
+
     public static String pick(String region) {
         Pool pool = POOLS.get(region);
         if (pool == null || pool.isEmpty()) {

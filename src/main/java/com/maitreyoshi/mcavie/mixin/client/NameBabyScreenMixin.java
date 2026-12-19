@@ -48,7 +48,7 @@ public abstract class NameBabyScreenMixin extends Screen implements SurnameField
 
     @Inject(method = "init", at = @At("TAIL"))
     private void mcavie$addSurnameField(CallbackInfo ci) {
-        babyNameTextField.setHint(Component.translatable("gui.mca_vie.first_name"));
+        babyNameTextField.setHint(Component.translatable("gui.better_mca.first_name"));
         int x = width / 2 - 100;
         int y = height / 2 - 20 + ROW;
         for (GuiEventListener element : new ArrayList<>(children())) {
@@ -57,9 +57,9 @@ public abstract class NameBabyScreenMixin extends Screen implements SurnameField
             }
         }
         String previous = mcavie$surnameField == null ? "" : mcavie$surnameField.getValue();
-        EditBox field = new EditBox(font, x, y, 200, 20, Component.translatable("gui.mca_vie.surname"));
+        EditBox field = new EditBox(font, x, y, 200, 20, Component.translatable("gui.better_mca.surname"));
         field.setMaxLength(SurnameText.MAX_LENGTH);
-        field.setHint(Component.translatable("gui.mca_vie.surname"));
+        field.setHint(Component.translatable("gui.better_mca.surname"));
         field.setValue(previous);
         mcavie$surnameField = field;
         mcavie$surnameFocused = false;
@@ -95,7 +95,6 @@ public abstract class NameBabyScreenMixin extends Screen implements SurnameField
     private void mcavie$keepSurnameFocus(GuiGraphics context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         mcavie$applyFocus();
     }
-
 
     @Unique
     private void mcavie$applyFocus() {

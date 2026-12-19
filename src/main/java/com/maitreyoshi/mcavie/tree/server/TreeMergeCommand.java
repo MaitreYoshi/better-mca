@@ -45,7 +45,7 @@ public final class TreeMergeCommand {
             }
         }
         if (found.isEmpty()) {
-            source.sendFailure(Component.translatable("command.mca_vie.treemerge.unknown", name));
+            source.sendFailure(Component.translatable("command.better_mca.treemerge.unknown", name));
             return 0;
         }
         for (FamilyTreeNode node : found) {
@@ -53,8 +53,8 @@ public final class TreeMergeCommand {
             List<String> names = new ArrayList<>();
             graph.spouses(node).forEach(id -> graph.node(id).map(graph::fullName).ifPresent(names::add));
             String spouse = names.isEmpty() ? "-" : String.join(", ", names);
-            source.sendSuccess(() -> Component.translatable("command.mca_vie.treemerge.entry", shortId(node), graph.fullName(node),
-                    Component.translatable("command.mca_vie.treemerge." + kind), node.children().size(), spouse), false);
+            source.sendSuccess(() -> Component.translatable("command.better_mca.treemerge.entry", shortId(node), graph.fullName(node),
+                    Component.translatable("command.better_mca.treemerge." + kind), node.children().size(), spouse), false);
         }
         return found.size();
     }
@@ -90,13 +90,13 @@ public final class TreeMergeCommand {
         }
         String error = refusal(server, graph, drop, keep);
         if (error != null) {
-            source.sendFailure(Component.translatable("command.mca_vie.treemerge." + error));
+            source.sendFailure(Component.translatable("command.better_mca.treemerge." + error));
             return 0;
         }
         String dropName = graph.fullName(drop);
         String keepName = graph.fullName(keep);
         apply(server, tree, graph, drop, keep);
-        source.sendSuccess(() -> Component.translatable("command.mca_vie.treemerge.done", dropName, keepName), true);
+        source.sendSuccess(() -> Component.translatable("command.better_mca.treemerge.done", dropName, keepName), true);
         return 1;
     }
 
@@ -114,8 +114,8 @@ public final class TreeMergeCommand {
             return found.get(0);
         }
         source.sendFailure(found.isEmpty()
-                ? Component.translatable("command.mca_vie.treemerge.unknown", name)
-                : Component.translatable("command.mca_vie.treemerge.ambiguous", name, found.size()));
+                ? Component.translatable("command.better_mca.treemerge.unknown", name)
+                : Component.translatable("command.better_mca.treemerge.ambiguous", name, found.size()));
         return null;
     }
 

@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import java.time.LocalDate;
 
 public final class TreeTexts {
-    private static final String PREFIX = "tree.mca_vie.";
+    private static final String PREFIX = "tree.better_mca.";
 
     private TreeTexts() {
     }
@@ -93,7 +93,7 @@ public final class TreeTexts {
     }
 
     public static Component age(int years) {
-        return Component.translatable(years <= 1 ? "gui.mca_vie.age_one" : "gui.mca_vie.age", years);
+        return Component.translatable(years <= 1 ? "gui.better_mca.age_one" : "gui.better_mca.age", years);
     }
 
     public static int liveAge(@Nullable Long exactBirth, long birth, long today) {
@@ -146,11 +146,11 @@ public final class TreeTexts {
 
     private static Component dateOf(LocalDate date) {
         Component dayOfMonth = date.getDayOfMonth() == 1
-                ? Component.translatable("calendar.mca_vie.first_day")
+                ? Component.translatable("calendar.better_mca.first_day")
                 : Component.literal(String.valueOf(date.getDayOfMonth()));
         return Component.translatable(PREFIX + "date",
                 dayOfMonth,
-                Component.translatable("calendar.mca_vie.month." + date.getMonthValue()),
+                Component.translatable("calendar.better_mca.month." + date.getMonthValue()),
                 date.getYear() <= 0 ? date.getYear() - 1 : date.getYear());
     }
 
@@ -158,7 +158,7 @@ public final class TreeTexts {
         String key = person.professionKey();
         if (key != null && key.startsWith(WorkRegistry.RETIRED_PREFIX)) {
             String former = key.substring(WorkRegistry.RETIRED_PREFIX.length());
-            return net.minecraft.locale.Language.getInstance().has(former) ? I18n.get("job.mca_vie.retired_as", I18n.get(former)) : I18n.get("job.mca_vie.retired");
+            return net.minecraft.locale.Language.getInstance().has(former) ? I18n.get("job.better_mca.retired_as", I18n.get(former)) : I18n.get("job.better_mca.retired");
         }
         if (key == null || key.isBlank() || !net.minecraft.locale.Language.getInstance().has(key)) {
             return "";

@@ -218,7 +218,7 @@ public final class PhoneServer {
         if (number < 0 || registry.get(number) == null) {
             number = registry.allocate(player.getRandom());
             if (number < 0) {
-                player.displayClientMessage(Component.translatable("msg.mca_vie.phone.no_number"), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.phone.no_number"), true);
                 return;
             }
             PhoneItem.setNumber(stack, number);
@@ -252,7 +252,7 @@ public final class PhoneServer {
             if (phone.code == null || phone.code.equals(text)) {
                 UNLOCKED.put(player.getUUID(), number);
             } else {
-                error(player, "msg.mca_vie.phone.wrong_code");
+                error(player, "msg.better_mca.phone.wrong_code");
             }
             sendState(player, number, phone, false);
             return;
@@ -293,12 +293,12 @@ public final class PhoneServer {
                     return;
                 }
                 if (phone.gallery.size() >= PhoneNetwork.MAX_PHOTOS) {
-                    error(player, "msg.mca_vie.phone.gallery_full");
+                    error(player, "msg.better_mca.phone.gallery_full");
                     return;
                 }
                 phone.gallery.add(0, new Photo(photo, player.level().getServer().overworld().getDayTime()));
                 registry.setDirty();
-                player.displayClientMessage(Component.translatable("msg.mca_vie.phone.photo_saved"), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.phone.photo_saved"), true);
                 sendState(player, number, phone, false);
             }
             case PhoneNetwork.OP_PRINT_PHOTO -> {
@@ -307,14 +307,14 @@ public final class PhoneServer {
                 }
                 UUID print = UUID.randomUUID();
                 if (!PhotoStore.copy(player.level().getServer(), photo, print)) {
-                    error(player, "msg.mca_vie.phone.print_failed");
+                    error(player, "msg.better_mca.phone.print_failed");
                     return;
                 }
                 long date = phone.gallery.stream().filter(p -> p.id().equals(photo)).map(Photo::time).findFirst()
                         .orElse(player.level().getServer().overworld().getDayTime());
                 ItemStack stack = PhotoItem.create(print, player.getGameProfile().getName(), date);
                 player.displayClientMessage(Component.translatable(giveToInventory(player, stack)
-                        ? "msg.mca_vie.phone.printed" : "msg.mca_vie.phone.printed_ground"), true);
+                        ? "msg.better_mca.phone.printed" : "msg.better_mca.phone.printed_ground"), true);
                 ServerPlayNetworking.send(player, PhoneNetwork.PRINTED, PacketByteBufs.empty());
             }
             case PhoneNetwork.OP_FOLDER_CREATE -> {
@@ -323,7 +323,7 @@ public final class PhoneServer {
                     return;
                 }
                 if (phone.folders.size() >= PhoneNetwork.MAX_FOLDERS) {
-                    error(player, "msg.mca_vie.phone.folders_full");
+                    error(player, "msg.better_mca.phone.folders_full");
                     return;
                 }
                 phone.folders.put(phone.nextFolder++, name);
@@ -374,11 +374,11 @@ public final class PhoneServer {
                 }
                 Phone target = registry.get(other);
                 if (target == null || target.owner == null || other == number) {
-                    error(player, "msg.mca_vie.phone.unknown_number");
+                    error(player, "msg.better_mca.phone.unknown_number");
                     return;
                 }
                 if (!phone.contacts.contains(other) && phone.contacts.size() >= PhoneNetwork.MAX_CONTACTS) {
-                    error(player, "msg.mca_vie.phone.contacts_full");
+                    error(player, "msg.better_mca.phone.contacts_full");
                     return;
                 }
                 phone.contacts.add(other);
@@ -397,7 +397,7 @@ public final class PhoneServer {
                 }
                 phone.wallpaper = text;
                 registry.setDirty();
-                player.displayClientMessage(Component.translatable("msg.mca_vie.phone.wallpaper_set"), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.phone.wallpaper_set"), true);
                 sendState(player, number, phone, false);
             }
             case PhoneNetwork.OP_AGENDA_ADD -> {
@@ -409,12 +409,12 @@ public final class PhoneServer {
                     return;
                 }
                 if (phone.agenda.size() >= PhoneNetwork.MAX_EVENTS) {
-                    error(player, "msg.mca_vie.phone.agenda_full");
+                    error(player, "msg.better_mca.phone.agenda_full");
                     return;
                 }
                 phone.agenda.add(new PhoneRegistry.AgendaEvent(phone.nextEvent++, other >> 1, (other & 1) != 0, title));
                 registry.setDirty();
-                player.displayClientMessage(Component.translatable("msg.mca_vie.phone.agenda_added"), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.phone.agenda_added"), true);
                 sendState(player, number, phone, false);
             }
             case PhoneNetwork.OP_AGENDA_REMOVE -> {
@@ -430,7 +430,7 @@ public final class PhoneServer {
                 phone.code = text.isEmpty() ? null : text;
                 registry.setDirty();
                 UNLOCKED.values().removeIf(n -> n == number);
-                player.displayClientMessage(Component.translatable(text.isEmpty() ? "msg.mca_vie.phone.code_removed" : "msg.mca_vie.phone.code_set"), true);
+                player.displayClientMessage(Component.translatable(text.isEmpty() ? "msg.better_mca.phone.code_removed" : "msg.better_mca.phone.code_set"), true);
                 sendState(player, number, phone, false);
             }
             default -> {
@@ -444,7 +444,7 @@ public final class PhoneServer {
         }
         Phone recipient = registry.get(other);
         if (recipient == null || other == number) {
-            error(player, "msg.mca_vie.phone.unknown_number");
+            error(player, "msg.better_mca.phone.unknown_number");
             return;
         }
         long date = player.level().getServer().overworld().getDayTime();
@@ -486,10 +486,10 @@ public final class PhoneServer {
             }
             ring(player, PhoneNetwork.NOTIFY_MESSAGE);
             if (canAccess(player, number, phone)) {
-                player.displayClientMessage(Component.translatable(photo ? "msg.mca_vie.phone.new_photo_from" : "msg.mca_vie.phone.new_from", displayName(registry, from)), true);
+                player.displayClientMessage(Component.translatable(photo ? "msg.better_mca.phone.new_photo_from" : "msg.better_mca.phone.new_from", displayName(registry, from)), true);
                 sendState(player, number, phone, false);
             } else {
-                player.displayClientMessage(Component.translatable(photo ? "msg.mca_vie.phone.new_photo" : "msg.mca_vie.phone.new"), true);
+                player.displayClientMessage(Component.translatable(photo ? "msg.better_mca.phone.new_photo" : "msg.better_mca.phone.new"), true);
             }
         }
     }
@@ -528,7 +528,7 @@ public final class PhoneServer {
             return;
         }
         if (phone.gallery.size() >= PhoneNetwork.MAX_PHOTOS) {
-            error(player, "msg.mca_vie.phone.gallery_full");
+            error(player, "msg.better_mca.phone.gallery_full");
             return;
         }
         UUID photo = UUID.randomUUID();
@@ -537,7 +537,7 @@ public final class PhoneServer {
         }
         phone.gallery.add(0, new Photo(photo, player.level().getServer().overworld().getDayTime()));
         registry.setDirty();
-        player.displayClientMessage(Component.translatable("msg.mca_vie.phone.photo_saved"), true);
+        player.displayClientMessage(Component.translatable("msg.better_mca.phone.photo_saved"), true);
         sendState(player, number, phone, false);
     }
 
@@ -619,7 +619,7 @@ public final class PhoneServer {
             }
             image = UUID.randomUUID();
             if (!PhotoStore.writePortrait(server, photo, image)) {
-                error(player, "msg.mca_vie.phone.portrait_failed");
+                error(player, "msg.better_mca.phone.portrait_failed");
                 return;
             }
         } else if (portraits.get(person) == null) {
@@ -629,7 +629,7 @@ public final class PhoneServer {
         if (old != null) {
             PhotoStore.delete(server, old);
         }
-        player.displayClientMessage(Component.translatable(image == null ? "msg.mca_vie.phone.portrait_removed" : "msg.mca_vie.phone.portrait_set"), true);
+        player.displayClientMessage(Component.translatable(image == null ? "msg.better_mca.phone.portrait_removed" : "msg.better_mca.phone.portrait_set"), true);
     }
 
     private static void release(MinecraftServer server, PhoneRegistry registry, UUID photo) {

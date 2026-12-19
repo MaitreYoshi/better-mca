@@ -123,7 +123,7 @@ public class TreeScreen extends Screen {
     private EditBox searchField;
 
     public TreeScreen(UUID root, @Nullable Screen parent) {
-        super(Component.translatable("tree.mca_vie.title_empty"));
+        super(Component.translatable("tree.better_mca.title_empty"));
         this.root = root;
         this.parent = parent;
     }
@@ -151,24 +151,24 @@ public class TreeScreen extends Screen {
         downMinus = addRenderableWidget(Button.builder(Component.literal("-"), b -> setDown(previous(down))).bounds(minusX, TOP + 31, 14, 14).build());
         downPlus = addRenderableWidget(Button.builder(Component.literal("+"), b -> setDown(next(down))).bounds(plusX, TOP + 31, 14, 14).build());
 
-        pathButton = addRenderableWidget(Button.builder(Component.translatable("tree.mca_vie.path_button"), b -> togglePath())
+        pathButton = addRenderableWidget(Button.builder(Component.translatable("tree.better_mca.path_button"), b -> togglePath())
                 .bounds(x0, TOP + 52, inner, 18).build());
-        lineageButton = addRenderableWidget(Button.builder(Component.translatable("tree.mca_vie.lineage_button"), b -> toggleLineage())
+        lineageButton = addRenderableWidget(Button.builder(Component.translatable("tree.better_mca.lineage_button"), b -> toggleLineage())
                 .bounds(x0, TOP + 73, inner, 18).build());
 
-        searchField = new EditBox(font, x0 + 1, TOP + 109, inner - 2, 16, Component.translatable("tree.mca_vie.search"));
+        searchField = new EditBox(font, x0 + 1, TOP + 109, inner - 2, 16, Component.translatable("tree.better_mca.search"));
         searchField.setMaxLength(32);
         searchField.setValue(searchText);
-        searchField.setHint(Component.translatable("tree.mca_vie.search_hint").withStyle(ChatFormatting.DARK_GRAY));
+        searchField.setHint(Component.translatable("tree.better_mca.search_hint").withStyle(ChatFormatting.DARK_GRAY));
         searchField.setResponder(this::onSearchChanged);
         addRenderableWidget(searchField);
 
         int barY = height - BOTTOM + 4;
-        centerButton = addRenderableWidget(Button.builder(Component.translatable("tree.mca_vie.center"), b -> {
+        centerButton = addRenderableWidget(Button.builder(Component.translatable("tree.better_mca.center"), b -> {
             zoom = 1;
             centerOnRoot();
         }).bounds(PANEL_WIDTH + 6, barY, 70, 18).build());
-        fitButton = addRenderableWidget(Button.builder(Component.translatable("tree.mca_vie.fit"), b -> fitAll())
+        fitButton = addRenderableWidget(Button.builder(Component.translatable("tree.better_mca.fit"), b -> fitAll())
                 .bounds(PANEL_WIDTH + 80, barY, 70, 18).build());
         relationsButton = addRenderableWidget(Button.builder(relationsText(), b -> toggleRelations())
                 .bounds(PANEL_WIDTH + 154, barY, 100, 18).build());
@@ -189,7 +189,7 @@ public class TreeScreen extends Screen {
     }
 
     private static Component relationsText() {
-        return Component.translatable(PhoneSettings.treeRelations() ? "tree.mca_vie.relations.on" : "tree.mca_vie.relations.off");
+        return Component.translatable(PhoneSettings.treeRelations() ? "tree.better_mca.relations.on" : "tree.better_mca.relations.off");
     }
 
     private void toggleRelations() {
@@ -209,9 +209,9 @@ public class TreeScreen extends Screen {
         upPlus.active = up != TreeProtocol.ALL_GENERATIONS;
         downMinus.active = down != 1;
         downPlus.active = down != TreeProtocol.ALL_GENERATIONS;
-        Component back = Component.translatable("tree.mca_vie.back");
-        pathButton.setMessage(view == View.PATH ? back : Component.translatable("tree.mca_vie.path_button"));
-        lineageButton.setMessage(view == View.LINEAGE ? back : Component.translatable("tree.mca_vie.lineage_button"));
+        Component back = Component.translatable("tree.better_mca.back");
+        pathButton.setMessage(view == View.PATH ? back : Component.translatable("tree.better_mca.path_button"));
+        lineageButton.setMessage(view == View.LINEAGE ? back : Component.translatable("tree.better_mca.lineage_button"));
         lineageButton.active = view == View.LINEAGE || !rootSurname().isEmpty();
         centerButton.visible = view == View.TREE;
         fitButton.visible = view != View.LINEAGE;
@@ -661,18 +661,18 @@ public class TreeScreen extends Screen {
 
     private Component titleText() {
         return switch (view) {
-            case PATH -> Component.translatable("tree.mca_vie.path_button");
-            case LINEAGE -> Component.translatable("tree.mca_vie.lineage.title", lineageSurname);
+            case PATH -> Component.translatable("tree.better_mca.path_button");
+            case LINEAGE -> Component.translatable("tree.better_mca.lineage.title", lineageSurname);
             case TREE -> {
                 FamilyPerson person = treeById.get(root);
-                yield person == null ? title : Component.translatable("tree.mca_vie.title", TreeTexts.name(person));
+                yield person == null ? title : Component.translatable("tree.better_mca.title", TreeTexts.name(person));
             }
         };
     }
 
     private void renderTree(GuiGraphics context, int mouseX, int mouseY) {
         if (treeLayout.isEmpty()) {
-            centeredMessage(context, Component.translatable(treeWaiting ? "tree.mca_vie.loading" : "tree.mca_vie.empty"));
+            centeredMessage(context, Component.translatable(treeWaiting ? "tree.better_mca.loading" : "tree.better_mca.empty"));
             return;
         }
         renderLayout(context, treeLayout, mouseX, mouseY);
@@ -683,31 +683,31 @@ public class TreeScreen extends Screen {
 
         Component sentence;
         if (pathWaiting || pathResponse == null) {
-            sentence = Component.translatable("tree.mca_vie.loading");
+            sentence = Component.translatable("tree.better_mca.loading");
         } else {
             sentence = pathSentence(pathResponse);
         }
         int cx = (int) viewCenterX();
         context.fill(viewLeft(), viewTop(), viewRight(), viewTop() + 28, 0x90000000);
         context.drawCenteredString(font, sentence, cx, viewTop() + 4, 0xFFFFFF55);
-        MutableComponent slots = Component.translatable("tree.mca_vie.path.a", nameOf(pathA))
+        MutableComponent slots = Component.translatable("tree.better_mca.path.a", nameOf(pathA))
                 .append("   ")
-                .append(Component.translatable("tree.mca_vie.path.b", nameOf(pathB)));
+                .append(Component.translatable("tree.better_mca.path.b", nameOf(pathB)));
         if (pathCount > 1) {
-            slots.append("   ").append(Component.translatable("tree.mca_vie.path.link", pathIndex + 1, pathCount));
+            slots.append("   ").append(Component.translatable("tree.better_mca.path.link", pathIndex + 1, pathCount));
         }
         context.drawCenteredString(font, slots, cx, viewTop() + 16, 0xFFAAAAAA);
-        context.drawString(font, Component.translatable("tree.mca_vie.path.pick"),
+        context.drawString(font, Component.translatable("tree.better_mca.path.pick"),
                 viewLeft() + 6, viewBottom() - 12, 0xFF808080);
     }
 
     private Component pathSentence(TreeProtocol.Response response) {
         RelationInfo relation = response.relation();
         if (relation != null && "self".equals(relation.code())) {
-            return Component.translatable("tree.mca_vie.path.self");
+            return Component.translatable("tree.better_mca.path.self");
         }
         if (relation == null || "none".equals(relation.code()) || response.path().isEmpty()) {
-            return Component.translatable("tree.mca_vie.path.none", nameOf(pathB), nameOf(pathA));
+            return Component.translatable("tree.better_mca.path.none", nameOf(pathB), nameOf(pathA));
         }
         int gender = 0;
         for (FamilyPerson person : response.persons()) {
@@ -715,7 +715,7 @@ public class TreeScreen extends Screen {
                 gender = person.gender();
             }
         }
-        return Component.translatable("tree.mca_vie.path.relation", nameOf(pathB), TreeTexts.theRelation(relation, gender), nameOf(pathA));
+        return Component.translatable("tree.better_mca.path.relation", nameOf(pathB), TreeTexts.theRelation(relation, gender), nameOf(pathA));
     }
 
     private String nameOf(@Nullable UUID id) {
@@ -909,7 +909,7 @@ public class TreeScreen extends Screen {
         List<LineageRow> rows = new ArrayList<>(lineage.size());
         for (FamilyPerson person : lineage) {
             boolean dead = person.deceased() || person.deathDay() != null;
-            Component status = Component.translatable((dead ? "tree.mca_vie.dead." : "tree.mca_vie.alive.") + TreeTexts.g(person.gender()));
+            Component status = Component.translatable((dead ? "tree.better_mca.dead." : "tree.better_mca.alive.") + TreeTexts.g(person.gender()));
             int statusWidth = font.width(status);
             String name = TreeTexts.trim(font, TreeTexts.name(person), width - statusWidth - 10);
             Component years = TreeTexts.yearsLine(person, today);
@@ -928,11 +928,11 @@ public class TreeScreen extends Screen {
 
     private void renderLineage(GuiGraphics context, int mouseX, int mouseY) {
         Component header = lineageWaiting
-                ? Component.translatable("tree.mca_vie.loading")
-                : Component.translatable("tree.mca_vie.lineage.count", lineage.size());
+                ? Component.translatable("tree.better_mca.loading")
+                : Component.translatable("tree.better_mca.lineage.count", lineage.size());
         context.drawCenteredString(font, header, (int) viewCenterX(), viewTop() + 5, 0xFFAAAAAA);
         if (!lineageWaiting && lineage.isEmpty()) {
-            centeredMessage(context, Component.translatable("tree.mca_vie.no_result"));
+            centeredMessage(context, Component.translatable("tree.better_mca.no_result"));
             return;
         }
 
@@ -967,21 +967,21 @@ public class TreeScreen extends Screen {
 
     private void renderPanel(GuiGraphics context, int mouseX, int mouseY) {
         int x0 = 6;
-        context.drawString(font, Component.translatable("tree.mca_vie.generations"), x0, TOP + 3, 0xFFFFFFFF);
-        context.drawString(font, Component.translatable("tree.mca_vie.up"), x0, TOP + 17, 0xFFAAAAAA);
-        context.drawString(font, Component.translatable("tree.mca_vie.down"), x0, TOP + 34, 0xFFAAAAAA);
+        context.drawString(font, Component.translatable("tree.better_mca.generations"), x0, TOP + 3, 0xFFFFFFFF);
+        context.drawString(font, Component.translatable("tree.better_mca.up"), x0, TOP + 17, 0xFFAAAAAA);
+        context.drawString(font, Component.translatable("tree.better_mca.down"), x0, TOP + 34, 0xFFAAAAAA);
         int valueX = PANEL_WIDTH - 6 - 22;
         context.drawCenteredString(font, generationText(up), valueX, TOP + 17, 0xFFFFFFFF);
         context.drawCenteredString(font, generationText(down), valueX, TOP + 34, 0xFFFFFFFF);
-        context.drawString(font, Component.translatable("tree.mca_vie.search"), x0, TOP + 98, 0xFFFFFFFF);
+        context.drawString(font, Component.translatable("tree.better_mca.search"), x0, TOP + 98, 0xFFFFFFFF);
 
         int top = resultsTop();
         int bottom = height - 6;
         if (searchResults.isEmpty()) {
             if (searchWaiting) {
-                context.drawString(font, Component.translatable("tree.mca_vie.loading"), x0, top + 2, 0xFF808080);
+                context.drawString(font, Component.translatable("tree.better_mca.loading"), x0, top + 2, 0xFF808080);
             } else if (!searchText.isBlank() && searchDelay < 0) {
-                context.drawString(font, Component.translatable("tree.mca_vie.no_result"), x0, top + 2, 0xFF808080);
+                context.drawString(font, Component.translatable("tree.better_mca.no_result"), x0, top + 2, 0xFF808080);
             }
             return;
         }
@@ -1076,37 +1076,37 @@ public class TreeScreen extends Screen {
             boolean dead = person.deceased() || death != null;
             List<Long> lives = person.pastLives();
             if (birth != null) {
-                add(Component.translatable("tree.mca_vie.born." + g, TreeTexts.date(person.exactBirth(), birth)), 0xFFFFFFFF);
+                add(Component.translatable("tree.better_mca.born." + g, TreeTexts.date(person.exactBirth(), birth)), 0xFFFFFFFF);
             } else {
-                add(Component.translatable("tree.mca_vie.born_unknown"), 0xFF909090);
+                add(Component.translatable("tree.better_mca.born_unknown"), 0xFF909090);
             }
             for (int i = 0; i + 1 < lives.size(); i += 2) {
-                add(Component.translatable("tree.mca_vie.died." + g, TreeTexts.calendarDate(lives.get(i))), 0xFFC0C0C0);
-                add(Component.translatable("tree.mca_vie.resurrected." + g, TreeTexts.calendarDate(lives.get(i + 1))), 0xFFB48CFF);
+                add(Component.translatable("tree.better_mca.died." + g, TreeTexts.calendarDate(lives.get(i))), 0xFFC0C0C0);
+                add(Component.translatable("tree.better_mca.resurrected." + g, TreeTexts.calendarDate(lives.get(i + 1))), 0xFFB48CFF);
             }
             if (birth != null && !dead) {
-                add(Component.translatable("tree.mca_vie.details.age", TreeTexts.age(TreeTexts.liveAge(person.ageBirth(), birth, today))), 0xFFFFFFFF);
+                add(Component.translatable("tree.better_mca.details.age", TreeTexts.age(TreeTexts.liveAge(person.ageBirth(), birth, today))), 0xFFFFFFFF);
             }
             if (birth != null && person.ageBoost() > 0) {
-                add(Component.translatable("tree.mca_vie.details.golden_apple." + g), 0xFFE8C547);
+                add(Component.translatable("tree.better_mca.details.golden_apple." + g), 0xFFE8C547);
             }
             if (death != null) {
                 if (birth != null) {
-                    add(Component.translatable("tree.mca_vie.died_age." + g, TreeTexts.date(person.exactDeath(), death),
+                    add(Component.translatable("tree.better_mca.died_age." + g, TreeTexts.date(person.exactDeath(), death),
                             TreeTexts.age(person.exactDeath() != null ? TreeTexts.ageBetween(person.ageBirth(), birth, person.exactDeath())
                                     : LifeCycle.ageInYears(birth, death))), 0xFFC0C0C0);
                 } else {
-                    add(Component.translatable("tree.mca_vie.died." + g, TreeTexts.date(person.exactDeath(), death)), 0xFFC0C0C0);
+                    add(Component.translatable("tree.better_mca.died." + g, TreeTexts.date(person.exactDeath(), death)), 0xFFC0C0C0);
                 }
             } else if (dead) {
-                add(Component.translatable("tree.mca_vie.dead." + g), 0xFFC0C0C0);
+                add(Component.translatable("tree.better_mca.dead." + g), 0xFFC0C0C0);
             }
 
             List<UUID> spouses = person.spouses();
             int pastFrom = 0;
             if (!spouses.isEmpty() && spouses.get(0).equals(person.spouse())) {
                 FamilyPerson current = findPerson(spouses.get(0));
-                String key = "tree.mca_vie.details.spouse." + (current == null ? "m" : TreeTexts.g(current.gender()));
+                String key = "tree.better_mca.details.spouse." + (current == null ? "m" : TreeTexts.g(current.gender()));
                 add(Component.translatable(key, spouseName(spouses.get(0))), 0xFFFFFFFF);
                 pastFrom = 1;
             }
@@ -1116,28 +1116,28 @@ public class TreeScreen extends Screen {
                     names.add(spouseName(id));
                 }
                 String joined = TreeTexts.trim(font, String.join(", ", names), 200);
-                add(Component.translatable("tree.mca_vie.details.past_spouses", joined), 0xFFC0C0C0);
+                add(Component.translatable("tree.better_mca.details.past_spouses", joined), 0xFFC0C0C0);
             }
             if (!person.children().isEmpty()) {
-                add(Component.translatable("tree.mca_vie.details.children", person.children().size()), 0xFFFFFFFF);
+                add(Component.translatable("tree.better_mca.details.children", person.children().size()), 0xFFFFFFFF);
             }
             if (person.happiness() >= 0 && !dead) {
-                add(Component.translatable("tree.mca_vie.details.happiness", person.happiness()), 0xFFFFFFFF);
+                add(Component.translatable("tree.better_mca.details.happiness", person.happiness()), 0xFFFFFFFF);
             }
 
             if (view != View.TREE || !person.id().equals(root)) {
-                addAction(Component.translatable("tree.mca_vie.details.show_tree"), () -> showTree(person.id()));
+                addAction(Component.translatable("tree.better_mca.details.show_tree"), () -> showTree(person.id()));
             }
             if (!person.id().equals(viewer())) {
-                addAction(Component.translatable("tree.mca_vie.details.show_link"), () -> showPath(viewer(), person.id()));
+                addAction(Component.translatable("tree.better_mca.details.show_link"), () -> showPath(viewer(), person.id()));
             }
             PhoneScreen phone = phone();
             if (phone != null) {
                 boolean has = person.portrait() != null;
-                addAction(Component.translatable(has ? "tree.mca_vie.details.change_portrait" : "tree.mca_vie.details.set_portrait"),
+                addAction(Component.translatable(has ? "tree.better_mca.details.change_portrait" : "tree.better_mca.details.set_portrait"),
                         () -> minecraft.setScreen(new PortraitPickerScreen(TreeScreen.this, phone.state(), person.id(), TreeTexts.name(person))));
                 if (has) {
-                    addAction(Component.translatable("tree.mca_vie.details.remove_portrait"), () -> {
+                    addAction(Component.translatable("tree.better_mca.details.remove_portrait"), () -> {
                         PhoneClient.send(phone.number(), PhoneNetwork.OP_SET_PORTRAIT, buf -> {
                             buf.writeUUID(person.id());
                             buf.writeUUID(Util.NIL_UUID);

@@ -67,7 +67,7 @@ public abstract class GetVillageRequestMixin {
     private static void mcavie$zone(GetVillageResponse response, ServerPlayer player) {
         PlanZones.resolve(player, response.data().getInt("id")).filter(v -> v.getBuildings().isEmpty()).ifPresent(village -> {
             BoundingBox box = village.getBox();
-            response.data().putIntArray("mca_vie_zone", new int[]{box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()});
+            response.data().putIntArray("better_mca_zone", new int[]{box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()});
         });
     }
 }

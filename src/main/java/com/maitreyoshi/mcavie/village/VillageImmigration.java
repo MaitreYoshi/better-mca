@@ -119,7 +119,7 @@ public final class VillageImmigration {
 
         state.pendingFamilies--;
         state.lastArrivalDay = today;
-        VillageServer.notify(world, village, Component.translatable("msg.mca_vie.immigration.arrived", size, village.getName()).withStyle(ChatFormatting.GREEN));
+        VillageServer.notify(world, village, Component.translatable("msg.better_mca.immigration.arrived", size, village.getName()).withStyle(ChatFormatting.GREEN));
         return true;
     }
 

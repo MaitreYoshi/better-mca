@@ -61,7 +61,7 @@ public class JobScreen extends Screen {
     private static final int REFUSAL_FADE = 20;
 
     public JobScreen(Entity villager, @Nullable Screen parent) {
-        super(Component.translatable("job.mca_vie.screen_title", villager.getName()));
+        super(Component.translatable("job.better_mca.screen_title", villager.getName()));
         this.villager = villager;
         this.parent = parent;
         WorkClient.Info info = WorkClient.get(villager.getId());
@@ -93,26 +93,26 @@ public class JobScreen extends Screen {
         int detailWidth = panelWidth - LIST_WIDTH - PAD * 2;
         int y = top + panelHeight - BUTTON_HEIGHT - PAD;
         if (selected != current) {
-            Button hire = Button.builder(Component.translatable("job.mca_vie.hire", selected.getName()), b -> hire())
+            Button hire = Button.builder(Component.translatable("job.better_mca.hire", selected.getName()), b -> hire())
                     .bounds(detailLeft, y, detailWidth, BUTTON_HEIGHT).build();
             actions.add(addRenderableWidget(hire));
             return;
         }
         int third = (detailWidth - PAD) / 3;
         boolean craft = selected.isCraft();
-        Button show = Button.builder(Component.translatable("job.mca_vie.show"), b -> WorkClient.showWorkstation(villager.getUUID()))
+        Button show = Button.builder(Component.translatable("job.better_mca.show"), b -> WorkClient.showWorkstation(villager.getUUID()))
                 .bounds(detailLeft, y, third, BUTTON_HEIGHT)
-                .tooltip(Tooltip.create(Component.translatable("job.mca_vie.show.tooltip"))).build();
-        Button link = Button.builder(Component.translatable("job.mca_vie.choose_depot"), b -> {
+                .tooltip(Tooltip.create(Component.translatable("job.better_mca.show.tooltip"))).build();
+        Button link = Button.builder(Component.translatable("job.better_mca.choose_depot"), b -> {
             WorkClient.pickDepot(villager.getUUID());
             if (minecraft != null) {
                 minecraft.setScreen(null);
             }
         }).bounds(detailLeft + third + PAD / 2, y, third, BUTTON_HEIGHT)
-                .tooltip(Tooltip.create(Component.translatable("job.mca_vie.choose_depot.tooltip"))).build();
+                .tooltip(Tooltip.create(Component.translatable("job.better_mca.choose_depot.tooltip"))).build();
         show.active = craft;
         link.active = craft;
-        Button fire = Button.builder(Component.translatable("job.mca_vie.fire").withStyle(ChatFormatting.RED), b -> confirm(Job.NONE))
+        Button fire = Button.builder(Component.translatable("job.better_mca.fire").withStyle(ChatFormatting.RED), b -> confirm(Job.NONE))
                 .bounds(detailLeft + (third + PAD / 2) * 2, y, detailWidth - (third + PAD / 2) * 2, BUTTON_HEIGHT).build();
         actions.add(addRenderableWidget(show));
         actions.add(addRenderableWidget(link));
@@ -134,15 +134,15 @@ public class JobScreen extends Screen {
         }
         Job current = currentJob();
         Component message = target == Job.NONE
-                ? Component.translatable("job.mca_vie.confirm_fire", villager.getName(), current.getName())
-                : Component.translatable("job.mca_vie.confirm_change", villager.getName(), current.getName(), target.getName());
+                ? Component.translatable("job.better_mca.confirm_fire", villager.getName(), current.getName())
+                : Component.translatable("job.better_mca.confirm_change", villager.getName(), current.getName(), target.getName());
         minecraft.setScreen(new ConfirmScreen(yes -> {
             if (yes) {
                 apply(target);
             } else if (minecraft != null) {
                 minecraft.setScreen(this);
             }
-        }, Component.translatable("job.mca_vie.confirm_title"), message));
+        }, Component.translatable("job.better_mca.confirm_title"), message));
     }
 
     private void apply(Job job) {
@@ -236,7 +236,7 @@ public class JobScreen extends Screen {
         context.renderItem(iconOf(selected), x, y);
         context.drawString(font, selected.getName().copy().withStyle(ChatFormatting.BOLD), x + 20, y + 4, 0xFFFFFFFF);
         if (isCurrent) {
-            context.drawString(font, Component.translatable("job.mca_vie.current").withStyle(ChatFormatting.GOLD),
+            context.drawString(font, Component.translatable("job.better_mca.current").withStyle(ChatFormatting.GOLD),
                     x + 24 + font.width(selected.getName().copy().withStyle(ChatFormatting.BOLD)), y + 4, 0xFFFFFFFF);
         }
         y += 22;
@@ -252,7 +252,7 @@ public class JobScreen extends Screen {
         int contentTop = y;
 
         int textWidth = isCurrent ? w - 40 : w;
-        for (FormattedCharSequence line : font.split(Component.translatable("job.mca_vie.desc." + selected.id()), textWidth)) {
+        for (FormattedCharSequence line : font.split(Component.translatable("job.better_mca.desc." + selected.id()), textWidth)) {
             context.drawString(font, line, x, y, 0xFFD0D0D0);
             y += 10;
         }
@@ -260,14 +260,14 @@ public class JobScreen extends Screen {
 
         WorkstationBlock station = WorkBlocks.forJob(selected);
         Component place = station != null
-                ? Component.translatable("job.mca_vie.workstation_label", station.getName().copy().withStyle(ChatFormatting.WHITE))
-                : Component.translatable("job.mca_vie.no_workstation_needed");
+                ? Component.translatable("job.better_mca.workstation_label", station.getName().copy().withStyle(ChatFormatting.WHITE))
+                : Component.translatable("job.better_mca.no_workstation_needed");
         context.drawString(font, place.copy().withStyle(ChatFormatting.GRAY), x, y, 0xFFFFFFFF);
         y += 12;
-        y = renderItems(context, x, y, "job.mca_vie.consumes", consumes(selected));
-        y = renderItems(context, x, y, "job.mca_vie.produces", produces(selected));
+        y = renderItems(context, x, y, "job.better_mca.consumes", consumes(selected));
+        y = renderItems(context, x, y, "job.better_mca.produces", produces(selected));
         if (selected.isCraft()) {
-            context.drawString(font, Component.translatable("job.mca_vie.hours", WorkManager.START_HOUR, WorkManager.END_HOUR)
+            context.drawString(font, Component.translatable("job.better_mca.hours", WorkManager.START_HOUR, WorkManager.END_HOUR)
                     .withStyle(ChatFormatting.GRAY), x, y, 0xFFFFFFFF);
             y += 14;
         }
@@ -303,11 +303,11 @@ public class JobScreen extends Screen {
 
     private int renderProgress(GuiGraphics context, WorkClient.Info info, int x, int y, int w) {
         int level = Math.max(1, Math.min(5, info.level()));
-        Component levelName = Component.translatable("job.mca_vie.level." + level).withStyle(ChatFormatting.GOLD);
+        Component levelName = Component.translatable("job.better_mca.level." + level).withStyle(ChatFormatting.GOLD);
         int next = WorkManager.nextLevelExperience(level);
         int from = WorkManager.levelExperience(level);
-        Component xpText = next < 0 ? Component.translatable("job.mca_vie.max_level")
-                : Component.translatable("job.mca_vie.level_xp", info.experience() - from, next - from);
+        Component xpText = next < 0 ? Component.translatable("job.better_mca.max_level")
+                : Component.translatable("job.better_mca.level_xp", info.experience() - from, next - from);
         context.drawString(font, levelName, x, y, 0xFFFFFFFF);
         context.drawString(font, xpText.copy().withStyle(ChatFormatting.GRAY), x + w - font.width(xpText), y, 0xFFFFFFFF);
         y += 11;
@@ -315,9 +315,9 @@ public class JobScreen extends Screen {
         context.fill(x, y, x + w, y + 5, 0xFF2A2A2A);
         context.fill(x, y, x + (int) (w * progress), y + 5, 0xFF7FD34E);
         y += 10;
-        context.drawString(font, Component.translatable("job.mca_vie.status_label", WorkClient.statusText(info)), x, y, 0xFFFFFFFF);
+        context.drawString(font, Component.translatable("job.better_mca.status_label", WorkClient.statusText(info)), x, y, 0xFFFFFFFF);
         y += 11;
-        Component depot = Component.translatable(info.hasDepot() ? "job.mca_vie.has_depot" : "job.mca_vie.no_depot")
+        Component depot = Component.translatable(info.hasDepot() ? "job.better_mca.has_depot" : "job.better_mca.no_depot")
                 .withStyle(info.hasDepot() ? ChatFormatting.GREEN : ChatFormatting.GOLD);
         for (FormattedCharSequence line : font.split(depot, w)) {
             context.drawString(font, line, x, y, 0xFFFFFFFF);

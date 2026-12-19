@@ -18,7 +18,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
 public final class PhoneSettings {
-    private static final String FILE = "mca_vie_phone.properties";
+    private static final String FILE = "better_mca_phone.properties";
     public static final int KIND_MESSAGE = 0;
     public static final int KIND_REMINDER = 1;
     public static final int MODE_RING = 0;

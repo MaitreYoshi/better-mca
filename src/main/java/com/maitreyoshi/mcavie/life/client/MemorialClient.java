@@ -70,8 +70,8 @@ public final class MemorialClient {
         if (memorial.title() != null) {
             return Component.literal(memorial.title());
         }
-        return memorial.villageName().isEmpty() ? Component.translatable("block.mca_vie.war_memorial.inscription_short")
-                : Component.translatable("block.mca_vie.war_memorial.inscription", memorial.villageName());
+        return memorial.villageName().isEmpty() ? Component.translatable("block.better_mca.war_memorial.inscription_short")
+                : Component.translatable("block.better_mca.war_memorial.inscription", memorial.villageName());
     }
 
     private static final class Renderer extends SimpleBlockEntityRenderer<MemorialBlockEntity> {
@@ -190,7 +190,7 @@ public final class MemorialClient {
         private EditBox datesField;
 
         private EditScreen(BlockPos pos, String title, String dates) {
-            super(Component.translatable("gui.mca_vie.war_memorial.edit"));
+            super(Component.translatable("gui.better_mca.war_memorial.edit"));
             this.pos = pos;
             this.initialTitle = title;
             this.initialDates = dates;
@@ -203,11 +203,11 @@ public final class MemorialClient {
 
         @Override
         protected void init() {
-            titleField = new EditBox(font, width / 2 - 120, height / 2 - 36, 240, 20, Component.translatable("gui.mca_vie.war_memorial.inscription"));
+            titleField = new EditBox(font, width / 2 - 120, height / 2 - 36, 240, 20, Component.translatable("gui.better_mca.war_memorial.inscription"));
             titleField.setMaxLength(MemorialBlock.TITLE_MAX);
             titleField.setValue(initialTitle);
             addRenderableWidget(titleField);
-            datesField = new EditBox(font, width / 2 - 120, height / 2 + 4, 240, 20, Component.translatable("gui.mca_vie.war_memorial.dates"));
+            datesField = new EditBox(font, width / 2 - 120, height / 2 + 4, 240, 20, Component.translatable("gui.better_mca.war_memorial.dates"));
             datesField.setMaxLength(MemorialBlock.DATES_MAX);
             datesField.setValue(initialDates);
             addRenderableWidget(datesField);
@@ -229,8 +229,8 @@ public final class MemorialClient {
         public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
             super.render(context, mouseX, mouseY, delta);
             context.drawCenteredString(font, title, width / 2, height / 2 - 76, 0xFFFFFFFF);
-            context.drawString(font, Component.translatable("gui.mca_vie.war_memorial.inscription_hint"), width / 2 - 120, height / 2 - 48, 0xFFA0A0A0);
-            context.drawString(font, Component.translatable("gui.mca_vie.war_memorial.dates_hint"), width / 2 - 120, height / 2 - 8, 0xFFA0A0A0);
+            context.drawString(font, Component.translatable("gui.better_mca.war_memorial.inscription_hint"), width / 2 - 120, height / 2 - 48, 0xFFA0A0A0);
+            context.drawString(font, Component.translatable("gui.better_mca.war_memorial.dates_hint"), width / 2 - 120, height / 2 - 8, 0xFFA0A0A0);
         }
     }
 
@@ -271,7 +271,7 @@ public final class MemorialClient {
             context.drawCenteredString(font, title, width / 2, 14, 0xFFF2CC5A);
             List<MemorialRegistry.Fallen> all = memorial.fallen();
             if (all.isEmpty()) {
-                context.drawCenteredString(font, Component.translatable("gui.mca_vie.war_memorial.empty"), width / 2, height / 2, 0xFFA0A0A0);
+                context.drawCenteredString(font, Component.translatable("gui.better_mca.war_memorial.empty"), width / 2, height / 2, 0xFFA0A0A0);
             }
             int x = width / 2 - 150;
             int y = 40;
@@ -281,7 +281,7 @@ public final class MemorialClient {
                 context.drawString(font, Component.literal(name(details)).withStyle(ChatFormatting.WHITE), x, y, 0xFFFFFFFF);
                 Component killer = com.maitreyoshi.mcavie.compat.Nbt.parseText(entry.killer());
                 Component info = Component.literal(TombstoneClient.lives(details) + "  ")
-                        .append(Component.translatable("gui.mca_vie.war_memorial.killed_by", killer == null ? Component.literal("?") : killer));
+                        .append(Component.translatable("gui.better_mca.war_memorial.killed_by", killer == null ? Component.literal("?") : killer));
                 context.drawString(font, info, x + 8, y + 10, 0xFFA0A0A0);
                 y += ROW;
             }

@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class VillageState {
-    public static final String NBT_KEY = "mca_vie";
+    public static final String NBT_KEY = "better_mca";
     public static final long NONE = Long.MIN_VALUE;
     private static final int HISTORY_SIZE = 8;
     private static final int JOURNAL_SIZE = 40;

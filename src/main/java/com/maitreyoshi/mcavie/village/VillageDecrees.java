@@ -60,22 +60,22 @@ public final class VillageDecrees {
             return null;
         }
         if (!state.rank.isAtLeast(decree.rank)) {
-            return Component.translatable("gui.mca_vie.decree.need_rank", decree.rank.getName(), state.rank.getName());
+            return Component.translatable("gui.better_mca.decree.need_rank", decree.rank.getName(), state.rank.getName());
         }
         if (decree.kind == Decree.Kind.TOGGLE) {
             long first = weeklyCost(village, decree, null, 0);
-            return first > state.treasury ? Component.translatable("gui.mca_vie.decree.no_money", first) : null;
+            return first > state.treasury ? Component.translatable("gui.better_mca.decree.no_money", first) : null;
         }
         if (decree == Decree.SETTLERS_CALL && !VillageImmigration.hasRoom(village, state)) {
-            return Component.translatable("gui.mca_vie.decree.no_room");
+            return Component.translatable("gui.better_mca.decree.no_room");
         }
         Long last = state.lastLaunch.get(decree);
         if (last != null && last == period(decree, today)) {
-            return Component.translatable(decree.kind == Decree.Kind.SEASONAL ? "gui.mca_vie.decree.done_season" : "gui.mca_vie.decree.done_month");
+            return Component.translatable(decree.kind == Decree.Kind.SEASONAL ? "gui.better_mca.decree.done_season" : "gui.better_mca.decree.done_month");
         }
         long cost = launchCost(village, decree);
         if (cost > state.treasury) {
-            return Component.translatable("gui.mca_vie.decree.no_money", cost);
+            return Component.translatable("gui.better_mca.decree.no_money", cost);
         }
         return null;
     }
@@ -91,7 +91,7 @@ public final class VillageDecrees {
         ServerLevel world = player.serverLevel();
         VillageManager.get(world).getOrEmpty(villageId).ifPresent(village -> {
             if (!VillageRights.personalRank(village, player).isAtLeast(VillageRights.DECREES)) {
-                player.displayClientMessage(Component.translatable("msg.mca_vie.rights.denied", Component.translatable(VillageRights.DECREES.getTranslationKey())), true);
+                player.displayClientMessage(Component.translatable("msg.better_mca.rights.denied", Component.translatable(VillageRights.DECREES.getTranslationKey())), true);
                 return;
             }
             VillageState state = VillageState.of(village);
@@ -108,7 +108,7 @@ public final class VillageDecrees {
                     long first = weeklyCost(village, decree, world, today);
                     if (first > state.treasury) {
                         state.activeDecrees.remove(decree);
-                        player.displayClientMessage(Component.translatable("gui.mca_vie.decree.no_money", first).withStyle(ChatFormatting.RED), true);
+                        player.displayClientMessage(Component.translatable("gui.better_mca.decree.no_money", first).withStyle(ChatFormatting.RED), true);
                         return;
                     }
                     state.treasury -= first;
@@ -116,7 +116,7 @@ public final class VillageDecrees {
                     state.activeDecrees.add(decree);
                     state.paidWeek.put(decree, Math.floorDiv(today, 7));
                 }
-                VillageServer.notify(world, village, Component.translatable(on ? "msg.mca_vie.decree.on" : "msg.mca_vie.decree.off",
+                VillageServer.notify(world, village, Component.translatable(on ? "msg.better_mca.decree.on" : "msg.better_mca.decree.off",
                         village.getName(), decree.getName()).withStyle(ChatFormatting.GOLD));
                 village.markDirty();
                 return;
@@ -130,12 +130,12 @@ public final class VillageDecrees {
                             .filter(b -> state.isDecayed(village, b))
                             .findAny();
                     if (building.isEmpty()) {
-                        player.displayClientMessage(Component.translatable("msg.mca_vie.decree.no_decayed").withStyle(ChatFormatting.RED), true);
+                        player.displayClientMessage(Component.translatable("msg.better_mca.decree.no_decayed").withStyle(ChatFormatting.RED), true);
                         return;
                     }
                     cost = renovationCost(village, building.get());
                     if (cost > state.treasury) {
-                        player.displayClientMessage(Component.translatable("gui.mca_vie.decree.no_money", cost).withStyle(ChatFormatting.RED), true);
+                        player.displayClientMessage(Component.translatable("gui.better_mca.decree.no_money", cost).withStyle(ChatFormatting.RED), true);
                         return;
                     }
                     state.clearDecay(village, building.get());
@@ -143,7 +143,7 @@ public final class VillageDecrees {
                 case RECRUIT_GUARD -> {
                     cost = launchCost(village, decree);
                     if (!recruitGuard(village, world, state)) {
-                        player.displayClientMessage(Component.translatable("msg.mca_vie.decree.no_guard").withStyle(ChatFormatting.RED), true);
+                        player.displayClientMessage(Component.translatable("msg.better_mca.decree.no_guard").withStyle(ChatFormatting.RED), true);
                         return;
                     }
                 }
@@ -155,7 +155,7 @@ public final class VillageDecrees {
             }
             state.treasury -= cost;
             state.decreeSpending += cost;
-            VillageServer.notify(world, village, Component.translatable("msg.mca_vie.decree.launched",
+            VillageServer.notify(world, village, Component.translatable("msg.better_mca.decree.launched",
                     village.getName(), decree.getName(), cost).withStyle(ChatFormatting.GOLD));
             village.markDirty();
         });
@@ -214,7 +214,7 @@ public final class VillageDecrees {
             long cost = weeklyCost(village, decree, world, 7 * week + 6);
             if (cost > state.treasury || !state.rank.isAtLeast(decree.rank)) {
                 state.activeDecrees.remove(decree);
-                VillageServer.notify(world, village, Component.translatable("msg.mca_vie.decree.stopped", village.getName(), decree.getName()).withStyle(ChatFormatting.RED));
+                VillageServer.notify(world, village, Component.translatable("msg.better_mca.decree.stopped", village.getName(), decree.getName()).withStyle(ChatFormatting.RED));
                 continue;
             }
             state.treasury -= cost;
@@ -263,7 +263,7 @@ public final class VillageDecrees {
             long cost = VillageConfig.get().birthBonusCostPerBirth;
             if (cost > state.treasury || !state.rank.isAtLeast(Decree.BIRTH_BONUS.rank)) {
                 state.activeDecrees.remove(Decree.BIRTH_BONUS);
-                VillageServer.notify(world, village, Component.translatable("msg.mca_vie.decree.stopped", village.getName(), Decree.BIRTH_BONUS.getName()).withStyle(ChatFormatting.RED));
+                VillageServer.notify(world, village, Component.translatable("msg.better_mca.decree.stopped", village.getName(), Decree.BIRTH_BONUS.getName()).withStyle(ChatFormatting.RED));
             } else {
                 state.treasury -= cost;
                 state.decreeSpending += cost;

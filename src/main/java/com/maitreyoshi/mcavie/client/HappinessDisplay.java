@@ -63,13 +63,13 @@ public final class HappinessDisplay {
     }
 
     public static Component menuLine(Entry entry) {
-        MutableComponent text = Component.translatable("gui.mca_vie.happiness").withStyle(ChatFormatting.WHITE)
+        MutableComponent text = Component.translatable("gui.better_mca.happiness").withStyle(ChatFormatting.WHITE)
                 .append(Component.literal(" "))
                 .append(bar(entry.happiness()))
                 .append(Component.literal(" " + entry.happiness() + " %").withStyle(ChatFormatting.WHITE));
         if (entry.sick()) {
             text.append(Component.literal(" "))
-                    .append(Component.translatable("gui.mca_vie.sick").withStyle(ChatFormatting.RED));
+                    .append(Component.translatable("gui.better_mca.sick").withStyle(ChatFormatting.RED));
         }
         return text;
     }

@@ -46,7 +46,7 @@ public enum Job {
     }
 
     public Component getName() {
-        return Component.translatable("job.mca_vie." + id);
+        return Component.translatable("job.better_mca." + id);
     }
 
     public boolean isSelectable() {

@@ -12,6 +12,8 @@ public final class JobTasks {
     public static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super VillagerEntityMCA>>> createPackage() {
         return ImmutableList.of(
                 Pair.of(0, new DepositTask()),
+                Pair.of(0, new AttendClassTask()),
+                Pair.of(1, new TeachClassTask()),
                 Pair.of(1, new FarmerTask()),
                 Pair.of(1, new LumberjackTask()),
                 Pair.of(1, new FisherTask()),

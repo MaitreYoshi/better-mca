@@ -22,7 +22,7 @@ import java.util.UUID;
 
 public record TombstoneDetails(UUID person, String firstName, String lastName, @Nullable String job, @Nullable Long birth, long death, int tier,
                                List<Long> pastLives, @Nullable Long exactBirth, @Nullable Long exactDeath) {
-    public static final String KEY = "mca_vie:tombstone";
+    public static final String KEY = "better_mca:tombstone";
     public static final int LEGACY = -1;
     public static final int POOR = 0;
     public static final int MIDDLE = 1;
@@ -71,14 +71,14 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
         }
         WorkRegistry.Record record = WorkRegistry.get(world.getServer()).get(entity.getUUID());
         Job job = record == null ? Job.NONE : record.job;
-        String key = job == Job.RETIRED ? record.formerJob : job == Job.NONE ? null : "job.mca_vie." + job.id();
+        String key = job == Job.RETIRED ? record.formerJob : job == Job.NONE ? null : "job.better_mca." + job.id();
         int score;
-        if (key != null && key.startsWith("job.mca_vie.")) {
+        if (key != null && key.startsWith("job.better_mca.")) {
             score = record.level;
         } else {
             score = key != null || !villager.getProfessionName().equals("mca.none") ? 1 : 0;
         }
-        if (("job.mca_vie." + Job.DOCTOR.id()).equals(key) || ("job.mca_vie." + Job.TEACHER.id()).equals(key)) {
+        if (("job.better_mca." + Job.DOCTOR.id()).equals(key) || ("job.better_mca." + Job.TEACHER.id()).equals(key)) {
             score++;
         }
         score += villager.getResidency().getHomeVillage()
@@ -100,7 +100,7 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
             return former.isEmpty() ? null : former;
         }
         if (job != Job.NONE) {
-            return "job.mca_vie." + job.id();
+            return "job.better_mca." + job.id();
         }
         String profession = villager.getProfessionName();
         return profession.equals("mca.none") ? null : "entity.minecraft.villager." + profession;

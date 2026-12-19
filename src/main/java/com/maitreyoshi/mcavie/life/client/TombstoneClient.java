@@ -88,8 +88,8 @@ public final class TombstoneClient {
     }
 
     private static Component date(LocalDate date) {
-        return Component.translatable("block.mca_vie.tombstone.date", date.getDayOfMonth(),
-                Component.translatable("block.mca_vie.tombstone.month." + date.getMonthValue()), date.getYear() <= 0 ? date.getYear() - 1 : date.getYear());
+        return Component.translatable("block.better_mca.tombstone.date", date.getDayOfMonth(),
+                Component.translatable("block.better_mca.tombstone.month." + date.getMonthValue()), date.getYear() <= 0 ? date.getYear() - 1 : date.getYear());
     }
 
     static String lives(TombstoneDetails details) {
@@ -136,8 +136,8 @@ public final class TombstoneClient {
         if (details.job() != null) {
             lines.add(Component.translatable(details.job()));
         }
-        Component born = details.birth() == null ? null : Component.translatable("block.mca_vie.tombstone.born", calendarDate(details.exactBirth(), details.birth()));
-        Component died = Component.translatable("block.mca_vie.tombstone.died", calendarDate(details.exactDeath(), details.death()));
+        Component born = details.birth() == null ? null : Component.translatable("block.better_mca.tombstone.born", calendarDate(details.exactBirth(), details.birth()));
+        Component died = Component.translatable("block.better_mca.tombstone.died", calendarDate(details.exactDeath(), details.death()));
 
         float medallion = image == null ? 0 : Math.max(14, Math.min(36, Math.round(height * 0.4f)));
         float gap = image == null ? 0 : 3;
@@ -148,7 +148,7 @@ public final class TombstoneClient {
         } else if (born == null) {
             lines.add(died);
         } else {
-            Component both = Component.translatable("block.mca_vie.tombstone.dates", born, died);
+            Component both = Component.translatable("block.better_mca.tombstone.dates", born, died);
             float scale = Math.min(MAX_SCALE, available / ((lines.size() + 1) * 10));
             if (text.width(both) * scale <= width) {
                 lines.add(both);

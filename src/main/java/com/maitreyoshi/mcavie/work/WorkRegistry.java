@@ -18,7 +18,7 @@ import java.util.UUID;
 public class WorkRegistry extends SavedData {
     private static final String DATA_ID = "mca_surnames_work";
     public static final int DEFAULT_RADIUS = 24;
-    public static final String RETIRED_PREFIX = "mca_vie.retired:";
+    public static final String RETIRED_PREFIX = "better_mca.retired:";
 
     private final Map<UUID, Record> records = new HashMap<>();
 
@@ -60,7 +60,7 @@ public class WorkRegistry extends SavedData {
         Record record = records.get(uuid);
         String former = record == null ? null : record.formerJob;
         if (former == null) {
-            return deceased ? "" : "job.mca_vie." + Job.RETIRED.id();
+            return deceased ? "" : "job.better_mca." + Job.RETIRED.id();
         }
         return deceased ? former : RETIRED_PREFIX + former;
     }
@@ -103,6 +103,8 @@ public class WorkRegistry extends SavedData {
         public int level = 1;
         public int experience;
         public boolean apprenticeChosen;
+        public double schooling;
+        public long lessonDay = -1;
         @Nullable
         public String formerJob;
         @Nullable
@@ -147,6 +149,10 @@ public class WorkRegistry extends SavedData {
             nbt.putInt("level", level);
             nbt.putInt("experience", experience);
             nbt.putBoolean("apprenticeChosen", apprenticeChosen);
+            if (schooling > 0) {
+                nbt.putDouble("schooling", schooling);
+                nbt.putLong("lessonDay", lessonDay);
+            }
             if (formerJob != null) {
                 nbt.putString("formerJob", formerJob);
             }
@@ -198,6 +204,8 @@ public class WorkRegistry extends SavedData {
             record.level = Math.max(1, com.maitreyoshi.mcavie.util.Nbt.getInt(nbt, "level", 0));
             record.experience = com.maitreyoshi.mcavie.util.Nbt.getInt(nbt, "experience", 0);
             record.apprenticeChosen = com.maitreyoshi.mcavie.util.Nbt.getBoolean(nbt, "apprenticeChosen", false);
+            record.schooling = com.maitreyoshi.mcavie.util.Nbt.getDouble(nbt, "schooling", 0);
+            record.lessonDay = com.maitreyoshi.mcavie.util.Nbt.getLong(nbt, "lessonDay", -1);
             record.formerJob = nbt.contains("formerJob") ? com.maitreyoshi.mcavie.util.Nbt.getString(nbt, "formerJob", "") : null;
             record.employer = Nbt.hasUUID(nbt, "employer") ? Nbt.getUUID(nbt, "employer") : null;
             record.depotDimension = nbt.contains("depotDimension") ? ResourceLocation.tryParse(com.maitreyoshi.mcavie.util.Nbt.getString(nbt, "depotDimension", "")) : null;

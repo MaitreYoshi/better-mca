@@ -86,10 +86,10 @@ public final class PhoneAgenda {
     private static void notify(ServerPlayer player, AgendaEvent event, long day, long today) {
         LocalDate date = date(day);
         Component when = day == today
-                ? Component.translatable("msg.mca_vie.phone.agenda_today")
+                ? Component.translatable("msg.better_mca.phone.agenda_today")
                 : Component.literal(date.getDayOfMonth() + "/" + date.getMonthValue());
-        String key = event.yearly() ? "msg.mca_vie.phone.agenda_reminder_yearly" : "msg.mca_vie.phone.agenda_reminder";
+        String key = event.yearly() ? "msg.better_mca.phone.agenda_reminder_yearly" : "msg.better_mca.phone.agenda_reminder";
         player.sendSystemMessage(Component.translatable(key, when, Component.literal(event.title()).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GOLD));
-        player.displayClientMessage(Component.translatable("msg.mca_vie.phone.agenda_overlay", event.title()), true);
+        player.displayClientMessage(Component.translatable("msg.better_mca.phone.agenda_overlay", event.title()), true);
     }
 }

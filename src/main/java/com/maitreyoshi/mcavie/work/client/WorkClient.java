@@ -28,6 +28,8 @@ public final class WorkClient {
     }
 
     public static void register() {
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(() -> com.maitreyoshi.mcavie.work.block.WorkBlocks.SEAT,
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(WorkNetwork.JOB_INFO, (client, handler, buf, responseSender) -> {
             int entityId = buf.readVarInt();
             Info info = new Info(Job.byId(buf.readVarInt()), buf.readBoolean(), buf.readVarInt(), buf.readBoolean(), WorkStatus.byId(buf.readVarInt()), buf.readVarInt(), WorkGesture.byId(buf.readVarInt()));
@@ -53,14 +55,14 @@ public final class WorkClient {
     }
 
     public static Component menuLine(Info info) {
-        return Component.translatable("job.mca_vie.menu_line", jobLine(info)).withStyle(ChatFormatting.WHITE);
+        return Component.translatable("job.better_mca.menu_line", jobLine(info)).withStyle(ChatFormatting.WHITE);
     }
 
     public static MutableComponent jobLine(Info info) {
         MutableComponent text = info.job().getName().copy().withStyle(ChatFormatting.WHITE);
         if (info.job().isCraft()) {
             text.append(Component.literal(" (").withStyle(ChatFormatting.GRAY))
-                    .append(Component.translatable("job.mca_vie.level." + Math.max(1, Math.min(5, info.level()))).withStyle(ChatFormatting.GOLD))
+                    .append(Component.translatable("job.better_mca.level." + Math.max(1, Math.min(5, info.level()))).withStyle(ChatFormatting.GOLD))
                     .append(Component.literal(")").withStyle(ChatFormatting.GRAY))
                     .append(Component.literal(" — ").withStyle(ChatFormatting.GRAY))
                     .append(statusText(info));
@@ -74,7 +76,7 @@ public final class WorkClient {
             return info.status().getText().copy().withStyle(ChatFormatting.RED);
         }
         if (!info.working()) {
-            return Component.translatable("job.mca_vie.resting").withStyle(ChatFormatting.GRAY);
+            return Component.translatable("job.better_mca.resting").withStyle(ChatFormatting.GRAY);
         }
         return info.status().getText().copy().withStyle(info.status() == WorkStatus.NOTHING_TO_DO ? ChatFormatting.YELLOW : ChatFormatting.GREEN);
     }

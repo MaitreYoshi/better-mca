@@ -2,6 +2,7 @@ package com.maitreyoshi.mcavie.mixin.path;
 
 import com.maitreyoshi.mcavie.path.LadderPaths;
 import net.conczin.mca.entity.VillagerEntityMCA;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.pathfinder.Path;
@@ -21,6 +22,16 @@ public abstract class EntityNavigationMixin {
 
     @Shadow
     protected double speedModifier;
+
+    @Shadow
+    private BlockPos targetPos;
+
+    @Inject(method = "recomputePath", at = @At("HEAD"))
+    private void mcavie$keepDestination(CallbackInfo ci) {
+        if (mob instanceof VillagerEntityMCA && path != null && !path.isDone()) {
+            targetPos = path.getTarget();
+        }
+    }
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void mcavie$holdLadderColumn(CallbackInfo ci) {

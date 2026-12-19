@@ -31,9 +31,9 @@ import java.util.Set;
 @Mixin(value = Building.class, remap = false)
 public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingShape.Holder {
     @Unique
-    private static final String MCAVIE$KEY = "mca_vie_quality";
+    private static final String MCAVIE$KEY = "better_mca_quality";
     @Unique
-    private static final String MCAVIE$SHAPE = "mca_vie_shape";
+    private static final String MCAVIE$SHAPE = "better_mca_shape";
 
     @Shadow
     @Final
@@ -50,7 +50,7 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
     private int posX, posY, posZ;
 
     @Unique
-    private static final String MCAVIE$LAYER = "mca_vie_layer";
+    private static final String MCAVIE$LAYER = "better_mca_layer";
 
     @Unique
     private int[] mcavie$shape;
