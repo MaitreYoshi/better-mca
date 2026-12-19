@@ -2,6 +2,7 @@ package com.maitreyoshi.mcavie.work;
 
 import com.maitreyoshi.mcavie.aging.AgingConfig;
 import com.maitreyoshi.mcavie.phone.PhoneEmployees;
+import com.maitreyoshi.mcavie.village.School;
 import com.maitreyoshi.mcavie.village.VillageDecrees;
 import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.maitreyoshi.mcavie.life.Wellbeing;
@@ -56,7 +57,7 @@ public final class WorkManager {
     public static final int APPRENTICE_AGE = 14;
     private static final int ADULT_AGE = 18;
     private static final int[] LEVEL_THRESHOLDS = {0, 50, 150, 350, 700};
-    private static final String TOOL_KEY = "mca_vie_tool";
+    private static final String TOOL_KEY = "better_mca_tool";
 
     private static final Map<UUID, Boolean> WORKING = new ConcurrentHashMap<>();
     private static final Map<UUID, WorkStatus> STATUS = new ConcurrentHashMap<>();
@@ -178,6 +179,7 @@ public final class WorkManager {
         if (job.isCraft() && !hasWorkstation && (world.getTime() / 20 + villager.getId()) % 5 == 0) {
             hasWorkstation = linkNearestWorkstation(villager, world, getRecord(villager));
         }
+        boolean teaching = School.isTeaching(villager);
         boolean shouldWork = job.isCraft()
                 && hasWorkstation
                 && (AgeState.byCurrentAge(villager.getBreedingAge()) == AgeState.ADULT || age >= APPRENTICE_AGE)
@@ -189,7 +191,7 @@ public final class WorkManager {
                 && villager.getVillagerBrain().getCurrentJob() == Chore.NONE
                 && villager.getVillagerBrain().getMoveState() == MoveState.MOVE
                 && !villager.getVillagerBrain().isPanicking()
-                && !DepositTask.isBlocked(world, villager);
+                && (!DepositTask.isBlocked(world, villager) || teaching);
 
         if (!shouldWork && job.isCraft()) {
             setStatus(villager, !hasWorkstation ? WorkStatus.NO_WORKSTATION
@@ -302,11 +304,11 @@ public final class WorkManager {
         }
         int age = ageInYears(villager, world);
         if (age >= AgingConfig.get().retirementAge) {
-            return "job.mca_vie.refused_old";
+            return "job.better_mca.refused_old";
         }
         boolean adult = AgeState.byCurrentAge(villager.getBreedingAge()) == AgeState.ADULT;
         if (age >= 0 ? age < APPRENTICE_AGE : !adult) {
-            return "job.mca_vie.refused_young";
+            return "job.better_mca.refused_young";
         }
         return null;
     }
@@ -322,7 +324,7 @@ public final class WorkManager {
         if (age >= AgingConfig.get().retirementAge) {
             if (job != Job.RETIRED) {
                 String profession = villager.getProfessionName();
-                String former = job != Job.NONE ? "job.mca_vie." + job.id()
+                String former = job != Job.NONE ? "job.better_mca." + job.id()
                         : profession.equals("mca.none") ? null : "entity.minecraft.villager." + profession;
                 if (villager.isGuard() || isSyncedProfession(villager, job)) {
                     villager.setProfession(VillagerProfession.NONE);
@@ -341,8 +343,8 @@ public final class WorkManager {
             record = registry.getOrCreate(villager.getUuid());
             record.apprenticeChosen = true;
             record.job = chooseApprenticeship(villager, world);
-            record.level = 1;
-            record.experience = 0;
+            record.experience = School.startExperience(record);
+            record.level = levelFor(record.experience);
             record.center = villager.getBlockPos();
             registry.markDirty();
             WorkNetwork.sendJobInfo(villager);
@@ -386,7 +388,7 @@ public final class WorkManager {
     }
 
     public static void keepWorking(VillagerEntityMCA villager) {
-        if (isWorking(villager) && !isInDanger(villager)) {
+        if ((isWorking(villager) || School.attendance(villager) != null) && !isInDanger(villager)) {
             villager.getBrain().getFirstPossibleNonCoreActivity().ifPresent(activity -> {
                 if (!activity.equals(ActivityMCA.CHORE.get())) {
                     villager.getBrain().doExclusively(ActivityMCA.CHORE.get());
@@ -476,8 +478,8 @@ public final class WorkManager {
         WorkRegistry.Record record = getRecord(villager);
         Job previous = record.job;
         if (record.job != job) {
-            record.level = 1;
-            record.experience = 0;
+            record.experience = job.isCraft() ? School.startExperience(record) : 0;
+            record.level = levelFor(record.experience);
         }
         record.job = job;
         if (previous != job) {
@@ -526,6 +528,7 @@ public final class WorkManager {
         WORKING.remove(uuid);
         STATUS.remove(uuid);
         GESTURE.remove(uuid);
+        School.forget(uuid);
         DepositTask.forget(uuid);
         RepairErrands.forget(uuid);
     }
@@ -536,10 +539,12 @@ public final class WorkManager {
                 forget(entity.getUuid());
             }
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(School::standAll);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             WORKING.clear();
             STATUS.clear();
             GESTURE.clear();
+            School.clear();
             cachedRecord = null;
             cachedUuid = null;
             DepositTask.clear();

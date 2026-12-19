@@ -20,7 +20,7 @@ final class FabricTimeSpeedRule implements TimeSpeedRule {
     @Override
     public void register(TimeSpeed defaultValue, BiConsumer<MinecraftServer, TimeSpeed> onChanged) {
         key = GameRuleRegistry.register(NAME,
-                new CustomGameRuleCategory(MCAVie.id("calendar"), Text.translatable("gamerule.category.mca_vie")),
+                new CustomGameRuleCategory(MCAVie.id("calendar"), Text.translatable("gamerule.category.better_mca")),
                 GameRuleFactory.createEnumRule(defaultValue, (server, rule) -> onChanged.accept(server, rule.get())));
     }
 

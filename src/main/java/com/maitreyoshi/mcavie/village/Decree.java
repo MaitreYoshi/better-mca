@@ -41,10 +41,10 @@ public enum Decree {
     }
 
     public MutableText getName() {
-        return Text.translatable("decree.mca_vie." + id());
+        return Text.translatable("decree.better_mca." + id());
     }
 
     public MutableText getDescription() {
-        return Text.translatable("decree.mca_vie." + id() + ".description");
+        return Text.translatable("decree.better_mca." + id() + ".description");
     }
 }

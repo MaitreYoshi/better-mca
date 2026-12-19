@@ -238,7 +238,7 @@ public final class History {
                 return;
             }
             village.markDirty();
-            Text text = Text.translatable("msg.mca_vie.history.summary", village.getName(), years, c.births, c.marriages, c.deaths)
+            Text text = Text.translatable("msg.better_mca.history.summary", village.getName(), years, c.births, c.marriages, c.deaths)
                     .formatted(Formatting.GOLD);
             world.getServer().getPlayerManager().getPlayerList().forEach(player -> player.sendMessage(text, false));
             MCAVie.LOGGER.info("Histoire de {} : {} naissances, {} mariages, {} décès", village.getName(), c.births, c.marriages, c.deaths);

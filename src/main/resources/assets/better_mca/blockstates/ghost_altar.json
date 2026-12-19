@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "better_mca:block/ghost_altar"
+    },
+    "facing=east": {
+      "model": "better_mca:block/ghost_altar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "better_mca:block/ghost_altar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "better_mca:block/ghost_altar",
+      "y": 270
+    }
+  }
+}

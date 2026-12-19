@@ -25,7 +25,7 @@ public class PortraitPickerScreen extends Screen {
     private double scroll;
 
     public PortraitPickerScreen(TreeScreen parent, PhoneClient.State state, UUID person, String name) {
-        super(Text.translatable("gui.mca_vie.portrait.title", name));
+        super(Text.translatable("gui.better_mca.portrait.title", name));
         this.parent = parent;
         this.number = state.number();
         this.gallery = state.gallery();
@@ -83,9 +83,9 @@ public class PortraitPickerScreen extends Screen {
         renderBackground(context);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 10, 0xFFFFFF);
         if (gallery.isEmpty()) {
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.phone.no_photos"), width / 2, height / 2 - 4, 0xA0A0A0);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.phone.no_photos"), width / 2, height / 2 - 4, 0xA0A0A0);
         } else {
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.portrait.hint"), width / 2, 20, 0xA0A0A0);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.portrait.hint"), width / 2, 20, 0xA0A0A0);
         }
         int columns = columns();
         int left = left();

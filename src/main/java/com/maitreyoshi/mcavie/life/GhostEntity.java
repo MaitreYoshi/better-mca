@@ -162,7 +162,7 @@ public class GhostEntity extends PathAwareEntity {
         if (age % 20 == 0 && reply == null) {
             PlayerEntity near = server.getClosestPlayer(this, 5);
             if (near != null && !near.isSpectator() && greeted.add(near.getUuid())) {
-                say(server, "mca_vie.ghost.player." + random.nextInt(PLAYER_LINES));
+                say(server, "better_mca.ghost.player." + random.nextInt(PLAYER_LINES));
                 talkCooldown = Math.max(talkCooldown, 300);
                 return;
             }
@@ -199,12 +199,12 @@ public class GhostEntity extends PathAwareEntity {
     private Text name() {
         String json = look().getString("CustomName");
         Text name = json.isEmpty() ? null : Text.Serializer.fromJson(json);
-        return name == null ? Text.translatable("entity.mca_vie.ghost") : name;
+        return name == null ? Text.translatable("entity.better_mca.ghost") : name;
     }
 
     private void say(ServerWorld world, String key) {
         Text line = Text.empty().append(Text.literal("   ").styled(st -> st.withInsertion(com.maitreyoshi.mcavie.social.SocialConversation.HEAD_MARKER + getId() + ":" + getUuid())))
-                .append(Text.translatable("mca_vie.ghost.line", name(), Text.translatable(key)).formatted(Formatting.GRAY, Formatting.ITALIC));
+                .append(Text.translatable("better_mca.ghost.line", name(), Text.translatable(key)).formatted(Formatting.GRAY, Formatting.ITALIC));
         world.getPlayers(p -> p.squaredDistanceTo(this) < 16 * 16).forEach(p -> p.sendMessage(line));
         world.playSound(null, getX(), getEyeY(), getZ(), WHISPERS[random.nextInt(WHISPERS.length)], SoundCategory.NEUTRAL, 0.3f, 0.5f);
     }
@@ -219,17 +219,17 @@ public class GhostEntity extends PathAwareEntity {
         if (other == null) {
             BlockPos spot = place >= 0 && anchors != null ? anchors[place] : null;
             if (spot != null && spot.getSquaredDistance(getPos()) < 14 * 14 && random.nextBoolean()) {
-                say(world, "mca_vie.ghost.place." + PLACES[place] + "." + random.nextInt(PLACE_LINES));
+                say(world, "better_mca.ghost.place." + PLACES[place] + "." + random.nextInt(PLACE_LINES));
                 return;
             }
-            say(world, "mca_vie.ghost.alone." + random.nextInt(ALONE));
+            say(world, "better_mca.ghost.alone." + random.nextInt(ALONE));
             return;
         }
         int n = random.nextInt(TALKS);
-        say(world, "mca_vie.ghost.talk." + n + ".a");
+        say(world, "better_mca.ghost.talk." + n + ".a");
         getLookControl().lookAt(other);
         other.getLookControl().lookAt(this);
-        other.reply = "mca_vie.ghost.talk." + n + ".b";
+        other.reply = "better_mca.ghost.talk." + n + ".b";
         other.replyAt = other.age + 50 + random.nextInt(30);
         other.talkCooldown = Math.max(other.talkCooldown, 400);
     }
@@ -330,10 +330,10 @@ public class GhostEntity extends PathAwareEntity {
             villager.getLookControl().lookAt(this);
             if (family(server).contains(villager.getUuid())) {
                 com.maitreyoshi.mcavie.social.SocialConversation.remark(server, villager,
-                        Text.translatable("chat.mca_vie.ghost_seen.family." + random.nextInt(FAMILY_LINES), name()));
+                        Text.translatable("chat.better_mca.ghost_seen.family." + random.nextInt(FAMILY_LINES), name()));
             } else {
                 com.maitreyoshi.mcavie.social.SocialConversation.remark(server, villager,
-                        Text.translatable("chat.mca_vie.ghost_seen.fear." + random.nextInt(FEAR_LINES), name()));
+                        Text.translatable("chat.better_mca.ghost_seen.fear." + random.nextInt(FEAR_LINES), name()));
                 Vec3d away = net.minecraft.entity.ai.NoPenaltyTargeting.findFrom(villager, 12, 5, getPos());
                 if (away != null) {
                     villager.getBrain().remember(net.minecraft.entity.ai.brain.MemoryModuleType.WALK_TARGET,

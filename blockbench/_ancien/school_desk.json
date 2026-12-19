@@ -5,19 +5,19 @@
     16
   ],
   "textures": {
-    "particle": "mca_vie:block/workstation/school_desk_wood",
-    "wood": "mca_vie:block/workstation/school_desk_wood",
-    "dark": "mca_vie:block/workstation/school_desk_dark",
-    "board": "mca_vie:block/workstation/school_desk_board",
-    "book_a": "mca_vie:block/workstation/school_desk_book_a",
-    "book_b": "mca_vie:block/workstation/school_desk_book_b",
-    "paper": "mca_vie:block/workstation/school_desk_paper",
-    "ink": "mca_vie:block/workstation/school_desk_ink",
-    "feather": "mca_vie:block/workstation/school_desk_feather",
-    "apple": "mca_vie:block/workstation/school_desk_apple",
-    "globe": "mca_vie:block/workstation/school_desk_globe",
-    "metal": "mca_vie:block/workstation/school_desk_metal",
-    "ruler": "mca_vie:block/workstation/school_desk_ruler"
+    "particle": "better_mca:block/workstation/school_desk_wood",
+    "wood": "better_mca:block/workstation/school_desk_wood",
+    "dark": "better_mca:block/workstation/school_desk_dark",
+    "board": "better_mca:block/workstation/school_desk_board",
+    "book_a": "better_mca:block/workstation/school_desk_book_a",
+    "book_b": "better_mca:block/workstation/school_desk_book_b",
+    "paper": "better_mca:block/workstation/school_desk_paper",
+    "ink": "better_mca:block/workstation/school_desk_ink",
+    "feather": "better_mca:block/workstation/school_desk_feather",
+    "apple": "better_mca:block/workstation/school_desk_apple",
+    "globe": "better_mca:block/workstation/school_desk_globe",
+    "metal": "better_mca:block/workstation/school_desk_metal",
+    "ruler": "better_mca:block/workstation/school_desk_ruler"
   },
   "elements": [
     {

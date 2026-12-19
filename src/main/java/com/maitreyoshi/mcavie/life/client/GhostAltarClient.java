@@ -105,7 +105,7 @@ public final class GhostAltarClient {
         private double scroll;
 
         private ChooseScreen(BlockPos pos, boolean house, @Nullable UUID current, List<Entry> entries) {
-            super(Text.translatable("gui.mca_vie.ghost_altar.title"));
+            super(Text.translatable("gui.better_mca.ghost_altar.title"));
             this.pos = pos;
             this.house = house;
             this.current = current;
@@ -121,7 +121,7 @@ public final class GhostAltarClient {
         protected void init() {
             int y = height - BOTTOM + 7;
             if (current != null) {
-                addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.ghost_altar.clear"), b -> send(null))
+                addDrawableChild(ButtonWidget.builder(Text.translatable("gui.better_mca.ghost_altar.clear"), b -> send(null))
                         .dimensions(width / 2 - 104, y, 100, 20).build());
                 addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, b -> close()).dimensions(width / 2 + 4, y, 100, 20).build());
             } else {
@@ -156,7 +156,7 @@ public final class GhostAltarClient {
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
             renderBackground(context);
             context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 10, 0xFFFFFF);
-            Text hint = Text.translatable(!house ? "gui.mca_vie.ghost_altar.no_house" : entries.isEmpty() ? "gui.mca_vie.ghost_altar.empty" : "gui.mca_vie.ghost_altar.hint");
+            Text hint = Text.translatable(!house ? "gui.better_mca.ghost_altar.no_house" : entries.isEmpty() ? "gui.better_mca.ghost_altar.empty" : "gui.better_mca.ghost_altar.hint");
             context.drawCenteredTextWithShadow(textRenderer, hint, width / 2, 21, 0xA0A0A0);
             int hovered = indexAt(mouseX, mouseY);
             context.enableScissor(0, TOP, width, height - BOTTOM);
@@ -173,7 +173,7 @@ public final class GhostAltarClient {
                 int color = selected ? 0xB0E0FF : entry.look() ? 0xFFFFFF : 0x808080;
                 context.drawTextWithShadow(textRenderer, entry.name(), left() + 4, y + 3, color);
                 if (!entry.look()) {
-                    Text tag = Text.translatable("gui.mca_vie.ghost_altar.no_look");
+                    Text tag = Text.translatable("gui.better_mca.ghost_altar.no_look");
                     context.drawTextWithShadow(textRenderer, tag, left() + ROW_W - 4 - textRenderer.getWidth(tag), y + 3, 0x808080);
                 }
             }

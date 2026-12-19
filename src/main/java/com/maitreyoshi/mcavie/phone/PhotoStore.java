@@ -30,7 +30,7 @@ public final class PhotoStore {
     }
 
     private static Path file(MinecraftServer server, UUID id, String extension) {
-        return server.getSavePath(WorldSavePath.ROOT).resolve("mca_vie_photos").resolve(id + extension);
+        return server.getSavePath(WorldSavePath.ROOT).resolve("better_mca_photos").resolve(id + extension);
     }
 
     public static boolean validThumbnail(byte[] data) {

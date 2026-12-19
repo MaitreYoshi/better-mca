@@ -8,11 +8,11 @@ architectury {
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/mca_vie.accesswidener")
+    accessWidenerPath = file("src/main/resources/better_mca.accesswidener")
 
     forge {
         convertAccessWideners = true
-        mixinConfig "mca_vie.mixins.json", "mca_vie.tree.mixins.json", "mca_vie.treeclient.mixins.json"
+        mixinConfig "better_mca.mixins.json", "better_mca.tree.mixins.json", "better_mca.treeclient.mixins.json"
     }
 
     runs {
@@ -71,7 +71,6 @@ remapJar {
     archiveClassifier = 'unrelocated'
 }
 
-// Le jar MCA publi√© (universal, Forgix) place ses classes Forge sous forge.net.mca.
 tasks.register('relocatedJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
     dependsOn remapJar
     from(zipTree(remapJar.archiveFile))
@@ -79,11 +78,10 @@ tasks.register('relocatedJar', com.github.jengelman.gradle.plugins.shadow.tasks.
     relocate 'net.conczin.mca', 'forge.net.conczin.mca'
     archiveClassifier = ''
     manifest {
-        attributes 'MixinConfigs': 'mca_vie.mixins.json,mca_vie.tree.mixins.json,mca_vie.treeclient.mixins.json'
+        attributes 'MixinConfigs': 'better_mca.mixins.json,better_mca.tree.mixins.json,better_mca.treeclient.mixins.json'
     }
 }
 
-// La relocalisation de Shadow ne touche pas les descripteurs Ècrits dans les annotations de mixins.
 relocatedJar.configure {
     doLast {
         def jar = archiveFile.get().asFile

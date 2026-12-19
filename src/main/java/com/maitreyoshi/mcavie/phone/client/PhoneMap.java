@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class PhoneMap {
-    public static final Identifier TEXTURE = new Identifier("mca_vie", "phone_map");
+    public static final Identifier TEXTURE = new Identifier("better_mca", "phone_map");
     private static final int MAX_RADIUS = 12;
     private static final int NEW_PER_FRAME = 24;
     private static final int REFRESH_PER_FRAME = 4;

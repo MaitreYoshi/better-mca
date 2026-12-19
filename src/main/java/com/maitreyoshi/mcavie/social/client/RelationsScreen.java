@@ -44,7 +44,7 @@ public class RelationsScreen extends Screen {
     }
 
     public RelationsScreen(UUID villager, Text name, @Nullable Screen parent) {
-        super(Text.translatable("gui.mca_vie.relations.title", name));
+        super(Text.translatable("gui.better_mca.relations.title", name));
         this.villager = villager;
         this.villagerName = name;
         this.previousScreen = parent instanceof RelationsScreen relations ? relations : null;
@@ -133,16 +133,16 @@ public class RelationsScreen extends Screen {
                 RelationsClient.request(villager);
                 requestedAt = System.currentTimeMillis();
             }
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.relations.loading"), width / 2, TOP + 10, 0xAAAAAA);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.relations.loading"), width / 2, TOP + 10, 0xAAAAAA);
             return;
         }
         if (relations.entries().isEmpty()) {
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.relations.empty", villagerName), width / 2, TOP + 10, 0xAAAAAA);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.relations.empty", villagerName), width / 2, TOP + 10, 0xAAAAAA);
             return;
         }
         int pages = pages(relations);
         if (pages > 1) {
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.relations.page", page + 1, pages), width / 2, height - 40, 0xAAAAAA);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.relations.page", page + 1, pages), width / 2, height - 40, 0xAAAAAA);
         }
 
         int left = width / 2 - HALF_WIDTH;
@@ -151,7 +151,7 @@ public class RelationsScreen extends Screen {
             Row row = rows.get(i);
             int y = TOP + i * ROW;
             if (row.entry() == null) {
-                context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.relations.grudges").formatted(Formatting.DARK_RED, Formatting.BOLD), left, y + 3, 0xFFFFFF);
+                context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.relations.grudges").formatted(Formatting.DARK_RED, Formatting.BOLD), left, y + 3, 0xFFFFFF);
                 continue;
             }
             Entry entry = row.entry();
@@ -185,7 +185,7 @@ public class RelationsScreen extends Screen {
     }
 
     private static MutableText tag(Entry entry) {
-        String key = "gui.mca_vie.relations.tag." + entry.tag();
+        String key = "gui.better_mca.relations.tag." + entry.tag();
         return Text.translatable(entry.female() ? key + ".female" : key);
     }
 
@@ -206,14 +206,14 @@ public class RelationsScreen extends Screen {
     private List<Text> tooltip(Entry entry, long today) {
         List<Text> lines = new ArrayList<>();
         lines.add(Text.literal(entry.name()).formatted(Formatting.WHITE));
-        lines.add(Text.translatable(entry.score() >= 0 ? "gui.mca_vie.relations.affinity" : "gui.mca_vie.relations.grudge", Math.abs(entry.score()))
+        lines.add(Text.translatable(entry.score() >= 0 ? "gui.better_mca.relations.affinity" : "gui.better_mca.relations.grudge", Math.abs(entry.score()))
                 .formatted(entry.score() >= 0 ? Formatting.RED : Formatting.DARK_GRAY));
         long days = today - entry.lastSeen();
-        lines.add((days <= 0 ? Text.translatable("gui.mca_vie.relations.seen_today")
-                : days == 1 ? Text.translatable("gui.mca_vie.relations.seen_yesterday")
-                : Text.translatable("gui.mca_vie.relations.seen_days", days)).formatted(Formatting.GRAY));
+        lines.add((days <= 0 ? Text.translatable("gui.better_mca.relations.seen_today")
+                : days == 1 ? Text.translatable("gui.better_mca.relations.seen_yesterday")
+                : Text.translatable("gui.better_mca.relations.seen_days", days)).formatted(Formatting.GRAY));
         if (entry.openable()) {
-            lines.add(Text.translatable("gui.mca_vie.relations.click").formatted(Formatting.YELLOW));
+            lines.add(Text.translatable("gui.better_mca.relations.click").formatted(Formatting.YELLOW));
         }
         return lines;
     }

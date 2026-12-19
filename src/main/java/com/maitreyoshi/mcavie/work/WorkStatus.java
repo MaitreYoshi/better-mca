@@ -22,7 +22,7 @@ public enum WorkStatus {
     }
 
     public Text getText() {
-        return Text.translatable("job.mca_vie.status." + id);
+        return Text.translatable("job.better_mca.status." + id);
     }
 
     public static WorkStatus byId(int ordinal) {

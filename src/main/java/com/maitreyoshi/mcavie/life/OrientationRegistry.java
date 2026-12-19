@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class OrientationRegistry extends PersistentState {
-    private static final String DATA_ID = "mca_vie_orientation";
+    private static final String DATA_ID = "better_mca_orientation";
     private static final int OBSERVED = 0x10;
 
     private final Map<UUID, Integer> entries = new HashMap<>();

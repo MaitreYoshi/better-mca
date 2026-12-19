@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = Village.class, remap = false)
 public abstract class VillageMixin implements VillageState.Holder {
     @Unique
-    private static final String MCAVIE$ZONE = "mca_vie_zone";
+    private static final String MCAVIE$ZONE = "better_mca_zone";
 
     @Unique
     private final VillageState mcavie$state = new VillageState();

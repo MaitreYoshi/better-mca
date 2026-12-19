@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CalendarState extends PersistentState {
-    private static final String DATA_ID = "mca_vie_calendar";
+    private static final String DATA_ID = "better_mca_calendar";
 
     private final List<WorldCalendar.Segment> segments = new ArrayList<>();
 

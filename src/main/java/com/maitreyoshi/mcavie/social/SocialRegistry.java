@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public class SocialRegistry extends PersistentState {
-    private static final String DATA_ID = "mca_vie_social";
+    private static final String DATA_ID = "better_mca_social";
 
     private final Map<UUID, Map<UUID, Link>> links = new HashMap<>();
     private final Map<UUID, Long> lastTalk = new HashMap<>();

@@ -127,8 +127,8 @@ public class GhostAltarBlock extends BlockWithEntity {
             Ghosts.open((ServerPlayerEntity) player, altar);
         } else {
             UUID person = altar.person();
-            Text message = person == null ? Text.translatable("block.mca_vie.ghost_altar.empty")
-                    : Text.translatable("block.mca_vie.ghost_altar.person", FamilyTree.get(((ServerPlayerEntity) player).getServerWorld())
+            Text message = person == null ? Text.translatable("block.better_mca.ghost_altar.empty")
+                    : Text.translatable("block.better_mca.ghost_altar.person", FamilyTree.get(((ServerPlayerEntity) player).getServerWorld())
                     .getOrEmpty(person).map(n -> n.getName()).orElse("?"));
             player.sendMessage(message, true);
         }

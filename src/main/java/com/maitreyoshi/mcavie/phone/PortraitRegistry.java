@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public class PortraitRegistry extends PersistentState {
-    private static final String DATA_ID = "mca_vie_portraits";
+    private static final String DATA_ID = "better_mca_portraits";
 
     private final Map<UUID, UUID> portraits = new HashMap<>();
     private final Set<UUID> images = new HashSet<>();

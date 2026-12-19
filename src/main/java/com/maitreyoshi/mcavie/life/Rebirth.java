@@ -75,9 +75,9 @@ public final class Rebirth {
     public static final Identifier CHOOSE = MCAVie.id("rebirth_choose");
     public static final Identifier WAKE = MCAVie.id("rebirth_wake");
 
-    public static final String TAG = "mca_vie.rebirth";
+    public static final String TAG = "better_mca.rebirth";
 
-    public static final GameRules.Key<GameRules.BooleanRule> RULE = GameRules.register("mcaVieGenerationMode",
+    public static final GameRules.Key<GameRules.BooleanRule> RULE = GameRules.register("betterMcaGenerationMode",
             GameRules.Category.PLAYER, com.maitreyoshi.mcavie.mixin.BooleanRuleInvoker.mcavie$create(false));
 
     private static final int MAX_CANDIDATES = 5;
@@ -91,7 +91,7 @@ public final class Rebirth {
     private record Candidate(VillagerEntityMCA villager, int generation, Long birth) {
     }
 
-    private static final ChunkTicketType<ChunkPos> TICKET = ChunkTicketType.create("mca_vie_rebirth", Comparator.comparingLong(ChunkPos::toLong), 300);
+    private static final ChunkTicketType<ChunkPos> TICKET = ChunkTicketType.create("better_mca_rebirth", Comparator.comparingLong(ChunkPos::toLong), 300);
     private static final int SEARCH_TICKS = 100;
     private static final int VILLAGE_CHUNK_RADIUS = 8;
     private static final int MAX_PRELOAD = 24;
@@ -527,7 +527,7 @@ public final class Rebirth {
         if (taken.contains(choice)) {
             UUID replacement = candidates(player, player.getBlockPos()).stream()
                     .map(c -> c.villager().getUuid()).filter(id -> !taken.contains(id)).findFirst().orElse(null);
-            player.sendMessage(Text.translatable("msg.mca_vie.rebirth.taken").formatted(Formatting.RED), false);
+            player.sendMessage(Text.translatable("msg.better_mca.rebirth.taken").formatted(Formatting.RED), false);
             if (replacement == null) {
                 return;
             }
@@ -598,7 +598,7 @@ public final class Rebirth {
     private static void rebirthNow(ServerPlayerEntity player, @Nullable VillagerEntityMCA villager) {
         FamilyTree tree = FamilyTree.get(player.getServer().getOverworld());
         if (villager == null || !eligible(player, tree, villager, Set.of(), true)) {
-            player.sendMessage(Text.translatable("msg.mca_vie.rebirth.gone").formatted(Formatting.RED), false);
+            player.sendMessage(Text.translatable("msg.better_mca.rebirth.gone").formatted(Formatting.RED), false);
             return;
         }
         try {

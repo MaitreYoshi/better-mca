@@ -35,7 +35,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public class MemorialRegistry extends PersistentState {
-    private static final String DATA_ID = "mca_vie_war_memorials";
+    private static final String DATA_ID = "better_mca_war_memorials";
 
     public record Fallen(TombstoneDetails details, String killer) {
         NbtCompound write() {
@@ -185,7 +185,7 @@ public class MemorialRegistry extends PersistentState {
         list.removeIf(entry -> entry.details().person().equals(villager.getUuid()));
         list.add(new Fallen(details, Text.Serializer.toJson(killer)));
         registry.markDirty();
-        Text message = Text.translatable("block.mca_vie.war_memorial.added", details.firstName()
+        Text message = Text.translatable("block.better_mca.war_memorial.added", details.firstName()
                 + (details.lastName().isEmpty() ? "" : " " + details.lastName()), village.get().getName());
         registry.refresh(server, id);
         Set<net.minecraft.server.network.ServerPlayerEntity> told = new HashSet<>();

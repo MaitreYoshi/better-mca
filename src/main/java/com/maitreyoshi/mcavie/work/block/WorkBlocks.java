@@ -41,6 +41,8 @@ public final class WorkBlocks {
         return BY_JOB.values();
     }
 
+    public static net.minecraft.entity.EntityType<SeatEntity> SEAT;
+
     public static void register() {
         register("seed_shed", Job.FARMER, Blocks.OAK_PLANKS, 0, Shapes.SEED_SHED);
         register("chopping_block", Job.LUMBERJACK, Blocks.OAK_PLANKS, 0, Shapes.CHOPPING_BLOCK);
@@ -52,6 +54,10 @@ public final class WorkBlocks {
         register("miner_cart", Job.MINER, Blocks.OAK_PLANKS, 0, Shapes.MINER_CART);
         register("cooking_pot", Job.COOK, Blocks.BRICKS, 9, Shapes.COOKING_POT);
         register("school_desk", Job.TEACHER, Blocks.OAK_PLANKS, 0, Shapes.SCHOOL_DESK);
+        Registration.register(RegistryKeys.ENTITY_TYPE, "seat",
+                () -> net.minecraft.entity.EntityType.Builder.<SeatEntity>create(SeatEntity::new, net.minecraft.entity.SpawnGroup.MISC)
+                        .setDimensions(0.01f, 0.01f).makeFireImmune().maxTrackingRange(10).build(com.maitreyoshi.mcavie.MCAVie.id("seat").toString()),
+                type -> SEAT = type);
         Registration.register(RegistryKeys.BLOCK_ENTITY_TYPE, "workstation",
                 () -> BlockEntityType.Builder.create(WorkstationBlockEntity::new, BY_JOB.values().toArray(new Block[0])).build(null),
                 type -> WORKSTATION_ENTITY = type);

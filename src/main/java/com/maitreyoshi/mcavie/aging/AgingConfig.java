@@ -13,7 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class AgingConfig {
-    private static final String FILE = "mca_vie_aging.json";
+    private static final String FILE = "better_mca_aging.json";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final int VERSION = 2;
 

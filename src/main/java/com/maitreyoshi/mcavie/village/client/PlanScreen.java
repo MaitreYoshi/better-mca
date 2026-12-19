@@ -84,7 +84,7 @@ public class PlanScreen extends BlueprintScreen {
         }
 
         Text label() {
-            return Text.translatable("gui.mca_vie.plan.page." + name().toLowerCase(java.util.Locale.ROOT));
+            return Text.translatable("gui.better_mca.plan.page." + name().toLowerCase(java.util.Locale.ROOT));
         }
     }
 
@@ -145,7 +145,6 @@ public class PlanScreen extends BlueprintScreen {
         super();
     }
 
-
     @Override
     public void setVillage(Village village) {
         if (terrain != null && (village == null || terrain.villageId != village.getId())) {
@@ -194,7 +193,7 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private static Text locked(Rank required) {
-        return Text.translatable("gui.mca_vie.plan.locked", Text.translatable(required.getTranslationKey()));
+        return Text.translatable("gui.better_mca.plan.locked", Text.translatable(required.getTranslationKey()));
     }
 
     private long today() {
@@ -214,7 +213,6 @@ public class PlanScreen extends BlueprintScreen {
         buf.writeInt(value);
         ClientPlayNetworking.send(channel, buf);
     }
-
 
     private void rebuild() {
         if (renameField != null) {
@@ -254,7 +252,7 @@ public class PlanScreen extends BlueprintScreen {
         addDrawableChild(ButtonWidget.builder(Text.literal("⟳"), b -> {
             NetworkHandler.sendToServer(new ReportBuildingMessage(ReportBuildingMessage.Action.FULL_SCAN));
             refreshVillage();
-        }).dimensions(fx + fw - 20, fy + 3, 16, 14).tooltip(Tooltip.of(Text.translatable("gui.mca_vie.plan.refresh"))).build());
+        }).dimensions(fx + fw - 20, fy + 3, 16, 14).tooltip(Tooltip.of(Text.translatable("gui.better_mca.plan.refresh"))).build());
 
         if (renaming) {
             buildRename();
@@ -303,14 +301,14 @@ public class PlanScreen extends BlueprintScreen {
     private void buildEmpty() {
         int x = fx + fw / 2;
         int y = fy + fh / 2 + 10;
-        ButtonWidget extend = addDrawableChild(ButtonWidget.builder(nearbyFound ? Text.translatable("gui.mca_vie.plan.extend", nearbyName)
-                        : Text.translatable("gui.mca_vie.plan.extend_none"), b -> openZone(true))
-                .dimensions(x - 132, y, 130, 20).tooltip(Tooltip.of(nearbyFound ? Text.translatable("gui.mca_vie.plan.extend.tooltip", nearbyDistance)
-                        : Text.translatable("gui.mca_vie.plan.extend.none", nearbyRange))).build());
+        ButtonWidget extend = addDrawableChild(ButtonWidget.builder(nearbyFound ? Text.translatable("gui.better_mca.plan.extend", nearbyName)
+                        : Text.translatable("gui.better_mca.plan.extend_none"), b -> openZone(true))
+                .dimensions(x - 132, y, 130, 20).tooltip(Tooltip.of(nearbyFound ? Text.translatable("gui.better_mca.plan.extend.tooltip", nearbyDistance)
+                        : Text.translatable("gui.better_mca.plan.extend.none", nearbyRange))).build());
         extend.active = nearbyFound;
-        ButtonWidget found = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.plan.found"), b -> openZone(false))
-                .dimensions(x + 2, y, 130, 20).tooltip(Tooltip.of(Text.translatable(nearbyCanFound ? "gui.mca_vie.plan.found.tooltip"
-                        : "gui.mca_vie.plan.found.near"))).build());
+        ButtonWidget found = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.better_mca.plan.found"), b -> openZone(false))
+                .dimensions(x + 2, y, 130, 20).tooltip(Tooltip.of(Text.translatable(nearbyCanFound ? "gui.better_mca.plan.found.tooltip"
+                        : "gui.better_mca.plan.found.near"))).build());
         found.active = nearbyCanFound;
     }
 
@@ -397,10 +395,10 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private void buildLayer(int x, int y, int w) {
-        Text tooltip = Text.translatable("gui.mca_vie.map.layer.tooltip");
+        Text tooltip = Text.translatable("gui.better_mca.map.layer.tooltip");
         button(Text.literal("▼"), b -> changeLayer(-(hasShiftDown() ? 5 : 1)), x, y, 20, 18, null, tooltip);
-        Text label = layer == com.maitreyoshi.mcavie.village.TerrainMap.SURFACE ? Text.translatable("gui.mca_vie.map.layer.surface")
-                : Text.translatable("gui.mca_vie.map.layer", layer);
+        Text label = layer == com.maitreyoshi.mcavie.village.TerrainMap.SURFACE ? Text.translatable("gui.better_mca.map.layer.surface")
+                : Text.translatable("gui.better_mca.map.layer", layer);
         ButtonWidget center = button(label, b -> changeLayer(0), x + 22, y, w - 44, 18, null, tooltip);
         center.active = layer != com.maitreyoshi.mcavie.village.TerrainMap.SURFACE;
         button(Text.literal("▲"), b -> changeLayer(hasShiftDown() ? 5 : 1), x + w - 20, y, 20, 18, null, tooltip);
@@ -465,28 +463,28 @@ public class PlanScreen extends BlueprintScreen {
             drawing = !drawRects.isEmpty();
             buildLayer(x, cy + (drawing ? 20 : 40), w);
             if (drawing) {
-                ButtonWidget ok = button(Text.translatable("gui.mca_vie.map.validate"), b -> sendDraw(false, ""), x, y, w, 18, null,
-                        Text.translatable("gui.mca_vie.map.validate.tooltip"));
+                ButtonWidget ok = button(Text.translatable("gui.better_mca.map.validate"), b -> sendDraw(false, ""), x, y, w, 18, null,
+                        Text.translatable("gui.better_mca.map.validate.tooltip"));
                 ok.active = !waiting;
                 return;
             }
             Building selected = selectedBuilding();
             if (selected != null) {
                 int by = cy + ch - 38;
-                ButtonWidget retype = button(Text.translatable("gui.mca_vie.map.retype"), b -> openRetype(), x, by, w, 18, null, null);
+                ButtonWidget retype = button(Text.translatable("gui.better_mca.map.retype"), b -> openRetype(), x, by, w, 18, null, null);
                 if (selected.getBuildingType().grouped()) {
                     retype.active = false;
                 }
-                button(Text.translatable("gui.mca_vie.map.remove"), b -> sendEdit(selected.getId(), true, ""), x, by + 20, w, 18,
-                        null, Text.translatable("gui.mca_vie.map.remove.tooltip"));
+                button(Text.translatable("gui.better_mca.map.remove"), b -> sendEdit(selected.getId(), true, ""), x, by + 20, w, 18,
+                        null, Text.translatable("gui.better_mca.map.remove.tooltip"));
             }
         }
         boolean terrain = terrainMode();
         button(Text.translatable("gui.blueprint.removeBuilding"), b -> report(ReportBuildingMessage.Action.REMOVE), x, y, w, 18, null,
-                Text.translatable("gui.mca_vie.plan.remove.tooltip"));
+                Text.translatable("gui.better_mca.plan.remove.tooltip"));
         y -= 20;
         if (!terrain) {
-            button(Text.translatable(village.isAutoScan() ? "gui.mca_vie.plan.autoscan.on" : "gui.mca_vie.plan.autoscan.off"),
+            button(Text.translatable(village.isAutoScan() ? "gui.better_mca.plan.autoscan.on" : "gui.better_mca.plan.autoscan.off"),
                     b -> report(ReportBuildingMessage.Action.AUTO_SCAN), x, y + 40, w, 18, null, Text.translatable("gui.blueprint.autoScan.tooltip"));
             y += 20;
         }
@@ -528,7 +526,7 @@ public class PlanScreen extends BlueprintScreen {
         for (int i = 0; i < 3; i++) {
             int y = cy + i * rulesRow() - 4;
             int row = i;
-            Text tip = row < 3 ? Text.translatable("gui.mca_vie.plan.rules.step") : null;
+            Text tip = row < 3 ? Text.translatable("gui.better_mca.plan.rules.step") : null;
             button(Text.literal("-"), b -> changeRule(row, -1), right - 76, y, 18, 16, required[i], tip);
             button(Text.literal("+"), b -> changeRule(row, 1), right - 18, y, 18, 16, required[i], tip);
         }
@@ -583,7 +581,7 @@ public class PlanScreen extends BlueprintScreen {
         ButtonWidget[] withdraws = {
                 button(Text.literal("1"), b -> withdraw(1), x, y, 30, 18, VillageRights.WITHDRAW, empty),
                 button(Text.literal("10"), b -> withdraw(10), x + 32, y, 30, 18, VillageRights.WITHDRAW, empty),
-                button(Text.translatable("gui.mca_vie.treasury.all"), b -> withdraw((int) Math.min(Integer.MAX_VALUE,
+                button(Text.translatable("gui.better_mca.treasury.all"), b -> withdraw((int) Math.min(Integer.MAX_VALUE,
                         VillageEconomy.availableShare(VillageState.of(village)))), x + 64, y, 44, 18, VillageRights.WITHDRAW, empty)};
         if (nothing) {
             for (ButtonWidget w : withdraws) {
@@ -593,12 +591,12 @@ public class PlanScreen extends BlueprintScreen {
         y += 20;
         button(Text.literal("1"), b -> send(VillageNetwork.DEPOSIT, 1), x, y, 30, 18, VillageRights.DEPOSIT, null);
         button(Text.literal("10"), b -> send(VillageNetwork.DEPOSIT, 10), x + 32, y, 30, 18, VillageRights.DEPOSIT, null);
-        button(Text.translatable("gui.mca_vie.treasury.all"), b -> send(VillageNetwork.DEPOSIT, 64 * 36), x + 64, y, 44, 18, VillageRights.DEPOSIT,
-                Text.translatable("gui.mca_vie.plan.deposit_all"));
+        button(Text.translatable("gui.better_mca.treasury.all"), b -> send(VillageNetwork.DEPOSIT, 64 * 36), x + 64, y, 44, 18, VillageRights.DEPOSIT,
+                Text.translatable("gui.better_mca.plan.deposit_all"));
     }
 
     private static Text withdrawNone() {
-        return Text.translatable("gui.mca_vie.plan.withdraw_none", com.maitreyoshi.mcavie.village.VillageConfig.get().playerSharePercent);
+        return Text.translatable("gui.better_mca.plan.withdraw_none", com.maitreyoshi.mcavie.village.VillageConfig.get().playerSharePercent);
     }
 
     private void withdraw(int amount) {
@@ -618,7 +616,7 @@ public class PlanScreen extends BlueprintScreen {
         for (Decree decree : Decree.values()) {
             MutableText reason = VillageDecrees.unavailable(village, decree, today);
             boolean active = state.activeDecrees.contains(decree);
-            Text label = decree.kind == Decree.Kind.TOGGLE && active ? Text.translatable("gui.mca_vie.decree.stop", decree.getName()) : decree.getName();
+            Text label = decree.kind == Decree.Kind.TOGGLE && active ? Text.translatable("gui.better_mca.decree.stop", decree.getName()) : decree.getName();
             ButtonWidget b = button(label, w -> launch(decree), cx, y, decreeButtonWidth(), 19, VillageRights.DECREES, decree.getDescription());
             if (reason != null) {
                 b.active = false;
@@ -681,11 +679,11 @@ public class PlanScreen extends BlueprintScreen {
 
     private void collectButton(VillageState state) {
         int y = cy + ch - 18;
-        ButtonWidget collect = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.market.collect"), b -> {
+        ButtonWidget collect = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.better_mca.market.collect"), b -> {
             PacketByteBuf buf = PacketByteBufs.create();
             buf.writeInt(village.getId());
             ClientPlayNetworking.send(VillageNetwork.COLLECT, buf);
-        }).dimensions(cx + cw - 80, y, 80, 18).tooltip(Tooltip.of(Text.translatable("gui.mca_vie.plan.collect.tooltip"))).build());
+        }).dimensions(cx + cw - 80, y, 80, 18).tooltip(Tooltip.of(Text.translatable("gui.better_mca.plan.collect.tooltip"))).build());
         collect.active = client != null && client.player != null
                 && state.orders.stream().anyMatch(o -> o.ready && o.player.equals(client.player.getUuid()));
     }
@@ -706,7 +704,7 @@ public class PlanScreen extends BlueprintScreen {
         int w = (cw - 6) / 4;
         for (int i = -1; i < 3; i++) {
             int filter = i;
-            ButtonWidget b = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.registry.filter." + (filter + 1)), w2 -> {
+            ButtonWidget b = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.better_mca.registry.filter." + (filter + 1)), w2 -> {
                 registryFilter = filter;
                 scroll = 0;
                 rebuild();
@@ -725,19 +723,19 @@ public class PlanScreen extends BlueprintScreen {
         int pages = Math.max(1, (state.cases.size() + rows - 1) / rows);
         justicePage = Math.max(0, Math.min(pages - 1, justicePage));
         int y = cy + 36;
-        Text noPrison = Text.translatable("gui.mca_vie.plan.justice.no_prison");
+        Text noPrison = Text.translatable("gui.better_mca.plan.justice.no_prison");
         for (int i = 0; i < rows; i++) {
             int index = justicePage * rows + i;
             if (index >= state.cases.size()) {
                 break;
             }
             UUID suspect = state.cases.get(index).suspect;
-            ButtonWidget prison = button(Text.translatable("gui.mca_vie.justice.prison"), b -> judge(suspect, 0), cx + cw - 92, y, 45, 18,
+            ButtonWidget prison = button(Text.translatable("gui.better_mca.justice.prison"), b -> judge(suspect, 0), cx + cw - 92, y, 45, 18,
                     VillageRights.JUSTICE, state.prisonActive ? null : noPrison);
             if (!state.prisonActive) {
                 prison.active = false;
             }
-            button(Text.translatable("gui.mca_vie.justice.pardon"), b -> judge(suspect, 1), cx + cw - 45, y, 45, 18, VillageRights.JUSTICE, null);
+            button(Text.translatable("gui.better_mca.justice.pardon"), b -> judge(suspect, 1), cx + cw - 45, y, 45, 18, VillageRights.JUSTICE, null);
             y += 22;
         }
         if (pages > 1) {
@@ -763,7 +761,6 @@ public class PlanScreen extends BlueprintScreen {
         ClientPlayNetworking.send(VillageNetwork.JUDGE, buf);
     }
 
-
     private Text villageName() {
         if (village == null) {
             return Text.empty();
@@ -779,9 +776,9 @@ public class PlanScreen extends BlueprintScreen {
 
         Text footer = null;
         if (!loaded) {
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.plan.waiting"), fx + fw / 2, fy + fh / 2 - 4, GRAY);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.plan.waiting"), fx + fw / 2, fy + fh / 2 - 4, GRAY);
         } else if (village == null) {
-            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.outside"), fx + 20, fy + fh / 2 - 30, fw - 40, WHITE);
+            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.outside"), fx + 20, fy + fh / 2 - 30, fw - 40, WHITE);
         } else {
             renderHeader(context);
             renderSidebar(context, mouseX, mouseY);
@@ -812,7 +809,7 @@ public class PlanScreen extends BlueprintScreen {
         context.drawTextWithShadow(textRenderer, name, fx + PAD, fy + 6, WHITE);
         VillageState state = VillageState.of(village);
         Text title = rank == null ? Text.literal("?") : Text.translatable(rank.getTranslationKey());
-        Text info = Text.translatable("gui.mca_vie.plan.header",
+        Text info = Text.translatable("gui.better_mca.plan.header",
                 state.rank.getName().copy().formatted(Formatting.GOLD),
                 title.copy().formatted(Formatting.GOLD),
                 Text.literal(String.valueOf(reputation)).formatted(Formatting.GOLD)).formatted(Formatting.GRAY);
@@ -853,7 +850,7 @@ public class PlanScreen extends BlueprintScreen {
             int y = tabY(p);
             if (p.group != group) {
                 group = p.group;
-                context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.plan.group." + GROUPS[group]), fx + 5, y - 10, DIM);
+                context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.plan.group." + GROUPS[group]), fx + 5, y - 10, DIM);
             }
             boolean selected = p == page && !renaming;
             boolean hover = mouseX >= fx + 2 && mouseX < fx + SIDEBAR - 1 && mouseY >= y - 2 && mouseY < y + 10;
@@ -918,7 +915,7 @@ public class PlanScreen extends BlueprintScreen {
                 int y = beginScroll(context, cy);
                 int end = BlueprintPanels.renderRank(context, textRenderer, village, cx, y, cw - 6);
                 endScroll(context, cy, y, end);
-                yield scrollMax > 0 ? Text.translatable("gui.mca_vie.plan.hint.scroll") : Text.translatable("gui.mca_vie.plan.hint.prestige");
+                yield scrollMax > 0 ? Text.translatable("gui.better_mca.plan.hint.scroll") : Text.translatable("gui.better_mca.plan.hint.prestige");
             }
             case CATALOG -> renderCatalog(context);
             case VILLAGERS -> renderVillagers(context, mouseX, mouseY);
@@ -933,7 +930,7 @@ public class PlanScreen extends BlueprintScreen {
                 int end = BlueprintPanels.renderPersonal(context, textRenderer, rank, reputation,
                         tasks == null || rank == null ? null : tasks.get(rank.promote()), completedTasks, cx, y, cw - 6);
                 endScroll(context, cy, y, end);
-                yield Text.translatable("gui.mca_vie.plan.hint.title");
+                yield Text.translatable("gui.better_mca.plan.hint.title");
             }
         };
     }
@@ -961,7 +958,6 @@ public class PlanScreen extends BlueprintScreen {
         }
     }
 
-
     private Building selectedBuilding() {
         return selectedId == null || village == null ? null : village.getBuildings().get(selectedId);
     }
@@ -979,7 +975,7 @@ public class PlanScreen extends BlueprintScreen {
             return;
         }
         waiting = true;
-        mapMessage = Text.translatable("gui.mca_vie.map.scanning");
+        mapMessage = Text.translatable("gui.better_mca.map.scanning");
         mapMessageColor = GRAY;
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeInt(village.getId());
@@ -1105,7 +1101,7 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private Text missingBlocks(BuildingType bt) {
-        MutableText text = Text.translatable("gui.mca_vie.map.missing");
+        MutableText text = Text.translatable("gui.better_mca.map.missing");
         for (Map.Entry<Identifier, Integer> e : bt.getGroups().entrySet()) {
             text.append(Text.literal("\n" + e.getValue() + " x ")).append(blockName(e.getKey()));
         }
@@ -1148,15 +1144,7 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private static int[] dragRect(int[] a, int[] b) {
-        int x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
-        int z0 = Math.min(a[1], b[1]), z1 = Math.max(a[1], b[1]);
-        if (x1 - x0 < 1) {
-            x1 = x0 + 1;
-        }
-        if (z1 - z0 < 1) {
-            z1 = z0 + 1;
-        }
-        return new int[]{x0, z0, x1, z1};
+        return new int[]{Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])};
     }
 
     private void shape(DrawContext c, int[] flat, int fill, int border) {
@@ -1247,7 +1235,7 @@ public class PlanScreen extends BlueprintScreen {
             int[] box = chooserBox();
             context.fill(box[0], box[1], box[0] + box[2], box[1] + box[3], 0xf0101014);
             context.drawBorder(box[0], box[1], box[2], box[3], GOLD);
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable(chooserRetype ? "gui.mca_vie.map.choose.retype" : "gui.mca_vie.map.choose"),
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable(chooserRetype ? "gui.better_mca.map.choose.retype" : "gui.better_mca.map.choose"),
                     box[0] + box[2] / 2, box[1] + 6, GOLD);
         }
 
@@ -1258,30 +1246,30 @@ public class PlanScreen extends BlueprintScreen {
             y = BlueprintPanels.wrapped(context, textRenderer, mapMessage, x, y, w, mapMessageColor) + 4;
         }
         if (drawing) {
-            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.map.drawing.help"), x, y, w, GRAY);
-            return Text.translatable("gui.mca_vie.plan.hint.drawing");
+            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.map.drawing.help"), x, y, w, GRAY);
+            return Text.translatable("gui.better_mca.plan.hint.drawing");
         }
         Building selected = selectedBuilding();
         if (selected != null) {
             BuildingType bt = selected.getBuildingType();
             y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("buildingType." + bt.name()), x, y, w, bt.getColor() | 0xff000000);
             List<String> residents = village.getResidents(selected.getId());
-            y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.map.residents", residents.size()), x, y, w, WHITE);
+            y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.map.residents", residents.size()), x, y, w, WHITE);
             for (String name : residents) {
                 if (y > cy + ch - 50) {
                     break;
                 }
                 y = BlueprintPanels.wrapped(context, textRenderer, Text.literal(name), x + 4, y, w - 4, 0xff55ffff);
             }
-            return Text.translatable("gui.mca_vie.plan.hint.terrain");
+            return Text.translatable("gui.better_mca.plan.hint.terrain");
         }
         VillageState state = VillageState.of(village);
         Prestige.Result result = Prestige.evaluateCached(village, state.rank);
-        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
-        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
-        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
-        BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
-        return Text.translatable("gui.mca_vie.plan.hint.terrain");
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
+        BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
+        return Text.translatable("gui.better_mca.plan.hint.terrain");
     }
 
     private Text renderMap(DrawContext context, int mouseX, int mouseY) {
@@ -1291,7 +1279,7 @@ public class PlanScreen extends BlueprintScreen {
         int size = mapSize();
         if (mapPending()) {
             context.fill(cx, cy, cx + size, cy + size, 0xff2a2a2a);
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.map.loading"), cx + size / 2, cy + size / 2 - 4, GRAY);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.map.loading"), cx + size / 2, cy + size / 2 - 4, GRAY);
             return null;
         }
         WidgetUtils.drawRectangle(context, cx, cy, cx + size, cy + size, 0x60ffffff);
@@ -1331,15 +1319,15 @@ public class PlanScreen extends BlueprintScreen {
         int y = cy + 104;
         VillageState state = VillageState.of(village);
         Prestige.Result result = Prestige.evaluateCached(village, state.rank);
-        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
-        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
-        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
-        BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
+        BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
 
         if (!village.isAutoScan() && village.getBuildings().size() <= 1) {
-            return Text.translatable("gui.mca_vie.plan.hint.autoscan");
+            return Text.translatable("gui.better_mca.plan.hint.autoscan");
         }
-        return Text.translatable("gui.mca_vie.plan.hint.map");
+        return Text.translatable("gui.better_mca.plan.hint.map");
     }
 
     private void renderMapTooltips(DrawContext context, int mouseX, int mouseY) {
@@ -1428,7 +1416,6 @@ public class PlanScreen extends BlueprintScreen {
         return Text.translatable("tag." + id);
     }
 
-
     private Text renderCatalog(DrawContext context) {
         int x = cx + 112;
         int w = cx + cw - x - 6;
@@ -1443,7 +1430,7 @@ public class PlanScreen extends BlueprintScreen {
             y = BlueprintPanels.renderCatalogInfo(context, textRenderer, selectedBuilding, x, y, w);
             if (!selectedBuilding.getGroups().isEmpty()) {
                 y += 4;
-                y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.blocks"), x, y, w, LABEL);
+                y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.blocks"), x, y, w, LABEL);
                 for (Map.Entry<Identifier, Integer> b : selectedBuilding.getGroups().entrySet()) {
                     y = BlueprintPanels.wrapped(context, textRenderer, Text.literal(b.getValue() + " x ").append(blockName(b.getKey())), x + 4, y, w - 4, WHITE);
                 }
@@ -1453,7 +1440,6 @@ public class PlanScreen extends BlueprintScreen {
         return Text.translatable("gui.blueprint.catalogHint");
     }
 
-
     private List<Map.Entry<UUID, String>> residents() {
         Set<UUID> dead = VillageState.of(village).deadResidents;
         return village.getResidentNames().entrySet().stream().filter(e -> !dead.contains(e.getKey())).sorted(Map.Entry.comparingByValue()).toList();
@@ -1462,7 +1448,7 @@ public class PlanScreen extends BlueprintScreen {
     private Text renderVillagers(DrawContext context, int mouseX, int mouseY) {
         VillageState state = VillageState.of(village);
         List<Map.Entry<UUID, String>> residents = residents();
-        context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.plan.villagers.count", residents.size(), village.getMaxPopulation()), cx, cy, LABEL);
+        context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.plan.villagers.count", residents.size(), village.getMaxPopulation()), cx, cy, LABEL);
         int top = cy + 14;
         int y = beginScroll(context, top);
         int start = y;
@@ -1477,8 +1463,8 @@ public class PlanScreen extends BlueprintScreen {
             VillageState.TaxEntry entry = state.taxRoll.get(resident.getKey());
             if (entry != null) {
                 Job job = Job.values()[Math.max(0, Math.min(Job.values().length - 1, entry.job()))];
-                Text line = Text.translatable("gui.mca_vie.villagers.tax", job.getName(),
-                        Text.translatable("job.mca_vie.level." + entry.level()), BlueprintPanels.format(Math.round(entry.amount() * 10) / 10.0));
+                Text line = Text.translatable("gui.better_mca.villagers.tax", job.getName(),
+                        Text.translatable("job.better_mca.level." + entry.level()), BlueprintPanels.format(Math.round(entry.amount() * 10) / 10.0));
                 int room = cw - 12 - nameWidth - 8;
                 if (room > 20) {
                     OrderedText trimmed = Language.getInstance().reorder(textRenderer.trimToWidth(line, room));
@@ -1488,9 +1474,8 @@ public class PlanScreen extends BlueprintScreen {
             y += LINE;
         }
         endScroll(context, top, start, y);
-        return Text.translatable("gui.mca_vie.plan.hint.villagers");
+        return Text.translatable("gui.better_mca.plan.hint.villagers");
     }
-
 
     private Text renderRules(DrawContext context) {
         VillageState state = VillageState.of(village);
@@ -1500,13 +1485,13 @@ public class PlanScreen extends BlueprintScreen {
         int equilibrium = VillageEconomy.equilibrium(village, Prestige.evaluateCached(village, state.rank), values[0]);
         boolean storage = Prestige.hasActive(Prestige.evaluateCached(village, state.rank), village, "storage");
         Text[] labels = {Text.translatable("gui.blueprint.taxes"), Text.translatable("gui.blueprint.birth"),
-                Text.translatable("gui.blueprint.marriage"), Text.translatable("gui.mca_vie.rules.nature")};
-        Text[] hints = {Text.translatable("gui.mca_vie.rules.tax_line", max, state.rank.getName(), equilibrium),
-                Text.translatable("gui.mca_vie.rules.birth_hint"), Text.translatable("gui.mca_vie.rules.marriage_hint"),
-                Text.translatable(storage ? "gui.mca_vie.rules.nature_hint" : "gui.mca_vie.rules.nature_storage")};
+                Text.translatable("gui.blueprint.marriage"), Text.translatable("gui.better_mca.rules.nature")};
+        Text[] hints = {Text.translatable("gui.better_mca.rules.tax_line", max, state.rank.getName(), equilibrium),
+                Text.translatable("gui.better_mca.rules.birth_hint"), Text.translatable("gui.better_mca.rules.marriage_hint"),
+                Text.translatable(storage ? "gui.better_mca.rules.nature_hint" : "gui.better_mca.rules.nature_storage")};
         int textW = cw - 84;
         int valueX = cx + cw - 38;
-        Text footer = Text.translatable("gui.mca_vie.plan.hint.rules");
+        Text footer = Text.translatable("gui.better_mca.plan.hint.rules");
         for (int i = 0; i < 3; i++) {
             int y = cy + i * rulesRow();
             boolean ok = allowed(required[i]);
@@ -1520,10 +1505,9 @@ public class PlanScreen extends BlueprintScreen {
         return footer;
     }
 
-
     private Text renderTreasury(DrawContext context) {
         if (!allowed(VillageRights.VIEW_TREASURY)) {
-            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.plan.locked_page", Text.translatable(VillageRights.VIEW_TREASURY.getTranslationKey())), cx, cy, cw, RED);
+            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.locked_page", Text.translatable(VillageRights.VIEW_TREASURY.getTranslationKey())), cx, cy, cw, RED);
             return null;
         }
         boolean actions = treasuryActions();
@@ -1538,20 +1522,19 @@ public class PlanScreen extends BlueprintScreen {
         if (actions) {
             int by = cy + ch - 38;
             context.fill(cx - 2, by - 4, cx + cw + 2, by - 3, 0x30ffffff);
-            context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.treasury.withdraw"), cx, by + 5, allowed(VillageRights.WITHDRAW) ? WHITE : DIM);
-            context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.treasury.deposit"), cx, by + 25, allowed(VillageRights.DEPOSIT) ? WHITE : DIM);
+            context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.treasury.withdraw"), cx, by + 5, allowed(VillageRights.WITHDRAW) ? WHITE : DIM);
+            context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.treasury.deposit"), cx, by + 25, allowed(VillageRights.DEPOSIT) ? WHITE : DIM);
             int x = cx + 50 + 112;
             if (!allowed(VillageRights.WITHDRAW)) {
                 Text why = locked(VillageRights.WITHDRAW);
                 context.drawTextWithShadow(textRenderer, Language.getInstance().reorder(textRenderer.trimToWidth(why, cx + cw - x)), x, by + 5, RED);
             } else if (VillageEconomy.availableShare(VillageState.of(village)) <= 0) {
                 context.drawTextWithShadow(textRenderer, Language.getInstance().reorder(textRenderer.trimToWidth(
-                        Text.translatable("gui.mca_vie.plan.withdraw_empty"), cx + cw - x)), x, by + 5, GRAY);
+                        Text.translatable("gui.better_mca.plan.withdraw_empty"), cx + cw - x)), x, by + 5, GRAY);
             }
         }
-        return scrollMax > 0 ? Text.translatable("gui.mca_vie.plan.hint.scroll") : Text.translatable("gui.mca_vie.plan.hint.treasury");
+        return scrollMax > 0 ? Text.translatable("gui.better_mca.plan.hint.scroll") : Text.translatable("gui.better_mca.plan.hint.treasury");
     }
-
 
     private Text renderDecrees(DrawContext context) {
         long today = today();
@@ -1568,13 +1551,13 @@ public class PlanScreen extends BlueprintScreen {
                 status = reason;
                 color = GRAY;
             } else if (decree.kind == Decree.Kind.TOGGLE) {
-                status = Text.translatable(active ? "gui.mca_vie.decree.active" : "gui.mca_vie.decree.weekly");
+                status = Text.translatable(active ? "gui.better_mca.decree.active" : "gui.better_mca.decree.weekly");
                 color = active ? GREEN : WHITE;
             } else if (decree == Decree.RENOVATION) {
-                status = Text.translatable("gui.mca_vie.decree.renovation_cost", VillageConfig.get().renovationWeeks);
+                status = Text.translatable("gui.better_mca.decree.renovation_cost", VillageConfig.get().renovationWeeks);
                 color = WHITE;
             } else {
-                status = Text.translatable("gui.mca_vie.decree.cost", VillageDecrees.launchCost(village, decree));
+                status = Text.translatable("gui.better_mca.decree.cost", VillageDecrees.launchCost(village, decree));
                 color = WHITE;
             }
             List<OrderedText> lines = textRenderer.wrapLines(status, Math.max(40, w));
@@ -1587,15 +1570,14 @@ public class PlanScreen extends BlueprintScreen {
             y += 21;
         }
         if (!allowed(VillageRights.DECREES)) {
-            return Text.translatable("gui.mca_vie.decree.rank_low", Text.translatable(VillageRights.DECREES.getTranslationKey())).formatted(Formatting.RED);
+            return Text.translatable("gui.better_mca.decree.rank_low", Text.translatable(VillageRights.DECREES.getTranslationKey())).formatted(Formatting.RED);
         }
-        return Text.translatable("gui.mca_vie.plan.hint.decrees");
+        return Text.translatable("gui.better_mca.plan.hint.decrees");
     }
-
 
     private Text marketInactiveReason(VillageState state) {
         if (!state.economyActive) {
-            return Text.translatable("gui.mca_vie.market.inactive.economy");
+            return Text.translatable("gui.better_mca.market.inactive.economy");
         }
         Prestige.Result result = Prestige.evaluateCached(village, state.rank);
         for (String type : new String[]{"market"}) {
@@ -1604,30 +1586,30 @@ public class PlanScreen extends BlueprintScreen {
                 return reason;
             }
         }
-        return Text.translatable("gui.mca_vie.market.inactive");
+        return Text.translatable("gui.better_mca.market.inactive");
     }
 
     private Text buildingInactiveReason(Prestige.Result result, String type) {
         Text name = Text.translatable("buildingType." + type);
         List<Building> buildings = village.getBuildingsOfType(type).toList();
         if (buildings.isEmpty()) {
-            return Text.translatable("gui.mca_vie.market.inactive.missing", name);
+            return Text.translatable("gui.better_mca.market.inactive.missing", name);
         }
         if (Prestige.hasActive(result, village, type)) {
             return null;
         }
         Prestige.Score score = result.score(buildings.get(0));
         if (score == null || score.rule() == null) {
-            return Text.translatable("gui.mca_vie.market.inactive.reason", name, Text.translatable("gui.mca_vie.building.not_rated"));
+            return Text.translatable("gui.better_mca.market.inactive.reason", name, Text.translatable("gui.better_mca.building.not_rated"));
         }
         Text why = switch (score.status()) {
-            case NEXT_RANK, TOO_HIGH -> Text.translatable("gui.mca_vie.market.inactive.rank", score.rule().requiredRank().getName());
-            case TOO_SMALL -> Text.translatable("gui.mca_vie.market.inactive.small", score.surface(), score.rule().minSurface);
-            case OVER_MAX -> Text.translatable("gui.mca_vie.building.over_max");
-            case DECAYED -> Text.translatable("gui.mca_vie.building.decayed");
-            default -> Text.translatable("gui.mca_vie.building.not_rated");
+            case NEXT_RANK, TOO_HIGH -> Text.translatable("gui.better_mca.market.inactive.rank", score.rule().requiredRank().getName());
+            case TOO_SMALL -> Text.translatable("gui.better_mca.market.inactive.small", score.surface(), score.rule().minSurface);
+            case OVER_MAX -> Text.translatable("gui.better_mca.building.over_max");
+            case DECAYED -> Text.translatable("gui.better_mca.building.decayed");
+            default -> Text.translatable("gui.better_mca.building.not_rated");
         };
-        return Text.translatable("gui.mca_vie.market.inactive.reason", name, why);
+        return Text.translatable("gui.better_mca.market.inactive.reason", name, why);
     }
 
     private Text renderMarket(DrawContext context) {
@@ -1637,24 +1619,24 @@ public class PlanScreen extends BlueprintScreen {
         if (!state.marketActive) {
             y = BlueprintPanels.wrapped(context, textRenderer, marketInactiveReason(state), cx, y, cw, RED) - LINE;
         } else {
-            Text day = Text.translatable("calendar.mca_vie.day." + config.marketDayOfWeek);
-            context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.market.day", day, config.marketStartHour, config.marketEndHour), cx, y, GOLD);
+            Text day = Text.translatable("calendar.better_mca.day." + config.marketDayOfWeek);
+            context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.market.day", day, config.marketStartHour, config.marketEndHour), cx, y, GOLD);
         }
         y += LINE;
         if (!com.maitreyoshi.mcavie.village.VillageMarket.AUTOMATIC_TRADE) {
             int top = y;
             y = beginScroll(context, top);
             int startY = y;
-            y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.market.manual"), cx, y, cw - 6, GRAY) + 4;
+            y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.market.manual"), cx, y, cw - 6, GRAY) + 4;
             if (state.lastMarketSales > 0 || state.lastMarketOrders > 0) {
-                y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.market.last", state.lastMarketSales, state.lastMarketOrders), cx, y, cw - 6, GOLD) + 4;
+                y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.market.last", state.lastMarketSales, state.lastMarketOrders), cx, y, cw - 6, GOLD) + 4;
             }
-            y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.market.pricelist"), cx, y, cw - 6, GOLD);
+            y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.market.pricelist"), cx, y, cw - 6, GOLD);
             List<String> products = BlueprintPanels.marketProducts();
             int colW = (cw - 10) / 2;
             for (int i = 0; i < products.size(); i++) {
                 String id = products.get(i);
-                Text line = Text.translatable("gui.mca_vie.market.price", config.unitsPerEmerald(id), Registries.ITEM.get(Identifier.tryParse(id)).getName());
+                Text line = Text.translatable("gui.better_mca.market.price", config.unitsPerEmerald(id), Registries.ITEM.get(Identifier.tryParse(id)).getName());
                 context.drawTextWithShadow(textRenderer, Language.getInstance().reorder(textRenderer.trimToWidth(line, colW)), cx + (i % 2) * (colW + 4), y + (i / 2) * LINE, GRAY);
             }
             y += (products.size() + 1) / 2 * LINE;
@@ -1662,17 +1644,16 @@ public class PlanScreen extends BlueprintScreen {
             return null;
         }
         if (state.lastMarketSales > 0 || state.lastMarketOrders > 0) {
-            context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.market.last", state.lastMarketSales, state.lastMarketOrders), cx, y, GRAY);
+            context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.market.last", state.lastMarketSales, state.lastMarketOrders), cx, y, GRAY);
         }
         y += LINE;
         UUID me = client == null || client.player == null ? null : client.player.getUuid();
         long waiting = state.orders.stream().filter(o -> o.player.equals(me) && !o.ready).count();
         long ready = state.orders.stream().filter(o -> o.player.equals(me) && o.ready).count();
-        context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.market.orders", waiting, ready), cx, y, WHITE);
+        context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.market.orders", waiting, ready), cx, y, WHITE);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal((marketPage + 1) + " / " + marketPages()), cx + 35, cy + ch - 13, GRAY);
-        return Text.translatable("gui.mca_vie.plan.hint.market");
+        return Text.translatable("gui.better_mca.plan.hint.market");
     }
-
 
     private List<CivilRegistry.Entry> registryEntries() {
         return VillageState.of(village).registry.stream().filter(e -> registryFilter < 0 || e.kind() == registryFilter).toList();
@@ -1685,7 +1666,7 @@ public class PlanScreen extends BlueprintScreen {
         int start = y;
         Text hovered = null;
         if (entries.isEmpty()) {
-            context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.registry.empty"), cx, y, GRAY);
+            context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.registry.empty"), cx, y, GRAY);
             y += LINE;
         }
         int width = cw - 6;
@@ -1713,25 +1694,24 @@ public class PlanScreen extends BlueprintScreen {
                 counts[e.kind()]++;
             }
         }
-        return Text.translatable("gui.mca_vie.registry.year", year, counts[0], counts[1], counts[2]);
+        return Text.translatable("gui.better_mca.registry.year", year, counts[0], counts[1], counts[2]);
     }
-
 
     private Text renderJustice(DrawContext context) {
         VillageState state = VillageState.of(village);
         VillageConfig config = VillageConfig.get();
         long today = today();
-        Text status = state.prisonActive ? Text.translatable("gui.mca_vie.justice.prison_ok", config.prisonDays)
-                : Text.translatable("gui.mca_vie.justice.no_prison", config.building("prison") == null ? "" : config.building("prison").requiredRank().getName());
+        Text status = state.prisonActive ? Text.translatable("gui.better_mca.justice.prison_ok", config.prisonDays)
+                : Text.translatable("gui.better_mca.justice.no_prison", config.building("prison") == null ? "" : config.building("prison").requiredRank().getName());
         List<OrderedText> statusLines = textRenderer.wrapLines(status, cw);
         for (int i = 0; i < Math.min(2, statusLines.size()); i++) {
             context.drawTextWithShadow(textRenderer, statusLines.get(i), cx, cy + i * 10, state.prisonActive ? GREEN : GRAY);
         }
-        context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.plan.justice.cases", state.cases.size()), cx, cy + 24, LABEL);
+        context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.plan.justice.cases", state.cases.size()), cx, cy + 24, LABEL);
         int rows = justiceRows();
         int y = cy + 36;
         if (state.cases.isEmpty()) {
-            context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.justice.no_case"), cx + 4, y + 5, GRAY);
+            context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.justice.no_case"), cx + 4, y + 5, GRAY);
         }
         int textW = cw - 98;
         for (int i = 0; i < rows; i++) {
@@ -1741,26 +1721,25 @@ public class PlanScreen extends BlueprintScreen {
             }
             VillageState.Case c = state.cases.get(index);
             long left = Math.max(0, c.day + config.judgmentDays - today);
-            context.drawTextWithShadow(textRenderer, Language.getInstance().reorder(textRenderer.trimToWidth(Text.translatable("gui.mca_vie.justice.case", c.name, c.amount), textW)), cx + 4, y, WHITE);
-            context.drawTextWithShadow(textRenderer, Language.getInstance().reorder(textRenderer.trimToWidth(Text.translatable("gui.mca_vie.justice.case_due", left), textW)), cx + 4, y + 10, GRAY);
+            context.drawTextWithShadow(textRenderer, Language.getInstance().reorder(textRenderer.trimToWidth(Text.translatable("gui.better_mca.justice.case", c.name, c.amount), textW)), cx + 4, y, WHITE);
+            context.drawTextWithShadow(textRenderer, Language.getInstance().reorder(textRenderer.trimToWidth(Text.translatable("gui.better_mca.justice.case_due", left), textW)), cx + 4, y + 10, GRAY);
             y += 22;
         }
         int top = cy + 36 + rows * 22 + 4;
         context.fill(cx - 2, top - 3, cx + cw + 2, top - 2, 0x30ffffff);
         int py = beginScroll(context, top);
         int start = py;
-        py = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.justice.prisoners", state.prisoners.size()), cx, py, cw - 6, GOLD);
+        py = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.justice.prisoners", state.prisoners.size()), cx, py, cw - 6, GOLD);
         for (VillageState.Prisoner p : state.prisoners.values()) {
-            py = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.mca_vie.justice.prisoner", p.name, Math.max(0, p.releaseDay - today)), cx + 6, py, cw - 12, GRAY);
+            py = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.justice.prisoner", p.name, Math.max(0, p.releaseDay - today)), cx + 6, py, cw - 12, GRAY);
         }
         endScroll(context, top, start, py);
         if (!allowed(VillageRights.JUSTICE)) {
-            return Text.translatable("gui.mca_vie.justice.rank_low", Text.translatable(VillageRights.JUSTICE.getTranslationKey()),
+            return Text.translatable("gui.better_mca.justice.rank_low", Text.translatable(VillageRights.JUSTICE.getTranslationKey()),
                     rank == null ? Text.literal("?") : Text.translatable(rank.getTranslationKey())).formatted(Formatting.RED);
         }
-        return Text.translatable("gui.mca_vie.justice.hint", config.crimeHappiness);
+        return Text.translatable("gui.better_mca.justice.hint", config.crimeHappiness);
     }
-
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -1849,13 +1828,16 @@ public class PlanScreen extends BlueprintScreen {
                 if (drawRects.isEmpty()) {
                     List<Building> hit = buildingsAt(a[0], a[1]);
                     Integer id = hit.isEmpty() ? null : hit.get(0).getId();
-                    if (!java.util.Objects.equals(id, selectedId)) {
-                        selectedId = id;
-                        mapMessage = null;
-                        rebuild();
+                    if (id != null || selectedId != null) {
+                        if (!java.util.Objects.equals(id, selectedId)) {
+                            selectedId = id;
+                            mapMessage = null;
+                            rebuild();
+                        }
+                        return true;
                     }
                 }
-                return true;
+                b = a;
             }
             selectedId = null;
             addRect(dragRect(a, b));
@@ -1872,7 +1854,7 @@ public class PlanScreen extends BlueprintScreen {
         }
         next.add(r);
         if (next.size() > 16) {
-            mapMessage = Text.translatable("msg.mca_vie.map.too_many");
+            mapMessage = Text.translatable("msg.better_mca.map.too_many");
             mapMessageColor = RED;
             return;
         }
@@ -1884,7 +1866,7 @@ public class PlanScreen extends BlueprintScreen {
             maxZ = Math.max(maxZ, q[3]);
         }
         if (maxX - minX >= 128 || maxZ - minZ >= 128) {
-            mapMessage = Text.translatable("msg.mca_vie.map.too_big");
+            mapMessage = Text.translatable("msg.better_mca.map.too_big");
             mapMessageColor = RED;
             return;
         }

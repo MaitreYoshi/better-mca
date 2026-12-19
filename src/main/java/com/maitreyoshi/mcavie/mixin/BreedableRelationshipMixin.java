@@ -38,7 +38,7 @@ public abstract class BreedableRelationshipMixin extends Relationship<VillagerEn
             if (!player.getAbilities().creativeMode) {
                 stack.decrement(1);
             }
-            player.sendMessage(Text.translatable("gui.mca_vie.cured", villager.getName()), true);
+            player.sendMessage(Text.translatable("gui.better_mca.cured", villager.getName()), true);
             ci.cancel();
             return;
         }
@@ -55,7 +55,7 @@ public abstract class BreedableRelationshipMixin extends Relationship<VillagerEn
     @Inject(method = "startProcreating", at = @At("HEAD"), cancellable = true)
     private void mcavie$menopause(long time, CallbackInfo ci) {
         if (LifeCycle.isMenopausal(entity)) {
-            entity.sendChatToAllAround(Text.translatable("msg.mca_vie.menopause"));
+            entity.sendChatToAllAround(Text.translatable("msg.better_mca.menopause"));
             ci.cancel();
         }
     }

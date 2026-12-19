@@ -41,7 +41,7 @@ public final class PlanMapClient {
                 texture.getImage().setColor(i % size, i / size, colors[i]);
             }
             texture.upload();
-            id = MinecraftClient.getInstance().getTextureManager().registerDynamicTexture("mca_vie_plan_map", texture);
+            id = MinecraftClient.getInstance().getTextureManager().registerDynamicTexture("better_mca_plan_map", texture);
         }
 
         void close() {

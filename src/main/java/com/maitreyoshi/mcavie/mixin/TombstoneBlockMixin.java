@@ -39,7 +39,7 @@ public abstract class TombstoneBlockMixin extends BlockWithEntity {
     @Override
     public void onBlockBreakStart(BlockState state, World world, BlockPos pos, PlayerEntity player) {
         if (!world.isClient && !VaultBlock.silkTouch(player) && TombstoneBlock.Data.of(world.getBlockEntity(pos)).map(TombstoneBlock.Data::hasEntity).orElse(false)) {
-            player.sendMessage(Text.translatable("tomb.mca_vie.occupied").formatted(Formatting.GOLD), true);
+            player.sendMessage(Text.translatable("tomb.better_mca.occupied").formatted(Formatting.GOLD), true);
         }
         super.onBlockBreakStart(state, world, pos, player);
     }

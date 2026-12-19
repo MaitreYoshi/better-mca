@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public class PhoneRegistry extends PersistentState {
-    private static final String DATA_ID = "mca_vie_phones";
+    private static final String DATA_ID = "better_mca_phones";
     public static final int NUMBERS = 1000;
 
     private final Map<Integer, Phone> phones = new HashMap<>();

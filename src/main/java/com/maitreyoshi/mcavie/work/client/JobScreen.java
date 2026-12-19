@@ -61,7 +61,7 @@ public class JobScreen extends Screen {
     private static final int REFUSAL_FADE = 20;
 
     public JobScreen(Entity villager, @Nullable Screen parent) {
-        super(Text.translatable("job.mca_vie.screen_title", villager.getName()));
+        super(Text.translatable("job.better_mca.screen_title", villager.getName()));
         this.villager = villager;
         this.parent = parent;
         WorkClient.Info info = WorkClient.get(villager.getId());
@@ -93,26 +93,26 @@ public class JobScreen extends Screen {
         int detailWidth = panelWidth - LIST_WIDTH - PAD * 2;
         int y = top + panelHeight - BUTTON_HEIGHT - PAD;
         if (selected != current) {
-            ButtonWidget hire = ButtonWidget.builder(Text.translatable("job.mca_vie.hire", selected.getName()), b -> hire())
+            ButtonWidget hire = ButtonWidget.builder(Text.translatable("job.better_mca.hire", selected.getName()), b -> hire())
                     .dimensions(detailLeft, y, detailWidth, BUTTON_HEIGHT).build();
             actions.add(addDrawableChild(hire));
             return;
         }
         int third = (detailWidth - PAD) / 3;
         boolean craft = selected.isCraft();
-        ButtonWidget show = ButtonWidget.builder(Text.translatable("job.mca_vie.show"), b -> WorkClient.showWorkstation(villager.getUuid()))
+        ButtonWidget show = ButtonWidget.builder(Text.translatable("job.better_mca.show"), b -> WorkClient.showWorkstation(villager.getUuid()))
                 .dimensions(detailLeft, y, third, BUTTON_HEIGHT)
-                .tooltip(Tooltip.of(Text.translatable("job.mca_vie.show.tooltip"))).build();
-        ButtonWidget link = ButtonWidget.builder(Text.translatable("job.mca_vie.choose_depot"), b -> {
+                .tooltip(Tooltip.of(Text.translatable("job.better_mca.show.tooltip"))).build();
+        ButtonWidget link = ButtonWidget.builder(Text.translatable("job.better_mca.choose_depot"), b -> {
             WorkClient.pickDepot(villager.getUuid());
             if (client != null) {
                 client.setScreen(null);
             }
         }).dimensions(detailLeft + third + PAD / 2, y, third, BUTTON_HEIGHT)
-                .tooltip(Tooltip.of(Text.translatable("job.mca_vie.choose_depot.tooltip"))).build();
+                .tooltip(Tooltip.of(Text.translatable("job.better_mca.choose_depot.tooltip"))).build();
         show.active = craft;
         link.active = craft;
-        ButtonWidget fire = ButtonWidget.builder(Text.translatable("job.mca_vie.fire").formatted(Formatting.RED), b -> confirm(Job.NONE))
+        ButtonWidget fire = ButtonWidget.builder(Text.translatable("job.better_mca.fire").formatted(Formatting.RED), b -> confirm(Job.NONE))
                 .dimensions(detailLeft + (third + PAD / 2) * 2, y, detailWidth - (third + PAD / 2) * 2, BUTTON_HEIGHT).build();
         actions.add(addDrawableChild(show));
         actions.add(addDrawableChild(link));
@@ -134,15 +134,15 @@ public class JobScreen extends Screen {
         }
         Job current = currentJob();
         Text message = target == Job.NONE
-                ? Text.translatable("job.mca_vie.confirm_fire", villager.getName(), current.getName())
-                : Text.translatable("job.mca_vie.confirm_change", villager.getName(), current.getName(), target.getName());
+                ? Text.translatable("job.better_mca.confirm_fire", villager.getName(), current.getName())
+                : Text.translatable("job.better_mca.confirm_change", villager.getName(), current.getName(), target.getName());
         client.setScreen(new ConfirmScreen(yes -> {
             if (yes) {
                 apply(target);
             } else if (client != null) {
                 client.setScreen(this);
             }
-        }, Text.translatable("job.mca_vie.confirm_title"), message));
+        }, Text.translatable("job.better_mca.confirm_title"), message));
     }
 
     private void apply(Job job) {
@@ -232,7 +232,7 @@ public class JobScreen extends Screen {
         context.drawItem(iconOf(selected), x, y);
         context.drawTextWithShadow(textRenderer, selected.getName().copy().formatted(Formatting.BOLD), x + 20, y + 4, 0xFFFFFF);
         if (isCurrent) {
-            context.drawTextWithShadow(textRenderer, Text.translatable("job.mca_vie.current").formatted(Formatting.GOLD),
+            context.drawTextWithShadow(textRenderer, Text.translatable("job.better_mca.current").formatted(Formatting.GOLD),
                     x + 24 + textRenderer.getWidth(selected.getName().copy().formatted(Formatting.BOLD)), y + 4, 0xFFFFFF);
         }
         y += 22;
@@ -248,7 +248,7 @@ public class JobScreen extends Screen {
         int contentTop = y;
 
         int textWidth = isCurrent ? w - 40 : w;
-        for (OrderedText line : textRenderer.wrapLines(Text.translatable("job.mca_vie.desc." + selected.id()), textWidth)) {
+        for (OrderedText line : textRenderer.wrapLines(Text.translatable("job.better_mca.desc." + selected.id()), textWidth)) {
             context.drawTextWithShadow(textRenderer, line, x, y, 0xD0D0D0);
             y += 10;
         }
@@ -256,14 +256,14 @@ public class JobScreen extends Screen {
 
         WorkstationBlock station = WorkBlocks.forJob(selected);
         Text place = station != null
-                ? Text.translatable("job.mca_vie.workstation_label", station.getName().copy().formatted(Formatting.WHITE))
-                : Text.translatable("job.mca_vie.no_workstation_needed");
+                ? Text.translatable("job.better_mca.workstation_label", station.getName().copy().formatted(Formatting.WHITE))
+                : Text.translatable("job.better_mca.no_workstation_needed");
         context.drawTextWithShadow(textRenderer, place.copy().formatted(Formatting.GRAY), x, y, 0xFFFFFF);
         y += 12;
-        y = renderItems(context, x, y, "job.mca_vie.consumes", consumes(selected));
-        y = renderItems(context, x, y, "job.mca_vie.produces", produces(selected));
+        y = renderItems(context, x, y, "job.better_mca.consumes", consumes(selected));
+        y = renderItems(context, x, y, "job.better_mca.produces", produces(selected));
         if (selected.isCraft()) {
-            context.drawTextWithShadow(textRenderer, Text.translatable("job.mca_vie.hours", WorkManager.START_HOUR, WorkManager.END_HOUR)
+            context.drawTextWithShadow(textRenderer, Text.translatable("job.better_mca.hours", WorkManager.START_HOUR, WorkManager.END_HOUR)
                     .formatted(Formatting.GRAY), x, y, 0xFFFFFF);
             y += 14;
         }
@@ -299,11 +299,11 @@ public class JobScreen extends Screen {
 
     private int renderProgress(DrawContext context, WorkClient.Info info, int x, int y, int w) {
         int level = Math.max(1, Math.min(5, info.level()));
-        Text levelName = Text.translatable("job.mca_vie.level." + level).formatted(Formatting.GOLD);
+        Text levelName = Text.translatable("job.better_mca.level." + level).formatted(Formatting.GOLD);
         int next = WorkManager.nextLevelExperience(level);
         int from = WorkManager.levelExperience(level);
-        Text xpText = next < 0 ? Text.translatable("job.mca_vie.max_level")
-                : Text.translatable("job.mca_vie.level_xp", info.experience() - from, next - from);
+        Text xpText = next < 0 ? Text.translatable("job.better_mca.max_level")
+                : Text.translatable("job.better_mca.level_xp", info.experience() - from, next - from);
         context.drawTextWithShadow(textRenderer, levelName, x, y, 0xFFFFFF);
         context.drawTextWithShadow(textRenderer, xpText.copy().formatted(Formatting.GRAY), x + w - textRenderer.getWidth(xpText), y, 0xFFFFFF);
         y += 11;
@@ -311,9 +311,9 @@ public class JobScreen extends Screen {
         context.fill(x, y, x + w, y + 5, 0xFF2A2A2A);
         context.fill(x, y, x + (int) (w * progress), y + 5, 0xFF7FD34E);
         y += 10;
-        context.drawTextWithShadow(textRenderer, Text.translatable("job.mca_vie.status_label", WorkClient.statusText(info)), x, y, 0xFFFFFF);
+        context.drawTextWithShadow(textRenderer, Text.translatable("job.better_mca.status_label", WorkClient.statusText(info)), x, y, 0xFFFFFF);
         y += 11;
-        Text depot = Text.translatable(info.hasDepot() ? "job.mca_vie.has_depot" : "job.mca_vie.no_depot")
+        Text depot = Text.translatable(info.hasDepot() ? "job.better_mca.has_depot" : "job.better_mca.no_depot")
                 .formatted(info.hasDepot() ? Formatting.GREEN : Formatting.GOLD);
         for (OrderedText line : textRenderer.wrapLines(depot, w)) {
             context.drawTextWithShadow(textRenderer, line, x, y, 0xFFFFFF);

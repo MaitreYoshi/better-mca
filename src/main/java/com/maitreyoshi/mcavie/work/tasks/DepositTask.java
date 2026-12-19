@@ -156,7 +156,7 @@ public class DepositTask extends MultiTickTask<VillagerEntityMCA> {
         }
         NOTIFIED.put(villager.getUuid(), day);
         WorkRegistry.Record record = WorkManager.findRecord(villager);
-        Text message = Text.translatable(record == null || record.depot == null ? "job.mca_vie.no_depot_full" : "job.mca_vie.depot_full",
+        Text message = Text.translatable(record == null || record.depot == null ? "job.better_mca.no_depot_full" : "job.better_mca.depot_full",
                 villager.getName()).formatted(Formatting.YELLOW);
         for (ServerPlayerEntity player : recipients(world, villager, record)) {
             player.sendMessage(message, false);

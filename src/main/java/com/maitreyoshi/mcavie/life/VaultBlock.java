@@ -57,7 +57,7 @@ public class VaultBlock extends TombstoneBlock {
     public static final int NONE = -2;
     public static final int TITLE = -1;
     public static final int TITLE_MAX = 32;
-    private static final String SLOTS_KEY = "mca_vie:vault_slots";
+    private static final String SLOTS_KEY = "better_mca:vault_slots";
     public static final Identifier TITLE_OPEN = MCAVie.id("vault_title_open");
     public static final Identifier TITLE_SET = MCAVie.id("vault_title_set");
     private static final double[][] BOXES = {
@@ -283,7 +283,7 @@ public class VaultBlock extends TombstoneBlock {
     @Override
     public void onBlockBreakStart(BlockState state, World world, BlockPos pos, PlayerEntity player) {
         if (!world.isClient && !silkTouch(player) && occupied(world, master(pos, state), state.get(Properties.HORIZONTAL_FACING))) {
-            player.sendMessage(Text.translatable("tomb.mca_vie.vault.occupied").formatted(Formatting.GOLD), true);
+            player.sendMessage(Text.translatable("tomb.better_mca.vault.occupied").formatted(Formatting.GOLD), true);
         }
     }
 
@@ -372,7 +372,7 @@ public class VaultBlock extends TombstoneBlock {
     private static void openTitle(ServerPlayerEntity player, ServerWorld world, BlockPos master, Direction facing) {
         titleHolder(world, master, facing).ifPresent(holder -> {
             if (!canEdit(player, holder)) {
-                player.sendMessage(Text.translatable("tomb.mca_vie.vault.not_owner").formatted(Formatting.RED), true);
+                player.sendMessage(Text.translatable("tomb.better_mca.vault.not_owner").formatted(Formatting.RED), true);
                 return;
             }
             String title = ((TombstoneDetails.Holder) holder).mcavie$vaultTitle();

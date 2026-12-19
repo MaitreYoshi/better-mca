@@ -20,12 +20,11 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
-
 public final class PlayerAges {
     public static final Identifier SET_AGE = MCAVie.id("set_player_age");
     public static final int DEFAULT_AGE = 25;
     public static final int MAX_AGE = 100;
-    public static final String YEARS_KEY = "mca_vie:age_years";
+    public static final String YEARS_KEY = "better_mca:age_years";
     public static final int FINAL_SLEEP_AGE = 80;
     public static final Identifier FINAL_SLEEP_OFFER = MCAVie.id("final_sleep_offer");
     public static final Identifier FINAL_SLEEP = MCAVie.id("final_sleep");
@@ -67,8 +66,8 @@ public final class PlayerAges {
                             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                             int years = years(player);
                             ctx.getSource().sendFeedback(() -> years < 0
-                                    ? net.minecraft.text.Text.translatable("command.mca_vie.myage.none")
-                                    : net.minecraft.text.Text.translatable("command.mca_vie.myage.current", years), false);
+                                    ? net.minecraft.text.Text.translatable("command.better_mca.myage.none")
+                                    : net.minecraft.text.Text.translatable("command.better_mca.myage.current", years), false);
                             return Math.max(0, years);
                         })
                         .then(net.minecraft.server.command.CommandManager.argument("years", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, MAX_AGE))
@@ -76,23 +75,23 @@ public final class PlayerAges {
                                     ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                                     int years = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "years");
                                     if (!modeActive(player.getServer())) {
-                                        ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.mca_vie.myage.off"));
+                                        ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.better_mca.myage.off"));
                                         return 0;
                                     }
                                     if (!ctx.getSource().hasPermissionLevel(2) && years(player) >= 0) {
-                                        ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.mca_vie.myage.already"));
+                                        ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.better_mca.myage.already"));
                                         return 0;
                                     }
                                     setAge(player, years);
                                     apply(player);
-                                    ctx.getSource().sendFeedback(() -> net.minecraft.text.Text.translatable("command.mca_vie.myage.set", years), false);
+                                    ctx.getSource().sendFeedback(() -> net.minecraft.text.Text.translatable("command.better_mca.myage.set", years), false);
                                     return 1;
                                 })
                                 .then(net.minecraft.server.command.CommandManager.argument("targets", net.minecraft.command.argument.EntityArgumentType.players())
                                         .requires(src -> src.hasPermissionLevel(2))
                                         .executes(ctx -> {
                                             if (!modeActive(ctx.getSource().getServer())) {
-                                                ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.mca_vie.myage.off"));
+                                                ctx.getSource().sendError(net.minecraft.text.Text.translatable("command.better_mca.myage.off"));
                                                 return 0;
                                             }
                                             int years = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "years");
@@ -101,7 +100,7 @@ public final class PlayerAges {
                                                 setAge(target, years);
                                                 apply(target);
                                             }
-                                            ctx.getSource().sendFeedback(() -> net.minecraft.text.Text.translatable("command.mca_vie.myage.set_others", targets.size(), years), true);
+                                            ctx.getSource().sendFeedback(() -> net.minecraft.text.Text.translatable("command.better_mca.myage.set_others", targets.size(), years), true);
                                             return targets.size();
                                         })))));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -123,7 +122,7 @@ public final class PlayerAges {
         ServerPlayNetworking.registerGlobalReceiver(FINAL_SLEEP, (server, player, handler, buf, responseSender) ->
                 server.execute(() -> {
                     if (player.isSleeping() && canSleepForever(player)) {
-                        die(player, "msg.mca_vie.final_sleep.death");
+                        die(player, "msg.better_mca.final_sleep.death");
                     }
                 }));
     }
@@ -178,7 +177,7 @@ public final class PlayerAges {
         ServerWorld world = player.getServerWorld();
         int years = modeActive(server) ? LifeCycle.ageInYears(birth, WorldCalendar.now(world).dayIndex()) : DEFAULT_AGE;
         if (years >= Wellbeing.MAX_AGE && player.isAlive() && Rebirth.possible(player)) {
-            die(player, "msg.mca_vie.old_age.death");
+            die(player, "msg.better_mca.old_age.death");
             return;
         }
         PlayerSaveData data = PlayerSaveData.get(player);
@@ -240,7 +239,7 @@ public final class PlayerAges {
         }
         boolean shown = player.getServerWorld().getGameRules().getBoolean(net.minecraft.world.GameRules.SHOW_DEATH_MESSAGES);
         player.getServerWorld().getGameRules().get(net.minecraft.world.GameRules.SHOW_DEATH_MESSAGES).set(false, player.getServer());
-        DEATH_REASONS.put(player.getUuid(), net.minecraft.text.Text.translatable("death.mca_vie.old_age", Math.max(0, years(player))));
+        DEATH_REASONS.put(player.getUuid(), net.minecraft.text.Text.translatable("death.better_mca.old_age", Math.max(0, years(player))));
         try {
             player.damage(player.getDamageSources().outOfWorld(), Float.MAX_VALUE);
         } finally {
@@ -267,7 +266,7 @@ public final class PlayerAges {
         if (on) {
             server.getPlayerManager().getPlayerList().forEach(PlayerAges::hint);
         }
-        source.sendFeedback(() -> net.minecraft.text.Text.translatable(on ? "command.mca_vie.generation.on" : "command.mca_vie.generation.off"), true);
+        source.sendFeedback(() -> net.minecraft.text.Text.translatable(on ? "command.better_mca.generation.on" : "command.better_mca.generation.off"), true);
         return 1;
     }
 }

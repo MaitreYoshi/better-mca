@@ -16,7 +16,7 @@ import java.util.UUID;
 public class WorkRegistry extends PersistentState {
     private static final String DATA_ID = "mca_surnames_work";
     public static final int DEFAULT_RADIUS = 24;
-    public static final String RETIRED_PREFIX = "mca_vie.retired:";
+    public static final String RETIRED_PREFIX = "better_mca.retired:";
 
     private final Map<UUID, Record> records = new HashMap<>();
 
@@ -54,7 +54,7 @@ public class WorkRegistry extends PersistentState {
         Record record = records.get(uuid);
         String former = record == null ? null : record.formerJob;
         if (former == null) {
-            return deceased ? "" : "job.mca_vie." + Job.RETIRED.id();
+            return deceased ? "" : "job.better_mca." + Job.RETIRED.id();
         }
         return deceased ? former : RETIRED_PREFIX + former;
     }
@@ -97,6 +97,8 @@ public class WorkRegistry extends PersistentState {
         public int level = 1;
         public int experience;
         public boolean apprenticeChosen;
+        public double schooling;
+        public long lessonDay = -1;
         @Nullable
         public String formerJob;
         @Nullable
@@ -141,6 +143,10 @@ public class WorkRegistry extends PersistentState {
             nbt.putInt("level", level);
             nbt.putInt("experience", experience);
             nbt.putBoolean("apprenticeChosen", apprenticeChosen);
+            if (schooling > 0) {
+                nbt.putDouble("schooling", schooling);
+                nbt.putLong("lessonDay", lessonDay);
+            }
             if (formerJob != null) {
                 nbt.putString("formerJob", formerJob);
             }
@@ -192,6 +198,8 @@ public class WorkRegistry extends PersistentState {
             record.level = Math.max(1, nbt.getInt("level"));
             record.experience = nbt.getInt("experience");
             record.apprenticeChosen = nbt.getBoolean("apprenticeChosen");
+            record.schooling = nbt.getDouble("schooling");
+            record.lessonDay = nbt.contains("lessonDay") ? nbt.getLong("lessonDay") : -1;
             record.formerJob = nbt.contains("formerJob") ? nbt.getString("formerJob") : null;
             record.employer = nbt.containsUuid("employer") ? nbt.getUuid("employer") : null;
             record.depotDimension = nbt.contains("depotDimension") ? Identifier.tryParse(nbt.getString("depotDimension")) : null;

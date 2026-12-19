@@ -210,7 +210,7 @@ def add_tex(name, px):
     path = os.path.join(OUT, "monument_" + name + ".png")
     with open(path, "wb") as f:
         f.write(data)
-    textures.append({"path": path, "name": "monument_" + name + ".png", "folder": "block", "namespace": "mca_vie",
+    textures.append({"path": path, "name": "monument_" + name + ".png", "folder": "block", "namespace": "better_mca",
                      "id": str(len(textures)), "particle": len(textures) == 0, "width": len(px[0]), "height": len(px),
                      "uv_width": 16, "uv_height": 16, "render_mode": "default", "visible": True, "saved": True,
                      "uuid": str(uuid.uuid4()), "source": "data:image/png;base64," + base64.b64encode(data).decode()})

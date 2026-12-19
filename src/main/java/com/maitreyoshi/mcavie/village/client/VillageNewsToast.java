@@ -31,9 +31,9 @@ public final class VillageNewsToast implements Toast {
     public VillageNewsToast(int kind, Text body) {
         this.kind = kind;
         this.title = Text.translatable(switch (kind) {
-            case VillageNews.MARRIAGE -> "toast.mca_vie.title.marriage";
-            case VillageNews.DEATH, VillageNews.ZOMBIE -> "toast.mca_vie.title.death";
-            default -> "toast.mca_vie.title.birth";
+            case VillageNews.MARRIAGE -> "toast.better_mca.title.marriage";
+            case VillageNews.DEATH, VillageNews.ZOMBIE -> "toast.better_mca.title.death";
+            default -> "toast.better_mca.title.birth";
         });
         TextRenderer font = MinecraftClient.getInstance().textRenderer;
         List<OrderedText> wrapped = font.wrapLines(body, WIDTH - 36);

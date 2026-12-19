@@ -4,6 +4,7 @@ import com.maitreyoshi.mcavie.calendar.WorldCalendar;
 import com.maitreyoshi.mcavie.life.LifeCycle;
 import com.maitreyoshi.mcavie.life.LifeRegistry;
 import com.maitreyoshi.mcavie.life.Wellbeing;
+import com.maitreyoshi.mcavie.village.School;
 import com.maitreyoshi.mcavie.work.Job;
 import com.maitreyoshi.mcavie.work.WorkGesture;
 import com.maitreyoshi.mcavie.work.WorkManager;
@@ -44,6 +45,11 @@ public class TeacherTask extends AbstractJobTask {
     }
 
     @Override
+    protected boolean shouldRun(ServerWorld world, VillagerEntityMCA villager) {
+        return !School.isTeaching(villager) && super.shouldRun(world, villager);
+    }
+
+    @Override
     protected boolean canWork(ServerWorld world, VillagerEntityMCA villager) {
         long now = world.getTime();
         if (now < nextScan) {
@@ -56,7 +62,7 @@ public class TeacherTask extends AbstractJobTask {
 
     @Override
     protected boolean keepWorking(ServerWorld world, VillagerEntityMCA villager) {
-        return lessonTicks < LESSON_TICKS;
+        return lessonTicks < LESSON_TICKS && !School.isTeaching(villager);
     }
 
     @Override

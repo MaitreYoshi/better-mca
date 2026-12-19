@@ -43,14 +43,20 @@ public final class SurnameNetwork {
             });
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(RANDOM_SURNAME, (server, player, handler, buf, responseSender) ->
-                server.execute(() -> {
-                    PacketByteBuf out = PacketByteBufs.create();
+        ServerPlayNetworking.registerGlobalReceiver(RANDOM_SURNAME, (server, player, handler, buf, responseSender) -> {
+            UUID target = buf.readableBytes() >= 16 ? buf.readUuid() : null;
+            server.execute(() -> {
+                PacketByteBuf out = PacketByteBufs.create();
+                if (target != null && player.getServerWorld().getEntity(target) instanceof VillagerEntityMCA villager) {
+                    out.writeString(SurnameText.display(SurnameLists.pickAny(), villager.getGenetics().getGender()));
+                } else {
                     PlayerSaveData data = PlayerSaveData.get(player);
                     Gender gender = data.getEntityData() != null ? data.getGender() : Gender.MALE;
-                    out.writeString(SurnameText.display(Surnames.randomSurnameFor(player), gender));
-                    ServerPlayNetworking.send(player, RANDOM_SURNAME_RESULT, out);
-                }));
+                    out.writeString(SurnameText.display(SurnameLists.pickAny(), gender));
+                }
+                ServerPlayNetworking.send(player, RANDOM_SURNAME_RESULT, out);
+            });
+        });
 
         ServerPlayNetworking.registerGlobalReceiver(BABY_SURNAME, (server, player, handler, buf, responseSender) -> {
             int slot = buf.readVarInt();
@@ -98,7 +104,7 @@ public final class SurnameNetwork {
                 Surnames.uppercasePlayer(handler.player);
             }
             if (surname == null && net.conczin.mca.server.world.data.PlayerSaveData.get(handler.player).isEntityDataSet()) {
-                handler.player.sendMessage(net.minecraft.text.Text.translatable("command.mca_vie.none"), false);
+                handler.player.sendMessage(net.minecraft.text.Text.translatable("command.better_mca.none"), false);
             }
         });
     }

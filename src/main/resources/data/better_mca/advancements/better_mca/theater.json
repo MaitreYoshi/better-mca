@@ -1,0 +1,23 @@
+{
+  "parent": "better_mca:better_mca/village_10",
+  "display": {
+    "icon": {
+      "item": "minecraft:note_block"
+    },
+    "title": {
+      "translate": "advancements.better_mca.better_mca.theater.title"
+    },
+    "description": {
+      "translate": "advancements.better_mca.better_mca.theater.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

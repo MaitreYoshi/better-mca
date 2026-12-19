@@ -31,7 +31,7 @@ public class AgeScreen extends Screen {
     private int shownYears = -1;
 
     public AgeScreen() {
-        super(Text.translatable("gui.mca_vie.ask_age.title"));
+        super(Text.translatable("gui.better_mca.ask_age.title"));
     }
 
     @Override
@@ -39,9 +39,9 @@ public class AgeScreen extends Screen {
         int bottom = height - 30;
         String text = field != null ? field.getText() : String.valueOf(START_AGE);
         slider = addDrawableChild(new AgeSlider(width / 2 - 100, bottom - 26, 200, 20));
-        field = new TextFieldWidget(textRenderer, width / 2 - 100, bottom, 60, 20, Text.translatable("gui.mca_vie.player_age"));
+        field = new TextFieldWidget(textRenderer, width / 2 - 100, bottom, 60, 20, Text.translatable("gui.better_mca.player_age"));
         field.setMaxLength(3);
-        field.setPlaceholder(Text.translatable("gui.mca_vie.player_age"));
+        field.setPlaceholder(Text.translatable("gui.better_mca.player_age"));
         field.setTextPredicate(t -> t.chars().allMatch(Character::isDigit));
         field.setText(text);
         field.setChangedListener(t -> update());
@@ -148,7 +148,7 @@ public class AgeScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 14, 0xF0E0C0);
-        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.ask_age.hint"), width / 2, 28, 0xA0A0A0);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.ask_age.hint"), width / 2, 28, 0xA0A0A0);
         LivingEntity body = preview();
         if (body == null && client != null) {
             body = client.player;
@@ -181,7 +181,7 @@ public class AgeScreen extends Screen {
 
         @Override
         protected void updateMessage() {
-            setMessage(Text.translatable("gui.mca_vie.rebirth.age", years()));
+            setMessage(Text.translatable("gui.better_mca.rebirth.age", years()));
         }
 
         @Override

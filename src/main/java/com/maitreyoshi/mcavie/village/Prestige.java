@@ -136,7 +136,7 @@ public final class Prestige {
                     status = Status.TOO_HIGH;
                 } else if (!b.getBuildingType().grouped() && surface < rule.minSurface) {
                     status = Status.TOO_SMALL;
-                } else if (counted >= rule.maxCount || (rule.workshop && workshops >= config.workshopMaxTotal)) {
+                } else if (rule.maxCount > 0 && counted >= rule.maxCount || (rule.workshop && workshops >= config.workshopMaxTotal)) {
                     status = Status.OVER_MAX;
                 } else if (decayed.contains(b.getId()) && !protectedKey) {
                     status = Status.DECAYED;

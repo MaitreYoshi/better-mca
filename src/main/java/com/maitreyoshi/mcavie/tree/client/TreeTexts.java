@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import java.time.LocalDate;
 
 public final class TreeTexts {
-    private static final String PREFIX = "tree.mca_vie.";
+    private static final String PREFIX = "tree.better_mca.";
 
     private TreeTexts() {
     }
@@ -93,7 +93,7 @@ public final class TreeTexts {
     }
 
     public static Text age(int years) {
-        return Text.translatable(years <= 1 ? "gui.mca_vie.age_one" : "gui.mca_vie.age", years);
+        return Text.translatable(years <= 1 ? "gui.better_mca.age_one" : "gui.better_mca.age", years);
     }
 
     public static int liveAge(@Nullable Long exactBirth, long birth, long today) {
@@ -146,11 +146,11 @@ public final class TreeTexts {
 
     private static Text dateOf(LocalDate date) {
         Text dayOfMonth = date.getDayOfMonth() == 1
-                ? Text.translatable("calendar.mca_vie.first_day")
+                ? Text.translatable("calendar.better_mca.first_day")
                 : Text.literal(String.valueOf(date.getDayOfMonth()));
         return Text.translatable(PREFIX + "date",
                 dayOfMonth,
-                Text.translatable("calendar.mca_vie.month." + date.getMonthValue()),
+                Text.translatable("calendar.better_mca.month." + date.getMonthValue()),
                 date.getYear() <= 0 ? date.getYear() - 1 : date.getYear());
     }
 
@@ -158,7 +158,7 @@ public final class TreeTexts {
         String key = person.professionKey();
         if (key != null && key.startsWith(WorkRegistry.RETIRED_PREFIX)) {
             String former = key.substring(WorkRegistry.RETIRED_PREFIX.length());
-            return I18n.hasTranslation(former) ? I18n.translate("job.mca_vie.retired_as", I18n.translate(former)) : I18n.translate("job.mca_vie.retired");
+            return I18n.hasTranslation(former) ? I18n.translate("job.better_mca.retired_as", I18n.translate(former)) : I18n.translate("job.better_mca.retired");
         }
         if (key == null || key.isBlank() || !I18n.hasTranslation(key)) {
             return "";

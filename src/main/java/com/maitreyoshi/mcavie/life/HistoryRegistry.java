@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class HistoryRegistry extends PersistentState {
-    private static final String DATA_ID = "mca_vie_history";
+    private static final String DATA_ID = "better_mca_history";
 
     private final Map<UUID, Long> pendingDeaths = new HashMap<>();
     private final List<Spawn> pendingSpawns = new ArrayList<>();

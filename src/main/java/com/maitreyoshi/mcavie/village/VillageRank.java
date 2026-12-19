@@ -33,6 +33,6 @@ public enum VillageRank {
     }
 
     public MutableText getName() {
-        return Text.translatable("village.mca_vie.rank." + name().toLowerCase(java.util.Locale.ROOT));
+        return Text.translatable("village.better_mca.rank." + name().toLowerCase(java.util.Locale.ROOT));
     }
 }

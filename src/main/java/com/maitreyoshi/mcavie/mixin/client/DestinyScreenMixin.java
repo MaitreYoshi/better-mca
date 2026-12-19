@@ -89,9 +89,9 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
         }
 
         TextFieldWidget field = new TextFieldWidget(textRenderer, x, nameY + ROW_HEIGHT,
-                com.maitreyoshi.mcavie.life.client.RebirthClient.generationMode() ? DATA_WIDTH / 2 - 1 : DATA_WIDTH / 3 * 2 - 1, 18, Text.translatable("gui.mca_vie.surname"));
+                com.maitreyoshi.mcavie.life.client.RebirthClient.generationMode() ? DATA_WIDTH / 2 - 1 : DATA_WIDTH / 3 * 2 - 1, 18, Text.translatable("gui.better_mca.surname"));
         field.setMaxLength(SurnameText.MAX_LENGTH);
-        field.setPlaceholder(Text.translatable("gui.mca_vie.surname"));
+        field.setPlaceholder(Text.translatable("gui.better_mca.surname"));
         field.setText(mcavie$typedSurname != null ? mcavie$typedSurname : MCAVieClient.getOwnSurname());
         mcavie$surnameField = field;
         field.setChangedListener(surname -> {
@@ -103,9 +103,9 @@ public abstract class DestinyScreenMixin extends VillagerEditorScreen implements
         addDrawableChild(new ButtonWidget(x + DATA_WIDTH / 3 * 2 + 1, nameY + ROW_HEIGHT - 1, DATA_WIDTH / 3 - 2, 20,
                 Text.translatable("gui.button.random"), b -> MCAVieClient.requestRandomSurname()));
 
-        TextFieldWidget age = new TextFieldWidget(textRenderer, x + DATA_WIDTH / 2 + 1, nameY + ROW_HEIGHT, DATA_WIDTH / 3 * 2 - DATA_WIDTH / 2 - 2, 18, Text.translatable("gui.mca_vie.player_age"));
+        TextFieldWidget age = new TextFieldWidget(textRenderer, x + DATA_WIDTH / 2 + 1, nameY + ROW_HEIGHT, DATA_WIDTH / 3 * 2 - DATA_WIDTH / 2 - 2, 18, Text.translatable("gui.better_mca.player_age"));
         age.setMaxLength(3);
-        age.setPlaceholder(Text.translatable("gui.mca_vie.player_age"));
+        age.setPlaceholder(Text.translatable("gui.better_mca.player_age"));
         age.setTextPredicate(text -> text.chars().allMatch(Character::isDigit));
         age.setText(mcavie$typedAge != null ? mcavie$typedAge : "");
         age.setChangedListener(text -> mcavie$typedAge = text);

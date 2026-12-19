@@ -30,7 +30,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-
 public final class LadderPaths {
     private static final int CLOSE_DELAY = 40;
     private static final Map<ServerWorld, Map<BlockPos, Opened>> OPENED = new WeakHashMap<>();

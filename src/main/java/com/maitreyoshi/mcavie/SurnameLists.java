@@ -51,6 +51,12 @@ public class SurnameLists extends JsonDataLoader {
         return pool.pick(RANDOM);
     }
 
+    public static String pickAny() {
+        List<String> all = new ArrayList<>(POOLS.values().stream()
+                .flatMap(p -> p.names.stream()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)));
+        return all.isEmpty() ? pick(DEFAULT_REGION) : all.get(RANDOM.nextInt(all.size()));
+    }
+
     private static class Pool {
         private final List<String> names = new ArrayList<>();
         private final List<Float> cumulative = new ArrayList<>();

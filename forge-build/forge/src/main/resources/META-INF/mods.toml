@@ -3,7 +3,7 @@ loaderVersion = "[47,)"
 license = "GPL-3.0-only"
 
 [[mods]]
-modId = "mca_vie"
+modId = "better_mca"
 version = "${version}"
 displayName = "Better MCA"
 authors = "MaitreYoshi"
@@ -11,25 +11,25 @@ description = '''
 Addon pour Minecraft Comes Alive : noms de famille, calendrier, âges réalistes, bonheur et santé, arbre généalogique et métiers pour les villageois.
 '''
 
-[[dependencies.mca_vie]]
+[[dependencies.better_mca]]
     modId = "forge"
     mandatory = true
     versionRange = "[47,)"
     ordering = "NONE"
     side = "BOTH"
-[[dependencies.mca_vie]]
+[[dependencies.better_mca]]
     modId = "minecraft"
     mandatory = true
     versionRange = "[1.20.1,1.21)"
     ordering = "NONE"
     side = "BOTH"
-[[dependencies.mca_vie]]
+[[dependencies.better_mca]]
     modId = "architectury"
     mandatory = true
     versionRange = "[9.2.14,)"
     ordering = "AFTER"
     side = "BOTH"
-[[dependencies.mca_vie]]
+[[dependencies.better_mca]]
     modId = "mca"
     mandatory = true
     versionRange = "[7.7.3,7.8)"

@@ -150,7 +150,7 @@ public final class VaultClient {
                 first = details;
             }
         }
-        return first == null ? null : Text.translatable("block.mca_vie.family_vault.family", first.lastName().toUpperCase(Locale.ROOT));
+        return first == null ? null : Text.translatable("block.better_mca.family_vault.family", first.lastName().toUpperCase(Locale.ROOT));
     }
 
     private static final class TitleScreen extends Screen {
@@ -159,7 +159,7 @@ public final class VaultClient {
         private TextFieldWidget field;
 
         private TitleScreen(BlockPos pos, String initial) {
-            super(Text.translatable("gui.mca_vie.vault.title"));
+            super(Text.translatable("gui.better_mca.vault.title"));
             this.pos = pos;
             this.initial = initial;
         }
@@ -201,7 +201,7 @@ public final class VaultClient {
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
             renderBackground(context);
             context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 48, 0xFFFFFF);
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.vault.hint"), width / 2, height / 2 - 34, 0xA0A0A0);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.vault.hint"), width / 2, height / 2 - 34, 0xA0A0A0);
             super.render(context, mouseX, mouseY, delta);
         }
     }

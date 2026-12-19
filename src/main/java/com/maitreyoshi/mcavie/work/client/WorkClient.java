@@ -28,6 +28,8 @@ public final class WorkClient {
     }
 
     public static void register() {
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(() -> com.maitreyoshi.mcavie.work.block.WorkBlocks.SEAT,
+                net.minecraft.client.render.entity.EmptyEntityRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(WorkNetwork.JOB_INFO, (client, handler, buf, responseSender) -> {
             int entityId = buf.readVarInt();
             Info info = new Info(Job.byId(buf.readVarInt()), buf.readBoolean(), buf.readVarInt(), buf.readBoolean(), WorkStatus.byId(buf.readVarInt()), buf.readVarInt(), WorkGesture.byId(buf.readVarInt()));
@@ -53,14 +55,14 @@ public final class WorkClient {
     }
 
     public static Text menuLine(Info info) {
-        return Text.translatable("job.mca_vie.menu_line", jobLine(info)).formatted(Formatting.WHITE);
+        return Text.translatable("job.better_mca.menu_line", jobLine(info)).formatted(Formatting.WHITE);
     }
 
     public static MutableText jobLine(Info info) {
         MutableText text = info.job().getName().copy().formatted(Formatting.WHITE);
         if (info.job().isCraft()) {
             text.append(Text.literal(" (").formatted(Formatting.GRAY))
-                    .append(Text.translatable("job.mca_vie.level." + Math.max(1, Math.min(5, info.level()))).formatted(Formatting.GOLD))
+                    .append(Text.translatable("job.better_mca.level." + Math.max(1, Math.min(5, info.level()))).formatted(Formatting.GOLD))
                     .append(Text.literal(")").formatted(Formatting.GRAY))
                     .append(Text.literal(" — ").formatted(Formatting.GRAY))
                     .append(statusText(info));
@@ -74,7 +76,7 @@ public final class WorkClient {
             return info.status().getText().copy().formatted(Formatting.RED);
         }
         if (!info.working()) {
-            return Text.translatable("job.mca_vie.resting").formatted(Formatting.GRAY);
+            return Text.translatable("job.better_mca.resting").formatted(Formatting.GRAY);
         }
         return info.status().getText().copy().formatted(info.status() == WorkStatus.NOTHING_TO_DO ? Formatting.YELLOW : Formatting.GREEN);
     }

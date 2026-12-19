@@ -116,7 +116,7 @@ public final class Aging {
         }
         instance.removeModifier(id);
         if (amount != 0) {
-            instance.addTemporaryModifier(new EntityAttributeModifier(id, "mca_vie aging", amount, EntityAttributeModifier.Operation.MULTIPLY_TOTAL));
+            instance.addTemporaryModifier(new EntityAttributeModifier(id, "better_mca aging", amount, EntityAttributeModifier.Operation.MULTIPLY_TOTAL));
         }
     }
 

@@ -27,7 +27,7 @@ public class PhotoViewerScreen extends Screen {
     private boolean confirmDelete;
 
     public PhotoViewerScreen(@Nullable PhoneScreen parent, int number, UUID id, boolean canSend, boolean canDelete, boolean canSave) {
-        super(Text.translatable("gui.mca_vie.phone.photo"));
+        super(Text.translatable("gui.better_mca.phone.photo"));
         this.parent = parent;
         this.number = number;
         this.id = id;
@@ -44,29 +44,29 @@ public class PhotoViewerScreen extends Screen {
     protected void init() {
         confirmDelete = false;
         List<Action> actions = new ArrayList<>();
-        actions.add(new Action("gui.mca_vie.phone.back", this::close));
+        actions.add(new Action("gui.better_mca.phone.back", this::close));
         if (parent != null) {
-            actions.add(new Action("gui.mca_vie.phone.print", () -> PhoneClient.send(number, PhoneNetwork.OP_PRINT_PHOTO, buf -> buf.writeUuid(id))));
+            actions.add(new Action("gui.better_mca.phone.print", () -> PhoneClient.send(number, PhoneNetwork.OP_PRINT_PHOTO, buf -> buf.writeUuid(id))));
             if (canSave) {
-                actions.add(new Action("gui.mca_vie.phone.save_photo", () -> {
+                actions.add(new Action("gui.better_mca.phone.save_photo", () -> {
                     PhoneClient.send(number, PhoneNetwork.OP_SAVE_PHOTO, buf -> buf.writeUuid(id));
                     close();
                 }));
             }
             if (canSend) {
-                actions.add(new Action("gui.mca_vie.phone.send_photo", () -> {
+                actions.add(new Action("gui.better_mca.phone.send_photo", () -> {
                     parent.pickContact(id);
                     close();
                 }));
             }
             if (canDelete && parent.state().owner()) {
-                actions.add(new Action("gui.mca_vie.phone.set_wallpaper", () -> {
+                actions.add(new Action("gui.better_mca.phone.set_wallpaper", () -> {
                     parent.startCrop(id);
                     close();
                 }));
             }
             if (canDelete) {
-                actions.add(new Action("gui.mca_vie.phone.delete_photo", null));
+                actions.add(new Action("gui.better_mca.phone.delete_photo", null));
             }
         }
         int w = Math.min(100, (width - 16) / actions.size() - 6);
@@ -78,7 +78,7 @@ public class PhotoViewerScreen extends Screen {
             ButtonWidget.PressAction press = run != null ? b -> run.run() : b -> {
                 if (!confirmDelete) {
                     confirmDelete = true;
-                    b.setMessage(Text.translatable("gui.mca_vie.phone.delete_confirm"));
+                    b.setMessage(Text.translatable("gui.better_mca.phone.delete_confirm"));
                     return;
                 }
                 parent.deletePhoto(id);

@@ -1,14 +1,14 @@
 {
   "replace": false,
   "values": [
-    "mca_vie:seed_shed",
-    "mca_vie:chopping_block",
-    "mca_vie:fish_stall",
-    "mca_vie:feeding_trough",
-    "mca_vie:apothecary_table",
-    "mca_vie:school_desk",
-    "mca_vie:miner_cart",
-    "mca_vie:wooden_cross_tomb",
-    "mca_vie:ghost_altar"
+    "better_mca:seed_shed",
+    "better_mca:chopping_block",
+    "better_mca:fish_stall",
+    "better_mca:feeding_trough",
+    "better_mca:apothecary_table",
+    "better_mca:school_desk",
+    "better_mca:miner_cart",
+    "better_mca:wooden_cross_tomb",
+    "better_mca:ghost_altar"
   ]
 }

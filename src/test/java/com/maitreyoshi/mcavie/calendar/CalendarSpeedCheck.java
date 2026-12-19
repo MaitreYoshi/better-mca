@@ -50,7 +50,25 @@ public final class CalendarSpeedCheck {
             check(LifeCycle.ageInYears(100, today) == expected, "jour : âge différent au jour " + today);
         }
 
+        for (int start : new int[]{1, 2024, 2025, 2026, 2027, 9999}) {
+            WorldCalendar.setClientStartYear(start);
+            for (TimeSpeed speed : speeds) {
+                WorldCalendar.setClientSegments(List.of(new WorldCalendar.Segment(0, 0, speed.calendarDaysPerGameDay())));
+                check(date(-6000).equals(LocalDate.of(start, 1, 1)), "départ " + start + " " + speed + " : " + date(-6000));
+                check(WorldCalendar.displayYearOfCalendarDay(WorldCalendar.calendarDayOfDisplayDate(start + 3, 6, 15)) == start + 3, "départ " + start + " : /age birth");
+            }
+            for (long birth = -30; birth < 50; birth++) {
+                for (long today = Math.max(0, birth); today < birth + 150; today++) {
+                    int age = LifeCycle.ageInYears(birth, today);
+                    check(age == today - birth, "départ " + start + ", an : né jour " + birth + ", jour " + today + " → " + age + " ans");
+                }
+            }
+        }
+        WorldCalendar.setClientStartYear(2026);
+        check(WorldCalendar.dateOfCalendarDay(0).getDayOfWeek() == java.time.DayOfWeek.THURSDAY, "1er janvier 2026 : jeudi");
+
         WorldCalendar.resetClientSegments();
+        check(WorldCalendar.startYear() == 1, "année de départ remise à 1");
         System.out.println(failures == 0 ? "CalendarSpeedCheck OK" : "CalendarSpeedCheck : " + failures + " échec(s)");
         if (failures > 0) {
             System.exit(1);

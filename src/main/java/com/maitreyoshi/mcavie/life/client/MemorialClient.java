@@ -71,8 +71,8 @@ public final class MemorialClient {
         if (memorial.title() != null) {
             return Text.literal(memorial.title());
         }
-        return memorial.villageName().isEmpty() ? Text.translatable("block.mca_vie.war_memorial.inscription_short")
-                : Text.translatable("block.mca_vie.war_memorial.inscription", memorial.villageName());
+        return memorial.villageName().isEmpty() ? Text.translatable("block.better_mca.war_memorial.inscription_short")
+                : Text.translatable("block.better_mca.war_memorial.inscription", memorial.villageName());
     }
 
     private static final class Renderer implements BlockEntityRenderer<MemorialBlockEntity> {
@@ -192,7 +192,7 @@ public final class MemorialClient {
         private TextFieldWidget datesField;
 
         private EditScreen(BlockPos pos, String title, String dates) {
-            super(Text.translatable("gui.mca_vie.war_memorial.edit"));
+            super(Text.translatable("gui.better_mca.war_memorial.edit"));
             this.pos = pos;
             this.initialTitle = title;
             this.initialDates = dates;
@@ -205,11 +205,11 @@ public final class MemorialClient {
 
         @Override
         protected void init() {
-            titleField = new TextFieldWidget(textRenderer, width / 2 - 120, height / 2 - 36, 240, 20, Text.translatable("gui.mca_vie.war_memorial.inscription"));
+            titleField = new TextFieldWidget(textRenderer, width / 2 - 120, height / 2 - 36, 240, 20, Text.translatable("gui.better_mca.war_memorial.inscription"));
             titleField.setMaxLength(MemorialBlock.TITLE_MAX);
             titleField.setText(initialTitle);
             addDrawableChild(titleField);
-            datesField = new TextFieldWidget(textRenderer, width / 2 - 120, height / 2 + 4, 240, 20, Text.translatable("gui.mca_vie.war_memorial.dates"));
+            datesField = new TextFieldWidget(textRenderer, width / 2 - 120, height / 2 + 4, 240, 20, Text.translatable("gui.better_mca.war_memorial.dates"));
             datesField.setMaxLength(MemorialBlock.DATES_MAX);
             datesField.setText(initialDates);
             addDrawableChild(datesField);
@@ -231,8 +231,8 @@ public final class MemorialClient {
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
             renderBackground(context);
             context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 76, 0xFFFFFF);
-            context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.war_memorial.inscription_hint"), width / 2 - 120, height / 2 - 48, 0xA0A0A0);
-            context.drawTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.war_memorial.dates_hint"), width / 2 - 120, height / 2 - 8, 0xA0A0A0);
+            context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.war_memorial.inscription_hint"), width / 2 - 120, height / 2 - 48, 0xA0A0A0);
+            context.drawTextWithShadow(textRenderer, Text.translatable("gui.better_mca.war_memorial.dates_hint"), width / 2 - 120, height / 2 - 8, 0xA0A0A0);
             super.render(context, mouseX, mouseY, delta);
         }
     }
@@ -274,7 +274,7 @@ public final class MemorialClient {
             context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 14, 0xF2CC5A);
             List<MemorialRegistry.Fallen> all = memorial.fallen();
             if (all.isEmpty()) {
-                context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.war_memorial.empty"), width / 2, height / 2, 0xA0A0A0);
+                context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.war_memorial.empty"), width / 2, height / 2, 0xA0A0A0);
             }
             int x = width / 2 - 150;
             int y = 40;
@@ -284,7 +284,7 @@ public final class MemorialClient {
                 context.drawTextWithShadow(textRenderer, Text.literal(name(details)).formatted(Formatting.WHITE), x, y, 0xFFFFFF);
                 Text killer = Text.Serializer.fromJson(entry.killer());
                 Text info = Text.literal(TombstoneClient.lives(details) + "  ")
-                        .append(Text.translatable("gui.mca_vie.war_memorial.killed_by", killer == null ? Text.literal("?") : killer));
+                        .append(Text.translatable("gui.better_mca.war_memorial.killed_by", killer == null ? Text.literal("?") : killer));
                 context.drawTextWithShadow(textRenderer, info, x + 8, y + 10, 0xA0A0A0);
                 y += ROW;
             }

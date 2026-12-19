@@ -51,10 +51,10 @@ public abstract class AbstractDynamicScreenMixin extends Screen {
         int w = lowest != null ? lowest.getWidth() : 80;
         int h = lowest != null ? lowest.getHeight() : 20;
 
-        addDrawableChild(ButtonWidget.builder(Text.translatable("job.mca_vie.button"), b ->
+        addDrawableChild(ButtonWidget.builder(Text.translatable("job.better_mca.button"), b ->
                         MinecraftClient.getInstance().setScreen(new JobScreen(holder.mcavie$getVillagerEntity(), this)))
                 .dimensions(x, y, w, h).build());
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.relations.button"), b ->
+        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.better_mca.relations.button"), b ->
                         MinecraftClient.getInstance().setScreen(new RelationsScreen(holder.mcavie$getVillagerEntity(), this)))
                 .dimensions(x, y + h + 2, w, h).build());
     }

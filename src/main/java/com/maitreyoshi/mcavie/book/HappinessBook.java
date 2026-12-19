@@ -29,8 +29,8 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class HappinessBook {
-    private static final String TAG = "mca_vie.happiness_book_given";
-    private static final String P = "mca_vie.books.happiness.";
+    private static final String TAG = "better_mca.happiness_book_given";
+    private static final String P = "better_mca.books.happiness.";
     private static final int HOTBAR_SLOT = 1;
     private static final Identifier MCA_ROOT = new Identifier("mca", "root");
     private static final Set<UUID> PENDING = new HashSet<>();
@@ -70,7 +70,7 @@ public final class HappinessBook {
     private static Book createBook() {
         return new Book("happiness", Text.translatable(P + "author").formatted(Formatting.GRAY))
                 .setBackground(MCAVie.id("textures/gui/books/happiness.png"))
-                .addPage(new TitlePage("item.mca_vie.happiness_book", P + "author"))
+                .addPage(new TitlePage("item.better_mca.happiness_book", P + "author"))
                 .addPage(new TextPage("{\"translate\":\"" + P + "intro\"}"))
                 .addPage(new IllustratedPage(P + "joys")
                         .gain("mca:wedding_ring", P + "marriage", (int) Wellbeing.MARRIAGE)
@@ -94,9 +94,9 @@ public final class HappinessBook {
                         .loss("mca:divorce_papers", P + "divorce", (int) Wellbeing.DIVORCE)
                         .loss("minecraft:iron_bars", P + "prison", 10))
                 .addPage(new IllustratedPage(P + "grief")
-                        .loss("mca_vie:marble_tomb", P + "lost_child", (int) Wellbeing.LOST_CHILD)
-                        .loss("mca_vie:stele_tomb", P + "lost_spouse", (int) Wellbeing.LOST_SPOUSE)
-                        .loss("mca_vie:wooden_cross_tomb", P + "lost_parent", (int) Wellbeing.LOST_PARENT)
+                        .loss("better_mca:marble_tomb", P + "lost_child", (int) Wellbeing.LOST_CHILD)
+                        .loss("better_mca:stele_tomb", P + "lost_spouse", (int) Wellbeing.LOST_SPOUSE)
+                        .loss("better_mca:wooden_cross_tomb", P + "lost_parent", (int) Wellbeing.LOST_PARENT)
                         .loss("minecraft:wither_rose", P + "lost_friend", (int) Social.LOST_FRIEND))
                 .addPage(new IllustratedPage(P + "daily_bad")
                         .loss("minecraft:clock", P + "no_sleep", (int) Wellbeing.NO_SLEEP_DAY)

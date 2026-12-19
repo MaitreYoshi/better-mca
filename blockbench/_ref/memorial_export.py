@@ -3,7 +3,7 @@ import json, os, sys, shutil
 ROOT = sys.argv[1]
 BB = os.path.join(ROOT, "blockbench")
 RES = os.path.join(ROOT, "src/main/resources")
-ASSETS = os.path.join(RES, "assets/mca_vie")
+ASSETS = os.path.join(RES, "assets/better_mca")
 TEXDIR = os.path.join(ASSETS, "textures/block/memorial")
 os.makedirs(TEXDIR, exist_ok=True)
 for f in os.listdir(TEXDIR):
@@ -17,7 +17,7 @@ for i, t in enumerate(model["textures"]):
         continue
     name = t["name"][len("monument_"):-4]
     shutil.copyfile(os.path.join(BB, t["name"]), os.path.join(TEXDIR, name + ".png"))
-    keys[i] = ("t%d" % i, "mca_vie:block/memorial/" + name)
+    keys[i] = ("t%d" % i, "better_mca:block/memorial/" + name)
 
 CHUNKS = 3
 chunks = [[] for _ in range(CHUNKS)]
@@ -39,17 +39,17 @@ for e in model["elements"]:
         assert -16 <= c <= 32, (e["name"], out)
     chunks[k].append(out)
 
-textures = dict(list(keys.values()) + [("particle", "mca_vie:block/memorial/calcaire")])
+textures = dict(list(keys.values()) + [("particle", "better_mca:block/memorial/calcaire")])
 for k, elements in enumerate(chunks):
     json.dump({"parent": "minecraft:block/block", "ambientocclusion": False, "textures": textures, "elements": elements},
               open(os.path.join(ASSETS, "models/block/war_memorial_%d.json" % k), "w"), indent=1)
-json.dump({"textures": {"particle": "mca_vie:block/memorial/calcaire"}}, open(os.path.join(ASSETS, "models/block/war_memorial_part.json"), "w"), indent=2)
+json.dump({"textures": {"particle": "better_mca:block/memorial/calcaire"}}, open(os.path.join(ASSETS, "models/block/war_memorial_part.json"), "w"), indent=2)
 
 items = []
 for k, elements in enumerate(chunks):
     for e in elements:
         items.append(e)
-json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": "mca_vie:item/war_memorial"}},
+json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": "better_mca:item/war_memorial"}},
           open(os.path.join(ASSETS, "models/item/war_memorial.json"), "w"), indent=2)
 
 rots = {"west": 0, "north": 90, "east": 180, "south": 270}
@@ -57,18 +57,18 @@ multipart = []
 masters = {1 * 9 + 4: 0, 4 * 9 + 4: 1, 7 * 9 + 4: 2}
 for part, k in masters.items():
     for f, r in rots.items():
-        apply = {"model": "mca_vie:block/war_memorial_%d" % k}
+        apply = {"model": "better_mca:block/war_memorial_%d" % k}
         if r:
             apply["y"] = r
         multipart.append({"when": {"part": str(part), "facing": f}, "apply": apply})
 others = "|".join(str(p) for p in range(72) if p not in masters)
-multipart.append({"when": {"part": others}, "apply": {"model": "mca_vie:block/war_memorial_part"}})
+multipart.append({"when": {"part": others}, "apply": {"model": "better_mca:block/war_memorial_part"}})
 json.dump({"multipart": multipart}, open(os.path.join(ASSETS, "blockstates/war_memorial.json"), "w"), indent=2)
 
 json.dump({"type": "minecraft:crafting_shaped", "category": "building", "pattern": ["QGQ", "CNC", "QGQ"],
            "key": {"Q": {"item": "minecraft:chiseled_quartz_block"}, "G": {"item": "minecraft:gold_ingot"},
                    "C": {"item": "minecraft:copper_block"}, "N": {"item": "minecraft:nether_star"}},
-           "result": {"item": "mca_vie:war_memorial"}}, open(os.path.join(RES, "data/mca_vie/recipes/war_memorial.json"), "w"), indent=2)
+           "result": {"item": "better_mca:war_memorial"}}, open(os.path.join(RES, "data/better_mca/recipes/war_memorial.json"), "w"), indent=2)
 print("ok", [len(c) for c in chunks])
 
 import zlib, struct

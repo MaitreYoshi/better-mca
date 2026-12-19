@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "better_mca:block/bread_oven",
+      "uvlock": false
+    },
+    "facing=east": {
+      "model": "better_mca:block/bread_oven",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=south": {
+      "model": "better_mca:block/bread_oven",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=west": {
+      "model": "better_mca:block/bread_oven",
+      "y": 270,
+      "uvlock": false
+    }
+  }
+}

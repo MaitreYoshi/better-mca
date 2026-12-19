@@ -60,12 +60,12 @@ public final class CalendarHud {
 
     private static Text format(CalendarDate date) {
         Text dayOfMonth = date.day() == 1
-                ? Text.translatable("calendar.mca_vie.first_day")
+                ? Text.translatable("calendar.better_mca.first_day")
                 : Text.literal(String.valueOf(date.day()));
-        return Text.translatable("hud.mca_vie.calendar",
-                Text.translatable("calendar.mca_vie.day." + date.dayOfWeek().getValue()),
+        return Text.translatable("hud.better_mca.calendar",
+                Text.translatable("calendar.better_mca.day." + date.dayOfWeek().getValue()),
                 dayOfMonth,
-                Text.translatable("calendar.mca_vie.month." + date.month()),
+                Text.translatable("calendar.better_mca.month." + date.month()),
                 date.year(),
                 String.format("%02d:%02d", date.hour(), date.minute()));
     }

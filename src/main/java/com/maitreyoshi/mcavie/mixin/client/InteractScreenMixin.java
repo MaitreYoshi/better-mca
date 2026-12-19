@@ -145,7 +145,7 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
         RelationsClient.Entry friend = mcavie$bestFriend();
         if (friend != null) {
             int row = 4 + (mcavie$birthDay == null ? 0 : 1) + (happiness == null ? 0 : 1);
-            Text line = Text.translatable(friend.female() ? "gui.mca_vie.relations.best_friend.female" : "gui.mca_vie.relations.best_friend",
+            Text line = Text.translatable(friend.female() ? "gui.better_mca.relations.best_friend.female" : "gui.better_mca.relations.best_friend",
                     Text.literal(friend.name()).formatted(Formatting.GOLD)).formatted(Formatting.WHITE);
             context.drawTooltip(textRenderer, line, 10, 30 + ROW_HEIGHT * row);
         }
@@ -169,14 +169,14 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
         int age = com.maitreyoshi.mcavie.tree.client.TreeTexts.ageBetween(birth - mcavie$ageBoost, 0, today);
 
         Text day = date.getDayOfMonth() == 1
-                ? Text.translatable("calendar.mca_vie.first_day")
+                ? Text.translatable("calendar.better_mca.first_day")
                 : Text.literal(String.valueOf(date.getDayOfMonth()));
-        String key = villager.getGenetics().getGender() == Gender.FEMALE ? "gui.mca_vie.born_female" : "gui.mca_vie.born_male";
+        String key = villager.getGenetics().getGender() == Gender.FEMALE ? "gui.better_mca.born_female" : "gui.better_mca.born_male";
         return Text.translatable(key,
                 day,
-                Text.translatable("calendar.mca_vie.month." + date.getMonthValue()),
+                Text.translatable("calendar.better_mca.month." + date.getMonthValue()),
                 WorldCalendar.displayYearOfCalendarDay(birth),
-                Text.translatable(age <= 1 ? "gui.mca_vie.age_one" : "gui.mca_vie.age", age)
+                Text.translatable(age <= 1 ? "gui.better_mca.age_one" : "gui.better_mca.age", age)
         ).formatted(Formatting.WHITE);
     }
 

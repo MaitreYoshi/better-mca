@@ -7,6 +7,8 @@ import com.maitreyoshi.mcavie.life.client.RebirthClient;
 import com.maitreyoshi.mcavie.phone.PhoneServer;
 import com.maitreyoshi.mcavie.phone.client.CameraMode;
 import com.maitreyoshi.mcavie.phone.client.PhotoFrameRenderer;
+import com.maitreyoshi.mcavie.work.block.WorkBlocks;
+import net.minecraft.client.render.entity.EmptyEntityRenderer;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -22,6 +24,7 @@ final class MCAVieForgeClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(PhoneServer.PHOTO_FRAME, PhotoFrameRenderer::new);
             event.registerEntityRenderer(TombstoneBlocks.GHOST, GhostRenderer::new);
+            event.registerEntityRenderer(WorkBlocks.SEAT, EmptyEntityRenderer::new);
         });
         MinecraftForge.EVENT_BUS.addListener((RenderGuiEvent.Pre event) -> {
             if (RebirthClient.active()) {

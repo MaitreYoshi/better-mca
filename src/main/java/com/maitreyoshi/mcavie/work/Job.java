@@ -46,7 +46,7 @@ public enum Job {
     }
 
     public Text getName() {
-        return Text.translatable("job.mca_vie." + id);
+        return Text.translatable("job.better_mca." + id);
     }
 
     public boolean isSelectable() {

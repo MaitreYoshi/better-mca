@@ -16,7 +16,7 @@ def reloc(src, prefix):
     return zipfile.ZipFile(dst)
 
 a, b = reloc(fab, 'fabric'), reloc(forge, 'forge')
-MIX = re.compile(r'^mca_vie(\.[a-z]+)?\.mixins\.json$')
+MIX = re.compile(r'^better_mca(\.[a-z]+)?\.mixins\.json$')
 o = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)
 seen = set()
 def put(name, data):
@@ -28,20 +28,20 @@ for z, plat in ((a, 'fabric'), (b, 'forge')):
         if n.endswith('/'): continue
         d = z.read(n)
         if MIX.match(n):
-            n = n.replace('mca_vie', f'mca_vie.{plat}', 1)
+            n = n.replace('better_mca', f'better_mca.{plat}', 1)
         elif n == 'fabric.mod.json':
             t = d.decode('utf-8')
-            d = re.sub(r'"(mca_vie(?:\.[a-z]+)?)\.mixins\.json"', r'"\1.fabric.mixins.json"', t).encode('utf-8')
-            d = d.replace(b'.fabric.mixins', b'.mixins').replace(b'"mca_vie.mixins.json"', b'"mca_vie.fabric.mixins.json"')
+            d = re.sub(r'"(better_mca(?:\.[a-z]+)?)\.mixins\.json"', r'"\1.fabric.mixins.json"', t).encode('utf-8')
+            d = d.replace(b'.fabric.mixins', b'.mixins').replace(b'"better_mca.mixins.json"', b'"better_mca.fabric.mixins.json"')
             t = d.decode('utf-8')
-            t = re.sub(r'"mca_vie\.(tree|treeclient)\.mixins\.json"', r'"mca_vie.fabric.\1.mixins.json"', t)
+            t = re.sub(r'"better_mca\.(tree|treeclient)\.mixins\.json"', r'"better_mca.fabric.\1.mixins.json"', t)
             d = t.encode('utf-8')
         elif n == 'META-INF/MANIFEST.MF':
             if plat != 'forge': continue
             t = d.decode('utf-8').replace('\r\n ', '')
-            t = re.sub(r'mca_vie\.', 'mca_vie.forge.', t.split('MixinConfigs: ')[0]) if False else t
+            t = re.sub(r'better_mca\.', 'better_mca.forge.', t.split('MixinConfigs: ')[0]) if False else t
             t = re.sub(r'MixinConfigs: (.*)', lambda m: 'MixinConfigs: ' + ','.join(
-                c.replace('mca_vie.', 'mca_vie.forge.', 1) for c in m.group(1).strip().split(',')), t)
+                c.replace('better_mca.', 'better_mca.forge.', 1) for c in m.group(1).strip().split(',')), t)
             d = t.encode('utf-8')
         put(n, d)
 o.close()

@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class PhotoItem extends Item {
-    private static final String PHOTO_KEY = "mca_vie_photo";
+    private static final String PHOTO_KEY = "better_mca_photo";
 
     public PhotoItem(Settings settings) {
         super(settings);
@@ -99,7 +99,7 @@ public class PhotoItem extends Item {
         Direction top = PhotoFrameEntity.topFor(side, player.getHorizontalFacing());
         PhotoFrameEntity frame = new PhotoFrameEntity(world, pos, side, top, width, height, photo, nbt.getString("author"), nbt.getLong("date"));
         if (!frame.canStayAttached()) {
-            player.sendMessage(Text.translatable("msg.mca_vie.photo.no_support"), true);
+            player.sendMessage(Text.translatable("msg.better_mca.photo.no_support"), true);
             return;
         }
         frame.onPlace();
@@ -116,10 +116,10 @@ public class PhotoItem extends Item {
             return;
         }
         if (!nbt.getString("author").isEmpty()) {
-            tooltip.add(Text.translatable("item.mca_vie.photo.author", nbt.getString("author")).formatted(Formatting.GRAY));
+            tooltip.add(Text.translatable("item.better_mca.photo.author", nbt.getString("author")).formatted(Formatting.GRAY));
         }
         CalendarDate date = WorldCalendar.flowingFromTicks(nbt.getLong("date"));
-        tooltip.add(Text.translatable("item.mca_vie.photo.date", date.day() + "/" + date.month() + "/" + date.year()).formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("item.mca_vie.photo.hint").formatted(Formatting.DARK_GRAY));
+        tooltip.add(Text.translatable("item.better_mca.photo.date", date.day() + "/" + date.month() + "/" + date.year()).formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("item.better_mca.photo.hint").formatted(Formatting.DARK_GRAY));
     }
 }

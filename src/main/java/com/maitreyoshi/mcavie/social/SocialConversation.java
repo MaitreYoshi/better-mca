@@ -27,7 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public final class SocialConversation {
-    public static final String HEAD_MARKER = "mca_vie:head:";
+    public static final String HEAD_MARKER = "better_mca:head:";
     public static final int GAP = 60;
     public static final int BUBBLE_TICKS = 90;
     private static final int OPEN_VARIANTS = 3;
@@ -64,7 +64,7 @@ public final class SocialConversation {
         if (topic == null) {
             topic = quarrel && score <= Social.ENEMY ? new Topic("rival", Text.empty()) : chooseTopic(world, a, b, score, family, random);
         }
-        String base = "chat.mca_vie.talk." + topic.id() + ".";
+        String base = "chat.better_mca.talk." + topic.id() + ".";
         String answer = quarrel ? "no" : "yes";
         long time = world.getTime();
         PENDING.add(new Line(world, a, Text.translatable(base + "open." + random.nextInt(OPEN_VARIANTS), b.getName(), topic.subject()), false, time));
@@ -156,7 +156,7 @@ public final class SocialConversation {
                     return new Topic("birth", Text.literal(e.name()));
                 }
                 case CivilRegistry.MARRIAGE -> {
-                    return new Topic("marriage", Text.translatable("chat.mca_vie.talk.couple", e.name(), e.other()));
+                    return new Topic("marriage", Text.translatable("chat.better_mca.talk.couple", e.name(), e.other()));
                 }
                 case CivilRegistry.DEATH -> {
                     return new Topic("death", Text.literal(e.name()));
@@ -184,7 +184,7 @@ public final class SocialConversation {
         long time = world.getTime();
         for (int i = 0; i < Math.min(2, witnesses.size()); i++) {
             VillagerEntityMCA witness = witnesses.remove(random.nextInt(witnesses.size()));
-            Text text = Text.translatable("chat.mca_vie.witness." + event + "." + random.nextInt(WITNESS_VARIANTS), subject);
+            Text text = Text.translatable("chat.better_mca.witness." + event + "." + random.nextInt(WITNESS_VARIANTS), subject);
             PENDING.add(new Line(world, witness, text, event.equals("hit") || event.equals("theft"), time + 10L + i * (long) GAP));
         }
     }
@@ -227,7 +227,7 @@ public final class SocialConversation {
         SocialConfig config = SocialConfig.get();
         double max = (double) config.chatRadius * config.chatRadius;
         MutableText head = Text.literal("   ").styled(s -> s.withInsertion(HEAD_MARKER + speaker.getId() + ":" + speaker.getUuid()));
-        MutableText chat = Text.empty().append(head).append(Text.translatable("chat.mca_vie.social.said", speaker.getName(), text)
+        MutableText chat = Text.empty().append(head).append(Text.translatable("chat.better_mca.social.said", speaker.getName(), text)
                 .formatted(angry ? Formatting.RED : Formatting.GRAY, Formatting.ITALIC));
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (player.squaredDistanceTo(speaker) <= max) {

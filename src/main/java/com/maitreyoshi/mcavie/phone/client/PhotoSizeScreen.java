@@ -37,7 +37,7 @@ public class PhotoSizeScreen extends Screen {
 
     private PhotoSizeScreen(UUID photo, BlockPos attach, Direction facing, @Nullable BlockPos clicked, Hand hand,
                             @Nullable PhotoFrameEntity frame, int widthHalves, int heightHalves) {
-        super(Text.translatable("gui.mca_vie.photo_size.title"));
+        super(Text.translatable("gui.better_mca.photo_size.title"));
         this.photo = photo;
         this.attach = attach;
         this.facing = facing;
@@ -66,9 +66,9 @@ public class PhotoSizeScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> setWidth(widthHalves + step())).dimensions(cx + 70, y, 20, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("-"), b -> setHeight(heightHalves - step())).dimensions(cx - 90, y + 24, 20, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> setHeight(heightHalves + step())).dimensions(cx + 70, y + 24, 20, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.photo_size.ratio"), b -> matchPhoto()).dimensions(cx - 75, y + 50, 150, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.mca_vie.phone.back"), b -> close()).dimensions(cx - 104, y + 76, 100, 20).build());
-        confirm = addDrawableChild(ButtonWidget.builder(Text.translatable(frame == null ? "gui.mca_vie.photo_size.place" : "gui.mca_vie.photo_size.apply"),
+        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.better_mca.photo_size.ratio"), b -> matchPhoto()).dimensions(cx - 75, y + 50, 150, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.better_mca.phone.back"), b -> close()).dimensions(cx - 104, y + 76, 100, 20).build());
+        confirm = addDrawableChild(ButtonWidget.builder(Text.translatable(frame == null ? "gui.better_mca.photo_size.place" : "gui.better_mca.photo_size.apply"),
                 b -> confirm()).dimensions(cx + 4, y + 76, 100, 20).build());
         fits = client != null && client.world != null && PhotoFrameEntity.fits(client.world, attach, facing);
         confirm.active = fits;
@@ -156,10 +156,10 @@ public class PhotoSizeScreen extends Screen {
                     Math.max(1, Math.round((uv[2] - uv[0]) * tw)), Math.max(1, Math.round((uv[3] - uv[1]) * th)), tw, th);
         }
         int y = height - 102;
-        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.photo_size.width", blocks(widthHalves)), cx, y + 6, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.mca_vie.photo_size.height", blocks(heightHalves)), cx, y + 30, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.photo_size.width", blocks(widthHalves)), cx, y + 6, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.photo_size.height", blocks(heightHalves)), cx, y + 30, 0xFFFFFF);
         if (!fits) {
-            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("msg.mca_vie.photo.no_support"), cx, areaBottom + 2, 0xFF5555);
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("msg.better_mca.photo.no_support"), cx, areaBottom + 2, 0xFF5555);
         }
         super.render(context, mouseX, mouseY, delta);
     }

@@ -1,0 +1,23 @@
+{
+  "parent": "better_mca:better_mca/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:wither_rose"
+    },
+    "title": {
+      "translate": "advancements.better_mca.better_mca.sad_death.title"
+    },
+    "description": {
+      "translate": "advancements.better_mca.better_mca.sad_death.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

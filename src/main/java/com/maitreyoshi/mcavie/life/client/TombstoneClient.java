@@ -89,8 +89,8 @@ public final class TombstoneClient {
     }
 
     private static Text date(LocalDate date) {
-        return Text.translatable("block.mca_vie.tombstone.date", date.getDayOfMonth(),
-                Text.translatable("block.mca_vie.tombstone.month." + date.getMonthValue()), date.getYear() <= 0 ? date.getYear() - 1 : date.getYear());
+        return Text.translatable("block.better_mca.tombstone.date", date.getDayOfMonth(),
+                Text.translatable("block.better_mca.tombstone.month." + date.getMonthValue()), date.getYear() <= 0 ? date.getYear() - 1 : date.getYear());
     }
 
     static String lives(TombstoneDetails details) {
@@ -137,8 +137,8 @@ public final class TombstoneClient {
         if (details.job() != null) {
             lines.add(Text.translatable(details.job()));
         }
-        Text born = details.birth() == null ? null : Text.translatable("block.mca_vie.tombstone.born", calendarDate(details.exactBirth(), details.birth()));
-        Text died = Text.translatable("block.mca_vie.tombstone.died", calendarDate(details.exactDeath(), details.death()));
+        Text born = details.birth() == null ? null : Text.translatable("block.better_mca.tombstone.born", calendarDate(details.exactBirth(), details.birth()));
+        Text died = Text.translatable("block.better_mca.tombstone.died", calendarDate(details.exactDeath(), details.death()));
 
         float medallion = image == null ? 0 : Math.max(14, Math.min(36, Math.round(height * 0.4f)));
         float gap = image == null ? 0 : 3;
@@ -149,7 +149,7 @@ public final class TombstoneClient {
         } else if (born == null) {
             lines.add(died);
         } else {
-            Text both = Text.translatable("block.mca_vie.tombstone.dates", born, died);
+            Text both = Text.translatable("block.better_mca.tombstone.dates", born, died);
             float scale = Math.min(MAX_SCALE, available / ((lines.size() + 1) * 10));
             if (text.getWidth(both) * scale <= width) {
                 lines.add(both);

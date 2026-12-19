@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:chest"
+    },
+    {
+      "item": "minecraft:composter"
+    }
+  ],
+  "result": {
+    "item": "better_mca:seed_shed",
+    "count": 1
+  }
+}

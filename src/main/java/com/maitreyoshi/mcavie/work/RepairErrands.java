@@ -21,7 +21,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class RepairErrands {
-    private static final String TAG = "mca_vie_repair";
+    private static final String TAG = "better_mca_repair";
     private static final double SEARCH_SQ = 64 * 64;
     private static final double REACH_SQ = 6.25;
     private static final int CHECK_EVERY = 200;

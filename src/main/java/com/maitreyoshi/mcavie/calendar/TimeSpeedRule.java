@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.BiConsumer;
 
 public interface TimeSpeedRule {
-    String NAME = "mcaVieTimeSpeed";
+    String NAME = "betterMcaTimeSpeed";
 
     void register(TimeSpeed defaultValue, BiConsumer<MinecraftServer, TimeSpeed> onChanged);
 

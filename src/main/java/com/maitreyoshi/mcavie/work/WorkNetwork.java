@@ -55,10 +55,10 @@ public final class WorkNetwork {
             }
             long left = entry.getValue().expiresAt() - player.getWorld().getTime();
             if (left <= 0) {
-                player.sendMessage(Text.translatable("msg.mca_vie.pick_expired").formatted(Formatting.GRAY), true);
+                player.sendMessage(Text.translatable("msg.better_mca.pick_expired").formatted(Formatting.GRAY), true);
                 return true;
             }
-            player.sendMessage(Text.translatable("job.mca_vie.pick_depot_left", entry.getValue().name(), (left + 19) / 20).formatted(Formatting.YELLOW), true);
+            player.sendMessage(Text.translatable("job.better_mca.pick_depot_left", entry.getValue().name(), (left + 19) / 20).formatted(Formatting.YELLOW), true);
             return false;
         });
     }
@@ -93,8 +93,8 @@ public final class WorkNetwork {
                 }
                 WorkRegistry.get(server).markDirty();
                 player.sendMessage(job == Job.NONE
-                        ? Text.translatable("job.mca_vie.fired", villager.getName())
-                        : Text.translatable("job.mca_vie.hired", villager.getName(), job.getName()), true);
+                        ? Text.translatable("job.better_mca.fired", villager.getName())
+                        : Text.translatable("job.better_mca.hired", villager.getName(), job.getName()), true);
             }));
         });
 
@@ -102,7 +102,7 @@ public final class WorkNetwork {
             UUID uuid = buf.readUuid();
             server.execute(() -> findManaged(player, uuid).ifPresent(villager -> {
                 PENDING_DEPOTS.put(player.getUuid(), new PendingDepot(uuid, villager.getName(), player.getWorld().getTime() + 600));
-                player.sendMessage(Text.translatable("job.mca_vie.pick_depot", villager.getName()).formatted(Formatting.YELLOW), true);
+                player.sendMessage(Text.translatable("job.better_mca.pick_depot", villager.getName()).formatted(Formatting.YELLOW), true);
             }));
         });
 
@@ -114,7 +114,7 @@ public final class WorkNetwork {
                 WorkManager.dropDepotOutsideZone(record);
                 WorkRegistry.get(server).markDirty();
                 sendJobInfo(villager);
-                player.sendMessage(Text.translatable("job.mca_vie.zone_set", villager.getName()), true);
+                player.sendMessage(Text.translatable("job.better_mca.zone_set", villager.getName()), true);
             }));
         });
 
@@ -141,12 +141,12 @@ public final class WorkNetwork {
                 WorkRegistry.Record record = WorkManager.getRecord(villager);
                 Job stationJob = ((com.maitreyoshi.mcavie.work.block.WorkstationBlock) world.getBlockState(pos).getBlock()).job();
                 if (stationJob != record.job) {
-                    serverPlayer.sendMessage(Text.translatable("job.mca_vie.wrong_workstation", villager.getName(), record.job.getName()).formatted(Formatting.RED), true);
+                    serverPlayer.sendMessage(Text.translatable("job.better_mca.wrong_workstation", villager.getName(), record.job.getName()).formatted(Formatting.RED), true);
                     return EventResult.interruptTrue();
                 }
                 Identifier dimension = world.getRegistryKey().getValue();
                 if (WorkRegistry.get(serverPlayer.getServer()).isClaimed(dimension, pos, villager.getUuid())) {
-                    serverPlayer.sendMessage(Text.translatable("job.mca_vie.workstation_taken").formatted(Formatting.RED), true);
+                    serverPlayer.sendMessage(Text.translatable("job.better_mca.workstation_taken").formatted(Formatting.RED), true);
                     return EventResult.interruptTrue();
                 }
                 record.depot = pos.toImmutable();
@@ -154,7 +154,7 @@ public final class WorkNetwork {
                 record.center = record.depot;
                 WorkRegistry.get(serverPlayer.getServer()).markDirty();
                 sendJobInfo(villager);
-                serverPlayer.sendMessage(Text.translatable("job.mca_vie.depot_set", villager.getName()).formatted(Formatting.GREEN), true);
+                serverPlayer.sendMessage(Text.translatable("job.better_mca.depot_set", villager.getName()).formatted(Formatting.GREEN), true);
             }
             return EventResult.interruptTrue();
         });
@@ -180,7 +180,7 @@ public final class WorkNetwork {
     private static java.util.Optional<VillagerEntityMCA> findManaged(ServerPlayerEntity player, UUID uuid) {
         java.util.Optional<VillagerEntityMCA> villager = findVillager(player, uuid);
         if (villager.isPresent() && !canManage(player, villager.get())) {
-            player.sendMessage(Text.translatable("job.mca_vie.denied", villager.get().getName()).formatted(Formatting.RED), true);
+            player.sendMessage(Text.translatable("job.better_mca.denied", villager.get().getName()).formatted(Formatting.RED), true);
             return java.util.Optional.empty();
         }
         return villager;
@@ -189,7 +189,7 @@ public final class WorkNetwork {
     private static void showWorkstation(ServerPlayerEntity player, VillagerEntityMCA villager) {
         WorkRegistry.Record record = WorkManager.findRecord(villager);
         if (record == null || record.depot == null) {
-            player.sendMessage(Text.translatable("job.mca_vie.show_none", villager.getName()).formatted(Formatting.GOLD), true);
+            player.sendMessage(Text.translatable("job.better_mca.show_none", villager.getName()).formatted(Formatting.GOLD), true);
             return;
         }
         ServerWorld world = player.getServerWorld();
@@ -208,7 +208,7 @@ public final class WorkNetwork {
             int y = world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
             world.spawnParticles(player, net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER, true, x, y + 0.2, z, 1, 0.0, 0.0, 0.0, 0.0);
         }
-        player.sendMessage(Text.translatable("job.mca_vie.shown", villager.getName(),
+        player.sendMessage(Text.translatable("job.better_mca.shown", villager.getName(),
                 depot.getX(), depot.getY(), depot.getZ()).formatted(Formatting.GREEN), false);
     }
 

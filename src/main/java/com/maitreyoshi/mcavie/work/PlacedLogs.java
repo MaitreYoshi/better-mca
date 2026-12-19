@@ -11,7 +11,7 @@ import net.minecraft.world.PersistentState;
 import java.util.function.LongPredicate;
 
 public class PlacedLogs extends PersistentState {
-    private static final String DATA_ID = "mca_vie_placed_logs";
+    private static final String DATA_ID = "better_mca_placed_logs";
 
     private final LongOpenHashSet positions = new LongOpenHashSet();
 

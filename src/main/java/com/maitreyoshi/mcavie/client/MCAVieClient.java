@@ -25,6 +25,7 @@ public final class MCAVieClient {
         dev.architectury.registry.client.rendering.RenderTypeRegistry.register(net.minecraft.client.render.RenderLayer.getCutout(),
                 com.maitreyoshi.mcavie.work.block.WorkBlocks.all().toArray(new net.minecraft.block.Block[0]));
         CalendarHud.register();
+        com.maitreyoshi.mcavie.size.client.ExtraordinarySizeClient.register();
         TreeClient.register();
         WorkClient.register();
         RelationsClient.register();
@@ -70,7 +71,11 @@ public final class MCAVieClient {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> HappinessDisplay.clear());
         ClientPlayNetworking.registerGlobalReceiver(com.maitreyoshi.mcavie.calendar.WorldCalendar.SEGMENTS_PACKET, (client, handler, buf, responseSender) -> {
             java.util.List<com.maitreyoshi.mcavie.calendar.WorldCalendar.Segment> segments = com.maitreyoshi.mcavie.calendar.WorldCalendar.readSegments(buf);
-            client.execute(() -> com.maitreyoshi.mcavie.calendar.WorldCalendar.setClientSegments(segments));
+            int startYear = com.maitreyoshi.mcavie.calendar.WorldCalendar.readStartYear(buf);
+            client.execute(() -> {
+                com.maitreyoshi.mcavie.calendar.WorldCalendar.setClientSegments(segments);
+                com.maitreyoshi.mcavie.calendar.WorldCalendar.setClientStartYear(startYear);
+            });
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> com.maitreyoshi.mcavie.calendar.WorldCalendar.resetClientSegments());
         com.maitreyoshi.mcavie.compat.client.ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> HappinessDisplay.remove(entity.getId()));
@@ -122,6 +127,12 @@ public final class MCAVieClient {
 
     public static void requestRandomSurname() {
         ClientPlayNetworking.send(SurnameNetwork.RANDOM_SURNAME, PacketByteBufs.empty());
+    }
+
+    public static void requestRandomSurname(UUID villager) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeUuid(villager);
+        ClientPlayNetworking.send(SurnameNetwork.RANDOM_SURNAME, buf);
     }
 
     public static void requestBabySurname(int slot) {

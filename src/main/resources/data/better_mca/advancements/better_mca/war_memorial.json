@@ -1,0 +1,23 @@
+{
+  "parent": "better_mca:better_mca/first_job",
+  "display": {
+    "icon": {
+      "item": "better_mca:war_memorial"
+    },
+    "title": {
+      "translate": "advancements.better_mca.better_mca.war_memorial.title"
+    },
+    "description": {
+      "translate": "advancements.better_mca.better_mca.war_memorial.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

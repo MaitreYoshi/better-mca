@@ -24,7 +24,7 @@ def add(name, data, w=16, h=16):
     path = os.path.join(OUT, "souvenir_" + name + ".png")
     with open(path, "wb") as f:
         f.write(data)
-    textures.append({"path": path, "name": "souvenir_" + name + ".png", "folder": "block", "namespace": "mca_vie",
+    textures.append({"path": path, "name": "souvenir_" + name + ".png", "folder": "block", "namespace": "better_mca",
                      "id": str(len(textures)), "particle": len(textures) == 0, "width": w, "height": h,
                      "uv_width": 16, "uv_height": 16, "render_mode": "default", "visible": True, "saved": True,
                      "uuid": str(uuid.uuid4()), "source": "data:image/png;base64," + base64.b64encode(data).decode()})

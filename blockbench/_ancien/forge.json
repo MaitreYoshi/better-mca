@@ -1,12 +1,12 @@
 {
   "textures": {
-    "particle": "mca_vie:block/workstation/forge_stone",
-    "stone": "mca_vie:block/workstation/forge_stone",
-    "rim": "mca_vie:block/workstation/forge_rim",
-    "top": "mca_vie:block/workstation/forge_top",
-    "coals": "mca_vie:block/workstation/forge_coals",
-    "ashpit": "mca_vie:block/workstation/forge_ashpit",
-    "metal": "mca_vie:block/workstation/forge_metal"
+    "particle": "better_mca:block/workstation/forge_stone",
+    "stone": "better_mca:block/workstation/forge_stone",
+    "rim": "better_mca:block/workstation/forge_rim",
+    "top": "better_mca:block/workstation/forge_top",
+    "coals": "better_mca:block/workstation/forge_coals",
+    "ashpit": "better_mca:block/workstation/forge_ashpit",
+    "metal": "better_mca:block/workstation/forge_metal"
   },
   "elements": [
     {

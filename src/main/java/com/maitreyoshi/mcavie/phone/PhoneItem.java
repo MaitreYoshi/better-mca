@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class PhoneItem extends Item {
-    public static final String NUMBER_KEY = "mca_vie_number";
+    public static final String NUMBER_KEY = "better_mca_number";
 
     public PhoneItem(Settings settings) {
         super(settings);
@@ -52,7 +52,7 @@ public class PhoneItem extends Item {
     public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
         int number = numberOf(stack);
         if (number >= 0) {
-            tooltip.add(Text.translatable("item.mca_vie.phone.number", PhoneRegistry.format(number)).formatted(Formatting.GRAY));
+            tooltip.add(Text.translatable("item.better_mca.phone.number", PhoneRegistry.format(number)).formatted(Formatting.GRAY));
         }
     }
 }

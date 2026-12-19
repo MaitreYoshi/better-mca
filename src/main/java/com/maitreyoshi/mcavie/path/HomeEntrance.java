@@ -40,8 +40,8 @@ public final class HomeEntrance {
     private static final java.util.ArrayDeque<Job> JOBS = new java.util.ArrayDeque<>();
     private static final Set<UUID> QUEUED = new HashSet<>();
     private static final int MAX_POINTS = 40;
-    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("mcavie-path");
-    private static boolean DEBUG = Boolean.getBoolean("mcavie.debugPath");
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("better_mca-path");
+    private static boolean DEBUG = Boolean.getBoolean("bettermca.debugPath");
     private static final Map<UUID, Recording> WAKING = new HashMap<>();
     private static final Set<UUID> SLEPT = new HashSet<>();
     private static final Map<ServerWorld, Map<UUID, State>> STATES = new WeakHashMap<>();
@@ -75,7 +75,7 @@ public final class HomeEntrance {
 
     private static void dbg(String message) {
         if (DEBUG) {
-            LOGGER.info("[mcavie-path] {}", message);
+            LOGGER.info("[better_mca-path] {}", message);
         }
     }
 
@@ -84,6 +84,7 @@ public final class HomeEntrance {
 
     public static void register() {
         ServerTickEvents.END_WORLD_TICK.register(HomeEntrance::tick);
+        DoorKeeper.register();
         dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPING.register(server -> {
             JOBS.clear();
             QUEUED.clear();
@@ -107,7 +108,7 @@ public final class HomeEntrance {
         }
     }
 
-    private record Job(ServerWorld world, UUID id, PathSearch search, BlockPos bed, String name) {
+    private record Job(ServerWorld world, UUID id, PathSearch search, BlockPos bed, String name, java.util.function.Consumer<List<BlockPos>> done) {
     }
 
     private static void tick(ServerWorld world) {
@@ -127,6 +128,15 @@ public final class HomeEntrance {
         WAKING.values().removeIf(r -> time - r.seen > 200);
     }
 
+    public static boolean search(ServerWorld world, VillagerEntityMCA villager, BlockPos target, java.util.function.Consumer<List<BlockPos>> done) {
+        BlockPos pos = villager.getBlockPos();
+        if (!pos.isWithinDistance(target, RANGE) || !world.isChunkLoaded(target) || !QUEUED.add(villager.getUuid())) {
+            return false;
+        }
+        JOBS.add(new Job(world, villager.getUuid(), new PathSearch(world, pos, target, BUDGET, true), target, villager.getName().getString(), done));
+        return true;
+    }
+
     private static void runJob(ServerWorld world) {
         Job job = JOBS.peek();
         if (job == null || job.world() != world) {
@@ -143,6 +153,10 @@ public final class HomeEntrance {
         List<BlockPos> points = job.search().result();
         if (DEBUG) dbg(job.name() + " A* " + (points == null ? "échec" : points.size() + " points") + " nœuds=" + job.search().expanded()
                 + " dernière tranche=" + (System.nanoTime() - start) / 1000 + "µs" + (points == null ? " " + job.search().diagnostic() : ""));
+        if (job.done() != null) {
+            job.done().accept(points);
+            return;
+        }
         if (state == null) {
             return;
         }
@@ -263,7 +277,7 @@ public final class HomeEntrance {
             return;
         }
         QUEUED.add(id);
-        JOBS.add(new Job(world, id, new PathSearch(world, pos, bed, BUDGET), bed, villager.getName().getString()));
+        JOBS.add(new Job(world, id, new PathSearch(world, pos, bed, BUDGET), bed, villager.getName().getString(), null));
     }
 
     private static List<BlockPos> fromRoute(List<BlockPos> route, BlockPos pos) {

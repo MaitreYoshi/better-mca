@@ -47,14 +47,14 @@ public abstract class ReportBuildingMessageMixin {
         }
 
         if (!VillageRights.personalRank(village.get(), player).isAtLeast(VillageRights.FORCE_TYPE)) {
-            player.sendMessage(Text.translatable("msg.mca_vie.rights.denied", Text.translatable(VillageRights.FORCE_TYPE.getTranslationKey())), true);
+            player.sendMessage(Text.translatable("msg.better_mca.rights.denied", Text.translatable(VillageRights.FORCE_TYPE.getTranslationKey())), true);
             ci.cancel();
             return;
         }
 
         BuildingType type = BuildingTypes.getInstance().getServerBuildingTypes().get(data);
         if (type == null || !Prestige.hasRequiredBlocks(type, building.get())) {
-            player.sendMessage(Text.translatable("msg.mca_vie.force.missing"), true);
+            player.sendMessage(Text.translatable("msg.better_mca.force.missing"), true);
             ci.cancel();
         }
     }

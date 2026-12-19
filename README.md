@@ -70,7 +70,7 @@ Hire a jobless adult from the **Job** tab of their menu. Each job has its own wo
 *   `/villagerank <hamlet|village|town|city|metropolis>` (op): set the rank of the village you're in (it can drop back if prestige is too low).
 *   `/villagemarket` (op): sell the Market stalls right now (normally done on Saturday at 6 PM).
 *   `/time add <ticks>` (op): skip time, villagers live through it (max 100 years).
-*   `/gamerule mcaVieTimeSpeed <day|week|month|season|year>` (op): change the time speed.
+*   `/gamerule betterMcaTimeSpeed <day|week|month|season|year>` (op): change the time speed.
 *   `/age set [targets] <years>` (op): set a villager's age (no target = the villager you're looking at).
 *   `/age get [targets]` (op): see a villager's age.
 *   `/generation on|off` (op): turn generation mode on or off (players age and live on through a descendant).

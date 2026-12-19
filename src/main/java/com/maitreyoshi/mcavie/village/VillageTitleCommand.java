@@ -42,7 +42,7 @@ public final class VillageTitleCommand {
     private static Optional<Village> village(CommandContext<ServerCommandSource> ctx, ServerPlayerEntity player) {
         Optional<Village> village = VillageManager.get(player.getServerWorld()).findNearestVillage(player);
         if (village.isEmpty()) {
-            ctx.getSource().sendError(Text.translatable("command.mca_vie.title.no_village", player.getDisplayName()));
+            ctx.getSource().sendError(Text.translatable("command.better_mca.title.no_village", player.getDisplayName()));
         }
         return village;
     }
@@ -56,7 +56,7 @@ public final class VillageTitleCommand {
         String raw = StringArgumentType.getString(ctx, "title");
         Rank rank = Arrays.stream(Rank.values()).filter(r -> r.name().equalsIgnoreCase(raw)).findFirst().orElse(null);
         if (rank == null) {
-            ctx.getSource().sendError(Text.translatable("command.mca_vie.title.unknown", raw));
+            ctx.getSource().sendError(Text.translatable("command.better_mca.title.unknown", raw));
             return 0;
         }
         Optional<Village> village = village(ctx, player);
@@ -65,7 +65,7 @@ public final class VillageTitleCommand {
         }
         VillageState.of(village.get()).forcedTitles.put(player.getUuid(), rank);
         village.get().markDirty();
-        ctx.getSource().sendFeedback(() -> Text.translatable("command.mca_vie.title.set", player.getDisplayName(), titleName(rank), village.get().getName()), true);
+        ctx.getSource().sendFeedback(() -> Text.translatable("command.better_mca.title.set", player.getDisplayName(), titleName(rank), village.get().getName()), true);
         return 1;
     }
 
@@ -77,7 +77,7 @@ public final class VillageTitleCommand {
         }
         VillageState.of(village.get()).forcedTitles.remove(player.getUuid());
         village.get().markDirty();
-        ctx.getSource().sendFeedback(() -> Text.translatable("command.mca_vie.title.reset", player.getDisplayName(), village.get().getName()), true);
+        ctx.getSource().sendFeedback(() -> Text.translatable("command.better_mca.title.reset", player.getDisplayName(), village.get().getName()), true);
         return 1;
     }
 
@@ -89,7 +89,7 @@ public final class VillageTitleCommand {
         }
         Rank forced = VillageState.of(village.get()).forcedTitles.get(player.getUuid());
         Rank current = VillageRights.personalRank(village.get(), player);
-        ctx.getSource().sendFeedback(() -> Text.translatable(forced != null ? "command.mca_vie.title.get_forced" : "command.mca_vie.title.get",
+        ctx.getSource().sendFeedback(() -> Text.translatable(forced != null ? "command.better_mca.title.get_forced" : "command.better_mca.title.get",
                 player.getDisplayName(), titleName(current), village.get().getName()), false);
         return 1;
     }

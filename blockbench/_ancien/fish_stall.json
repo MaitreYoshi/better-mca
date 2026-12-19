@@ -5,17 +5,17 @@
     16
   ],
   "textures": {
-    "particle": "mca_vie:block/workstation/fish_stall_crate",
-    "wood": "mca_vie:block/workstation/fish_stall_wood",
-    "dark": "mca_vie:block/workstation/fish_stall_dark",
-    "crate": "mca_vie:block/workstation/fish_stall_crate",
-    "ice": "mca_vie:block/workstation/fish_stall_ice",
-    "cod": "mca_vie:block/workstation/fish_stall_cod",
-    "salmon": "mca_vie:block/workstation/fish_stall_salmon",
-    "fin": "mca_vie:block/workstation/fish_stall_fin",
-    "rope": "mca_vie:block/workstation/fish_stall_rope",
-    "cloth": "mca_vie:block/workstation/fish_stall_cloth",
-    "wicker": "mca_vie:block/workstation/fish_stall_wicker"
+    "particle": "better_mca:block/workstation/fish_stall_crate",
+    "wood": "better_mca:block/workstation/fish_stall_wood",
+    "dark": "better_mca:block/workstation/fish_stall_dark",
+    "crate": "better_mca:block/workstation/fish_stall_crate",
+    "ice": "better_mca:block/workstation/fish_stall_ice",
+    "cod": "better_mca:block/workstation/fish_stall_cod",
+    "salmon": "better_mca:block/workstation/fish_stall_salmon",
+    "fin": "better_mca:block/workstation/fish_stall_fin",
+    "rope": "better_mca:block/workstation/fish_stall_rope",
+    "cloth": "better_mca:block/workstation/fish_stall_cloth",
+    "wicker": "better_mca:block/workstation/fish_stall_wicker"
   },
   "elements": [
     {
