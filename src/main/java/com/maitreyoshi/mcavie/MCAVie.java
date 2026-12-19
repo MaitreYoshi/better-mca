@@ -21,7 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class MCAVie {
-    public static final String MOD_ID = "mca_vie";
+    public static final String MOD_ID = "better_mca";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public static Identifier id(String path) {
@@ -32,6 +32,7 @@ public final class MCAVie {
     }
 
     public static void init() {
+        LegacyData.init();
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new SurnameLists(), SurnameLists.ID);
         com.maitreyoshi.mcavie.calendar.WorldCalendar.register();
         SurnameNetwork.registerServer();
@@ -56,6 +57,8 @@ public final class MCAVie {
         com.maitreyoshi.mcavie.life.TombReservations.register();
         com.maitreyoshi.mcavie.life.Rebirth.register();
         com.maitreyoshi.mcavie.life.PlayerAges.register();
+        com.maitreyoshi.mcavie.life.EditorAge.register();
+        com.maitreyoshi.mcavie.size.ExtraordinarySize.register();
         com.maitreyoshi.mcavie.life.TombstoneBlocks.register();
         com.maitreyoshi.mcavie.aging.Aging.register();
         com.maitreyoshi.mcavie.life.FamilyAges.register();
@@ -75,20 +78,20 @@ public final class MCAVie {
                         .then(Commands.literal("fill")
                                 .executes(ctx -> {
                                     if (!ctx.getSource().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-                                        ctx.getSource().sendFailure(Component.translatable("command.mca_vie.fill_denied"));
+                                        ctx.getSource().sendFailure(Component.translatable("command.better_mca.fill_denied"));
                                         return 0;
                                     }
                                     int filled = Surnames.fillMissing(ctx.getSource().getServer().overworld());
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.mca_vie.filled", filled), true);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.better_mca.filled", filled), true);
                                     return filled;
                                 }))
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             String surname = SurnameRegistry.get(ctx.getSource().getServer()).get(player.getUUID());
                             if (surname == null) {
-                                ctx.getSource().sendSuccess(() -> Component.translatable("command.mca_vie.none"), false);
+                                ctx.getSource().sendSuccess(() -> Component.translatable("command.better_mca.none"), false);
                             } else {
-                                ctx.getSource().sendSuccess(() -> Component.translatable("command.mca_vie.current", surname), false);
+                                ctx.getSource().sendSuccess(() -> Component.translatable("command.better_mca.current", surname), false);
                             }
                             return 1;
                         })
@@ -100,7 +103,7 @@ public final class MCAVie {
                                         return 0;
                                     }
                                     Surnames.setPlayerSurname(player, surname, true);
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.mca_vie.set", surname), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.better_mca.set", surname), false);
                                     return 1;
                                 }))
         ));

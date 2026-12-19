@@ -31,7 +31,7 @@ public class AgeScreen extends Screen {
     private int shownYears = -1;
 
     public AgeScreen() {
-        super(Component.translatable("gui.mca_vie.ask_age.title"));
+        super(Component.translatable("gui.better_mca.ask_age.title"));
     }
 
     @Override
@@ -39,9 +39,9 @@ public class AgeScreen extends Screen {
         int bottom = height - 30;
         String text = field != null ? field.getValue() : String.valueOf(START_AGE);
         slider = addRenderableWidget(new AgeSlider(width / 2 - 100, bottom - 26, 200, 20));
-        field = new EditBox(font, width / 2 - 100, bottom, 60, 20, Component.translatable("gui.mca_vie.player_age"));
+        field = new EditBox(font, width / 2 - 100, bottom, 60, 20, Component.translatable("gui.better_mca.player_age"));
         field.setMaxLength(3);
-        field.setHint(Component.translatable("gui.mca_vie.player_age"));
+        field.setHint(Component.translatable("gui.better_mca.player_age"));
         field.setValue(text);
         field.setResponder(t -> {
             String digits = t.replaceAll("[^0-9]", "");
@@ -159,7 +159,7 @@ public class AgeScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         context.centeredText(font, title, width / 2, 14, 0xFFF0E0C0);
-        context.centeredText(font, Component.translatable("gui.mca_vie.ask_age.hint"), width / 2, 28, 0xFFA0A0A0);
+        context.centeredText(font, Component.translatable("gui.better_mca.ask_age.hint"), width / 2, 28, 0xFFA0A0A0);
         LivingEntity body = preview();
         if (body == null && minecraft != null) {
             body = minecraft.player;
@@ -192,7 +192,7 @@ public class AgeScreen extends Screen {
 
         @Override
         protected void updateMessage() {
-            setMessage(Component.translatable("gui.mca_vie.rebirth.age", years()));
+            setMessage(Component.translatable("gui.better_mca.rebirth.age", years()));
         }
 
         @Override

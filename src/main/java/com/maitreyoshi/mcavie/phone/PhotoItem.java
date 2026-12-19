@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class PhotoItem extends Item {
-    private static final String PHOTO_KEY = "mca_vie_photo";
+    private static final String PHOTO_KEY = "better_mca_photo";
 
     public PhotoItem(Properties settings) {
         super(settings);
@@ -101,7 +101,7 @@ public class PhotoItem extends Item {
         Direction top = PhotoFrameEntity.topFor(side, player.getDirection());
         PhotoFrameEntity frame = new PhotoFrameEntity(world, pos, side, top, width, height, photo, nbt.getStringOr("author", ""), nbt.getLongOr("date", 0L));
         if (!frame.survives()) {
-            player.sendOverlayMessage(Component.translatable("msg.mca_vie.photo.no_support"));
+            player.sendOverlayMessage(Component.translatable("msg.better_mca.photo.no_support"));
             return;
         }
         frame.playPlacementSound();
@@ -118,10 +118,10 @@ public class PhotoItem extends Item {
             return;
         }
         if (!nbt.getStringOr("author", "").isEmpty()) {
-            tooltip.accept(Component.translatable("item.mca_vie.photo.author", nbt.getStringOr("author", "")).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.better_mca.photo.author", nbt.getStringOr("author", "")).withStyle(ChatFormatting.GRAY));
         }
         CalendarDate date = WorldCalendar.flowingFromTicks(nbt.getLongOr("date", 0L));
-        tooltip.accept(Component.translatable("item.mca_vie.photo.date", date.day() + "/" + date.month() + "/" + date.year()).withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.mca_vie.photo.hint").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable("item.better_mca.photo.date", date.day() + "/" + date.month() + "/" + date.year()).withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("item.better_mca.photo.hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

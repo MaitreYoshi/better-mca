@@ -143,8 +143,8 @@ public class GhostAltarBlock extends BaseEntityBlock {
             Ghosts.open((ServerPlayer) player, altar);
         } else {
             UUID person = altar.person();
-            Component message = person == null ? Component.translatable("block.mca_vie.ghost_altar.empty")
-                    : Component.translatable("block.mca_vie.ghost_altar.person", FamilyTree.get(((ServerPlayer) player).level())
+            Component message = person == null ? Component.translatable("block.better_mca.ghost_altar.empty")
+                    : Component.translatable("block.better_mca.ghost_altar.person", FamilyTree.get(((ServerPlayer) player).level())
                     .getOrEmpty(person).map(n -> n.getName()).orElse("?"));
             player.sendOverlayMessage(message);
         }

@@ -61,7 +61,7 @@ public final class VillageJustice {
             if (today >= entry.getValue().releaseDay || !hasPrison || !village.getResidentsUUIDs().anyMatch(entry.getKey()::equals)) {
                 it.remove();
                 state.pendingRelease.add(entry.getKey());
-                VillageServer.notify(world, village, Component.translatable("msg.mca_vie.justice.released", entry.getValue().name).withStyle(ChatFormatting.GRAY));
+                VillageServer.notify(world, village, Component.translatable("msg.better_mca.justice.released", entry.getValue().name).withStyle(ChatFormatting.GRAY));
             }
         }
 
@@ -100,9 +100,9 @@ public final class VillageJustice {
                 c.amount = amount;
                 state.cases.add(c);
                 Social.theft(village, world, uuid);
-                VillageServer.notify(world, village, Component.translatable("msg.mca_vie.justice.arrested", village.getName(), c.name, amount).withStyle(ChatFormatting.YELLOW));
+                VillageServer.notify(world, village, Component.translatable("msg.better_mca.justice.arrested", village.getName(), c.name, amount).withStyle(ChatFormatting.YELLOW));
             } else {
-                VillageServer.notify(world, village, Component.translatable("msg.mca_vie.justice.stolen", village.getName(), amount).withStyle(ChatFormatting.RED));
+                VillageServer.notify(world, village, Component.translatable("msg.better_mca.justice.stolen", village.getName(), amount).withStyle(ChatFormatting.RED));
             }
         }
     }
@@ -120,7 +120,7 @@ public final class VillageJustice {
                 state.cases.add(c);
                 Social.theft(village, world, uuid);
                 village.markDirty();
-                VillageServer.notify(world, village, Component.translatable("msg.mca_vie.justice.arrested", village.getName(), c.name, c.amount).withStyle(ChatFormatting.YELLOW));
+                VillageServer.notify(world, village, Component.translatable("msg.better_mca.justice.arrested", village.getName(), c.name, c.amount).withStyle(ChatFormatting.YELLOW));
                 return;
             }
         }
@@ -237,7 +237,7 @@ public final class VillageJustice {
     public static void judge(ServerPlayer player, int villageId, UUID suspect, int verdict) {
         VillageManager.get(player.level()).getOrEmpty(villageId).ifPresent(village -> {
             if (!VillageRights.personalRank(village, player).isAtLeast(VillageRights.JUSTICE)) {
-                player.sendOverlayMessage(Component.translatable("msg.mca_vie.rights.denied", Component.translatable(VillageRights.JUSTICE.getTranslationKey())));
+                player.sendOverlayMessage(Component.translatable("msg.better_mca.rights.denied", Component.translatable(VillageRights.JUSTICE.getTranslationKey())));
                 return;
             }
             VillageState state = VillageState.of(village);
@@ -248,7 +248,7 @@ public final class VillageJustice {
             }
             ServerLevel world = player.level();
             if (verdict == PRISON && !state.prisonActive) {
-                player.sendOverlayMessage(Component.translatable("msg.mca_vie.justice.no_prison"));
+                player.sendOverlayMessage(Component.translatable("msg.better_mca.justice.no_prison"));
                 return;
             }
             state.cases.remove(found.get());
@@ -266,11 +266,11 @@ public final class VillageJustice {
             state.prisoners.put(c.suspect, prisoner);
             Wellbeing.addHappiness(world, c.suspect, -config.prisonHappiness);
             state.addRegistry(new CivilRegistry.Entry(CivilRegistry.JUSTICE, today, c.name, "", config.prisonDays));
-            VillageServer.notify(world, village, Component.translatable("msg.mca_vie.justice.prison", c.name, config.prisonDays).withStyle(ChatFormatting.GOLD));
+            VillageServer.notify(world, village, Component.translatable("msg.better_mca.justice.prison", c.name, config.prisonDays).withStyle(ChatFormatting.GOLD));
         } else {
             Wellbeing.addHappiness(world, c.suspect, config.pardonHappiness);
             state.addRegistry(new CivilRegistry.Entry(CivilRegistry.JUSTICE, today, c.name, "", 0));
-            VillageServer.notify(world, village, Component.translatable("msg.mca_vie.justice.pardon", c.name).withStyle(ChatFormatting.GREEN));
+            VillageServer.notify(world, village, Component.translatable("msg.better_mca.justice.pardon", c.name).withStyle(ChatFormatting.GREEN));
         }
     }
 

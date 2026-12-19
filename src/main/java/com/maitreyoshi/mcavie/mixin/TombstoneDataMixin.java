@@ -39,10 +39,13 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
     private TombstoneDetails mcavie$details;
 
     @Unique
-    private static final String TITLE_KEY = "mca_vie:vault_title";
+    private int mcavie$nameStartYear;
 
     @Unique
-    private static final String OWNER_KEY = "mca_vie:vault_owner";
+    private static final String TITLE_KEY = "better_mca:vault_title";
+
+    @Unique
+    private static final String OWNER_KEY = "better_mca:vault_owner";
 
     @Unique
     @Nullable
@@ -117,6 +120,18 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
     }
 
     @Unique
+    @Nullable
+    private String mcavie$shownYears() {
+        TombstoneDetails d = mcavie$details;
+        if (mcavie$years == null || d == null || d.birth() == null) {
+            return mcavie$years;
+        }
+        return mcavie$format(
+                d.exactBirth() != null ? WorldCalendar.displayYearOfCalendarDay(d.exactBirth()) : WorldCalendar.displayYearOfDay(d.birth()),
+                d.exactDeath() != null ? WorldCalendar.displayYearOfCalendarDay(d.exactDeath()) : WorldCalendar.displayYearOfDay(d.death()));
+    }
+
+    @Unique
     private static String mcavie$format(int birthYear, int deathYear) {
         String separator = birthYear < 0 || deathYear < 0 ? " - " : "-";
         return "(" + birthYear + separator + deathYear + ")";
@@ -125,15 +140,19 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
     @Inject(method = "getEntityName", at = @At("RETURN"), cancellable = true, remap = false)
     private void mcavie$appendDates(CallbackInfoReturnable<Optional<String>> cir) {
         if (mcavie$years != null) {
-            String years = mcavie$years;
+            String years = mcavie$shownYears();
             cir.setReturnValue(cir.getReturnValue().map(name -> name + " " + years));
         }
     }
 
     @Inject(method = "getOrCreateEntityName", at = @At("HEAD"), cancellable = true, remap = false)
     private void mcavie$datesOnOwnLine(Function<Component, FlowingText> factory, CallbackInfoReturnable<FlowingText> cir) {
+        if (mcavie$years != null && mcavie$nameStartYear != WorldCalendar.startYear()) {
+            mcavie$nameStartYear = WorldCalendar.startYear();
+            computedName = null;
+        }
         if (computedName == null && mcavie$years != null) {
-            String years = mcavie$years;
+            String years = mcavie$shownYears();
             String name = getEntityName().orElse("");
             if (name.endsWith(" " + years)) {
                 name = name.substring(0, name.length() - years.length() - 1);

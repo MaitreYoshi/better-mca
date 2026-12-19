@@ -116,8 +116,8 @@ public final class PhoneEmployees {
                 }
                 Boolean loaded = order(player, uuid, order);
                 if (loaded != null) {
-                    player.sendOverlayMessage(Component.translatable(loaded ? "msg.mca_vie.employee.order." + order
-                            : "msg.mca_vie.employee.order_pending", nameOf(server, uuid, WorkRegistry.get(server).get(uuid))));
+                    player.sendOverlayMessage(Component.translatable(loaded ? "msg.better_mca.employee.order." + order
+                            : "msg.better_mca.employee.order_pending", nameOf(server, uuid, WorkRegistry.get(server).get(uuid))));
                 }
                 send(player);
             });
@@ -214,7 +214,7 @@ public final class PhoneEmployees {
         record.alertCooldown = now + ALERT_COOLDOWN;
         int bit = Integer.numberOfTrailingZeros(Integer.highestOneBit(fresh));
         PhoneServer.ring(employer, PhoneNetwork.NOTIFY_MESSAGE);
-        employer.sendOverlayMessage(Component.translatable("msg.mca_vie.employee.alert." + ALERT_KEYS[bit], villager.getName()));
+        employer.sendOverlayMessage(Component.translatable("msg.better_mca.employee.alert." + ALERT_KEYS[bit], villager.getName()));
     }
 
     static boolean allowed(ServerPlayer player) {
@@ -362,7 +362,7 @@ public final class PhoneEmployees {
             return;
         }
         String name = dismiss(server, uuid, record);
-        player.sendOverlayMessage(Component.translatable("job.mca_vie.fired", name));
+        player.sendOverlayMessage(Component.translatable("job.better_mca.fired", name));
     }
 
     public static String dismiss(MinecraftServer server, UUID uuid, WorkRegistry.Record record) {

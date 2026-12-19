@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,waterlogged=false": {
+      "model": "better_mca:block/wooden_cross_tomb"
+    },
+    "facing=north,waterlogged=true": {
+      "model": "better_mca:block/wooden_cross_tomb"
+    },
+    "facing=east,waterlogged=false": {
+      "model": "better_mca:block/wooden_cross_tomb",
+      "y": 90
+    },
+    "facing=east,waterlogged=true": {
+      "model": "better_mca:block/wooden_cross_tomb",
+      "y": 90
+    },
+    "facing=south,waterlogged=false": {
+      "model": "better_mca:block/wooden_cross_tomb",
+      "y": 180
+    },
+    "facing=south,waterlogged=true": {
+      "model": "better_mca:block/wooden_cross_tomb",
+      "y": 180
+    },
+    "facing=west,waterlogged=false": {
+      "model": "better_mca:block/wooden_cross_tomb",
+      "y": 270
+    },
+    "facing=west,waterlogged=true": {
+      "model": "better_mca:block/wooden_cross_tomb",
+      "y": 270
+    }
+  }
+}

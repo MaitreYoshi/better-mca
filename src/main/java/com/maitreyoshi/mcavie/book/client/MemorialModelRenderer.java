@@ -88,7 +88,7 @@ public final class MemorialModelRenderer {
 
         @Override
         protected String getTextureLabel() {
-            return "mca_vie memorial";
+            return "better_mca memorial";
         }
     }
 }

@@ -106,7 +106,7 @@ public final class GhostAltarClient {
         private double scroll;
 
         private ChooseScreen(BlockPos pos, boolean house, @Nullable UUID current, List<Entry> entries) {
-            super(Component.translatable("gui.mca_vie.ghost_altar.title"));
+            super(Component.translatable("gui.better_mca.ghost_altar.title"));
             this.pos = pos;
             this.house = house;
             this.current = current;
@@ -122,7 +122,7 @@ public final class GhostAltarClient {
         protected void init() {
             int y = height - BOTTOM + 7;
             if (current != null) {
-                addRenderableWidget(Button.builder(Component.translatable("gui.mca_vie.ghost_altar.clear"), b -> send(null))
+                addRenderableWidget(Button.builder(Component.translatable("gui.better_mca.ghost_altar.clear"), b -> send(null))
                         .bounds(width / 2 - 104, y, 100, 20).build());
                 addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(width / 2 + 4, y, 100, 20).build());
             } else {
@@ -156,7 +156,7 @@ public final class GhostAltarClient {
         @Override
         public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
             context.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
-            Component hint = Component.translatable(!house ? "gui.mca_vie.ghost_altar.no_house" : entries.isEmpty() ? "gui.mca_vie.ghost_altar.empty" : "gui.mca_vie.ghost_altar.hint");
+            Component hint = Component.translatable(!house ? "gui.better_mca.ghost_altar.no_house" : entries.isEmpty() ? "gui.better_mca.ghost_altar.empty" : "gui.better_mca.ghost_altar.hint");
             context.centeredText(font, hint, width / 2, 21, 0xFFA0A0A0);
             int hovered = indexAt(mouseX, mouseY);
             context.enableScissor(0, TOP, width, height - BOTTOM);
@@ -173,7 +173,7 @@ public final class GhostAltarClient {
                 int color = selected ? 0xFFB0E0FF : entry.look() ? 0xFFFFFFFF : 0xFF808080;
                 context.text(font, entry.name(), left() + 4, y + 3, color);
                 if (!entry.look()) {
-                    Component tag = Component.translatable("gui.mca_vie.ghost_altar.no_look");
+                    Component tag = Component.translatable("gui.better_mca.ghost_altar.no_look");
                     context.text(font, tag, left() + ROW_W - 4 - font.width(tag), y + 3, 0xFF808080);
                 }
             }

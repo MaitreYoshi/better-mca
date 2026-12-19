@@ -1,0 +1,23 @@
+{
+  "parent": "better_mca:better_mca/grandparent",
+  "display": {
+    "icon": {
+      "id": "minecraft:honey_bottle"
+    },
+    "title": {
+      "translate": "advancements.better_mca.better_mca.great_grandparent.title"
+    },
+    "description": {
+      "translate": "advancements.better_mca.better_mca.great_grandparent.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

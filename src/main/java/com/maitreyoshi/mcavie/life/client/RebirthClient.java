@@ -74,8 +74,8 @@ public final class RebirthClient {
             int years = buf.isReadable() ? buf.readVarInt() : -1;
             client.execute(() -> {
                 chapter = generation > 0 ? (years >= 0
-                        ? Component.translatable("msg.mca_vie.rebirth.chapter", generation, fullName, years)
-                        : Component.translatable("msg.mca_vie.rebirth.chapter.no_age", generation, fullName)) : null;
+                        ? Component.translatable("msg.better_mca.rebirth.chapter", generation, fullName, years)
+                        : Component.translatable("msg.better_mca.rebirth.chapter.no_age", generation, fullName)) : null;
                 pending = null;
                 chosen = false;
                 if (client.gui.screen() instanceof RebirthScreen) {
@@ -88,7 +88,7 @@ public final class RebirthClient {
                 } else {
                     chapterTick = 0;
                     if (client.player != null) {
-                        client.player.sendSystemMessage(Component.translatable("msg.mca_vie.rebirth.done", name));
+                        client.player.sendSystemMessage(Component.translatable("msg.better_mca.rebirth.done", name));
                     }
                 }
             });
@@ -159,7 +159,6 @@ public final class RebirthClient {
     static void chosen() {
         chosen = true;
     }
-
 
     public static boolean active() {
         return wakeTick >= 0;
@@ -232,7 +231,7 @@ public final class RebirthClient {
         if (wakeTick >= LENGTH) {
             stop(client);
             if (chapter == null) {
-                client.gui.hud.setOverlayMessage(Component.translatable("msg.mca_vie.rebirth.done", bodyName), false);
+                client.gui.hud.setOverlayMessage(Component.translatable("msg.better_mca.rebirth.done", bodyName), false);
             }
         }
     }
@@ -407,12 +406,11 @@ public final class RebirthClient {
         if (chapter == null && t > 225) {
             float alpha = Math.min(1, (t - 225) / 12f) * (t > LENGTH - 10 ? (LENGTH - t) / 10f : 1);
             int a = Mth.clamp((int) (alpha * 255), 4, 255);
-            Component text = Component.translatable("msg.mca_vie.rebirth.done", bodyName);
+            Component text = Component.translatable("msg.better_mca.rebirth.done", bodyName);
             context.centeredText(client.font, text, w / 2, h - 60, (a << 24) | 0xF0E0C0);
         }
         renderChapter(context, tickDelta);
     }
-
 
     private static final int CHAPTER_START = 215;
     private static final int CHAPTER_LENGTH = 150;

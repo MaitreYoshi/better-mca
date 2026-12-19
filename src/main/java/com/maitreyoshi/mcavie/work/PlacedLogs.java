@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public class PlacedLogs extends SavedData {
-    private static final String DATA_ID = "mca_vie_placed_logs";
+    private static final String DATA_ID = "better_mca_placed_logs";
 
     private final LongOpenHashSet positions = new LongOpenHashSet();
 

@@ -47,7 +47,7 @@ public enum BuildingQuality {
     }
 
     public MutableComponent getName() {
-        return Component.translatable("gui.mca_vie.quality." + name().toLowerCase(java.util.Locale.ROOT));
+        return Component.translatable("gui.better_mca.quality." + name().toLowerCase(java.util.Locale.ROOT));
     }
 
     public record Measure(int lights, int windows, int decor, int floor, int storeys) {

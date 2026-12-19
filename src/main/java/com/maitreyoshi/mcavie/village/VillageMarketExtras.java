@@ -39,7 +39,6 @@ public final class VillageMarketExtras {
                 .orElse(List.of());
     }
 
-
     public static boolean spawnMerchants(Village village, ServerLevel world) {
         List<BlockPos> stalls = stalls(village);
         VillageConfig config = VillageConfig.get();
@@ -64,11 +63,10 @@ public final class VillageMarketExtras {
             }
         }
         if (spawned > 0) {
-            VillageServer.notify(world, village, Component.translatable("msg.mca_vie.market.merchants", village.getName(), spawned).withStyle(ChatFormatting.GOLD));
+            VillageServer.notify(world, village, Component.translatable("msg.better_mca.market.merchants", village.getName(), spawned).withStyle(ChatFormatting.GOLD));
         }
         return spawned > 0;
     }
-
 
     public static void sellStalls(Village village, ServerLevel world, VillageState state) {
         VillageConfig config = VillageConfig.get();
@@ -121,7 +119,7 @@ public final class VillageMarketExtras {
         if (spent > 0) {
             village.getResidentsUUIDs().toList().forEach(uuid -> Wellbeing.addHappiness(world, uuid, config.marketHappiness));
         }
-        VillageServer.notify(world, village, Component.translatable("msg.mca_vie.market.stalls", village.getName(), toSellers, toTreasury)
+        VillageServer.notify(world, village, Component.translatable("msg.better_mca.market.stalls", village.getName(), toSellers, toTreasury)
                 .withStyle(ChatFormatting.GOLD));
     }
 
@@ -145,7 +143,6 @@ public final class VillageMarketExtras {
             left -= n;
         }
     }
-
 
     private static final Object[][] RARE_GOODS = {
             {Items.DIAMOND, 1, 8}, {Items.NAME_TAG, 1, 6}, {Items.SADDLE, 1, 6}, {Items.GOLDEN_APPLE, 1, 5},

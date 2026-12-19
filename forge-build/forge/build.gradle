@@ -71,7 +71,6 @@ remapJar {
     archiveClassifier = 'unrelocated'
 }
 
-// Le jar MCA publi√© (universal, Forgix) place ses classes Forge sous forge.net.mca.
 tasks.register('relocatedJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
     dependsOn remapJar
     from(zipTree(remapJar.archiveFile))
@@ -83,7 +82,6 @@ tasks.register('relocatedJar', com.github.jengelman.gradle.plugins.shadow.tasks.
     }
 }
 
-// La relocalisation de Shadow ne touche pas les descripteurs Ècrits dans les annotations de mixins.
 relocatedJar.configure {
     doLast {
         def jar = archiveFile.get().asFile

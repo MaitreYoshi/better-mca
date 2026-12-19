@@ -230,11 +230,11 @@ public final class VillageMarket {
         if (income > 0 || orderIncome > 0) {
             village.getResidentsUUIDs().toList().forEach(uuid -> Wellbeing.addHappiness(world, uuid, config.marketHappiness));
         }
-        VillageServer.notify(world, village, Component.translatable("msg.mca_vie.market.held", village.getName(), income, orderIncome, state.treasury)
+        VillageServer.notify(world, village, Component.translatable("msg.better_mca.market.held", village.getName(), income, orderIncome, state.treasury)
                 .withStyle(ChatFormatting.GOLD));
         for (ServerPlayer player : world.players()) {
             if (state.orders.stream().anyMatch(o -> o.ready && o.player.equals(player.getUUID()))) {
-                player.sendSystemMessage(Component.translatable("msg.mca_vie.market.ready", village.getName()).withStyle(ChatFormatting.GREEN));
+                player.sendSystemMessage(Component.translatable("msg.better_mca.market.ready", village.getName()).withStyle(ChatFormatting.GREEN));
             }
         }
     }
@@ -275,22 +275,22 @@ public final class VillageMarket {
         VillageState state = VillageState.of(village);
         VillageConfig config = VillageConfig.get();
         if (!state.marketActive) {
-            player.sendOverlayMessage(Component.translatable("msg.mca_vie.market.inactive"));
+            player.sendOverlayMessage(Component.translatable("msg.better_mca.market.inactive"));
             return;
         }
         if (config.unitsPerEmerald(itemId) == 0 || !village.isWithinBorder(player)) {
-            player.sendOverlayMessage(Component.translatable("msg.mca_vie.market.unknown"));
+            player.sendOverlayMessage(Component.translatable("msg.better_mca.market.unknown"));
             return;
         }
         long pending = state.orders.stream().filter(o -> o.player.equals(player.getUUID())).count();
         if (pending >= config.maxOrdersPerPlayer) {
-            player.sendOverlayMessage(Component.translatable("msg.mca_vie.market.too_many", config.maxOrdersPerPlayer));
+            player.sendOverlayMessage(Component.translatable("msg.better_mca.market.too_many", config.maxOrdersPerPlayer));
             return;
         }
         lots = Math.max(1, Math.min(config.maxLotsPerOrder, lots));
         int price = lots * config.orderLotPrice;
         if (!takeEmeralds(player, price)) {
-            player.sendOverlayMessage(Component.translatable("msg.mca_vie.market.no_money", price));
+            player.sendOverlayMessage(Component.translatable("msg.better_mca.market.no_money", price));
             return;
         }
         VillageState.Order order = new VillageState.Order();
@@ -302,7 +302,7 @@ public final class VillageMarket {
         order.paid = price;
         state.orders.add(order);
         village.markDirty();
-        player.sendOverlayMessage(Component.translatable("msg.mca_vie.market.ordered", lots * config.unitsPerEmerald(itemId),
+        player.sendOverlayMessage(Component.translatable("msg.better_mca.market.ordered", lots * config.unitsPerEmerald(itemId),
                 BuiltInRegistries.ITEM.getValue(Identifier.tryParse(itemId)).getName(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.tryParse(itemId)))), price));
     }
 
@@ -325,7 +325,7 @@ public final class VillageMarket {
             }
             if (given > 0) {
                 village.markDirty();
-                player.sendOverlayMessage(Component.translatable("msg.mca_vie.market.collected", given));
+                player.sendOverlayMessage(Component.translatable("msg.better_mca.market.collected", given));
             }
         });
     }

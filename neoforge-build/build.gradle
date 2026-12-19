@@ -33,7 +33,7 @@ neoForge {
         }
     }
     mods {
-        mca_vie { sourceSet sourceSets.main }
+        better_mca { sourceSet sourceSets.main }
     }
 }
 

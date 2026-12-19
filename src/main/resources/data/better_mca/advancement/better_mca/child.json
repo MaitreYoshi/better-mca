@@ -1,0 +1,23 @@
+{
+  "parent": "better_mca:better_mca/marriage",
+  "display": {
+    "icon": {
+      "id": "mca:baby_boy"
+    },
+    "title": {
+      "translate": "advancements.better_mca.better_mca.child.title"
+    },
+    "description": {
+      "translate": "advancements.better_mca.better_mca.child.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

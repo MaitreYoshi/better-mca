@@ -1,0 +1,23 @@
+{
+  "parent": "better_mca:better_mca/employed_5",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.better_mca.better_mca.employed_10.title"
+    },
+    "description": {
+      "translate": "advancements.better_mca.better_mca.employed_10.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

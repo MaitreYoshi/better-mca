@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:furnace",
+    "minecraft:chest",
+    "minecraft:brick"
+  ],
+  "result": {
+    "count": 1,
+    "id": "better_mca:bread_oven"
+  }
+}

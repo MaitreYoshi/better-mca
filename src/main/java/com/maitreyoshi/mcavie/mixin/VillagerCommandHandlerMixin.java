@@ -22,7 +22,7 @@ public abstract class VillagerCommandHandlerMixin extends EntityCommandHandler<V
     @Inject(method = "handle", at = @At("HEAD"), cancellable = true)
     private void mcavie$noFollowInPrison(ServerPlayer player, String command, CallbackInfoReturnable<Boolean> cir) {
         if (MoveState.byCommand(command).filter(s -> s == MoveState.FOLLOW).isPresent() && VillageJustice.isImprisoned(entity)) {
-            player.sendOverlayMessage(Component.translatable("msg.mca_vie.prisoner.no_follow", entity.getName()).withStyle(ChatFormatting.RED));
+            player.sendOverlayMessage(Component.translatable("msg.better_mca.prisoner.no_follow", entity.getName()).withStyle(ChatFormatting.RED));
             cir.setReturnValue(true);
         }
     }

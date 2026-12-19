@@ -1,0 +1,23 @@
+{
+  "parent": "better_mca:better_mca/first_job",
+  "display": {
+    "icon": {
+      "id": "better_mca:apothecary_table"
+    },
+    "title": {
+      "translate": "advancements.better_mca.better_mca.cure.title"
+    },
+    "description": {
+      "translate": "advancements.better_mca.better_mca.cure.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

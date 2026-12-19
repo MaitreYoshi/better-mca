@@ -72,7 +72,7 @@ public abstract class GetVillageRequestMixin {
             return response;
         }
         BoundingBox box = zone.get().getBox();
-        data.putIntArray("mca_vie_zone", new int[]{box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()});
+        data.putIntArray("better_mca_zone", new int[]{box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()});
         return new GetVillageResponse(data, response.rank(), response.reputation(), response.isVillage(), response.ids(), response.tasks(), response.buildingTypes());
     }
 }

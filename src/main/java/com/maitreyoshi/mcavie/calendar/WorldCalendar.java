@@ -21,7 +21,6 @@ public final class WorldCalendar {
     public static final double DAYS_PER_YEAR = 365.2425;
     public static final Identifier SEGMENTS_PACKET = MCAVie.id("calendar_segments");
     private static final long TICKS_OFFSET = 6000L;
-    private static final LocalDate FIRST_DAY = LocalDate.of(1, 1, 1);
     private static final List<Segment> DEFAULT = List.of(new Segment(0, 0, 1));
 
     public static TimeSpeedRule TIME_SPEED;
@@ -29,15 +28,19 @@ public final class WorldCalendar {
     private static volatile MinecraftServer server;
     private static volatile List<Segment> serverSegments = DEFAULT;
     private static volatile List<Segment> clientSegments = DEFAULT;
+    private static volatile LocalDate serverFirstDay = firstDayOf(1);
+    private static volatile LocalDate clientFirstDay = firstDayOf(1);
 
     private WorldCalendar() {
     }
 
     public static void register() {
+        StartYear.register();
         TIME_SPEED.register(TimeSpeed.DAY, WorldCalendar::onSpeedChanged);
         ServerWorldEvents.LOAD.register((s, world) -> {
             if (world.dimension() == Level.OVERWORLD) {
                 server = s;
+                serverFirstDay = firstDayOf(StartYear.get(s.getGameRules()));
                 CalendarState state = CalendarState.get(s);
                 if (state.segments().isEmpty()) {
                     state.setSegments(List.of(new Segment(0, 0, TIME_SPEED.get(s.getGameRules()).calendarDaysPerGameDay())));
@@ -57,6 +60,7 @@ public final class WorldCalendar {
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
             server = null;
             serverSegments = DEFAULT;
+            serverFirstDay = firstDayOf(1);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, s) -> sendSegments(handler.player));
     }
@@ -75,6 +79,14 @@ public final class WorldCalendar {
         state.setSegments(withSpeed(segments, s.overworld().getOverworldClockTime(), speed));
         server = s;
         serverSegments = state.segments();
+        s.getPlayerList().getPlayers().forEach(WorldCalendar::sendSegments);
+    }
+
+    static void onStartYearChanged(MinecraftServer s, int year) {
+        if (s == null || s.overworld() == null) {
+            return;
+        }
+        serverFirstDay = firstDayOf(year);
         s.getPlayerList().getPlayers().forEach(WorldCalendar::sendSegments);
     }
 
@@ -101,6 +113,7 @@ public final class WorldCalendar {
             buf.writeLong(segment.calendarStart());
             buf.writeDouble(segment.speed());
         }
+        buf.writeVarInt(serverFirstDay.getYear());
         ServerPlayNetworking.send(player, SEGMENTS_PACKET, buf);
     }
 
@@ -124,11 +137,36 @@ public final class WorldCalendar {
 
     public static void resetClientSegments() {
         clientSegments = DEFAULT;
+        clientFirstDay = firstDayOf(1);
+    }
+
+    public static int readStartYear(FriendlyByteBuf buf) {
+        return buf.isReadable() ? StartYear.clamp(buf.readVarInt()) : 1;
+    }
+
+    public static void setClientStartYear(int year) {
+        clientFirstDay = firstDayOf(year);
+    }
+
+    public static int startYear() {
+        return firstDay().getYear();
+    }
+
+    private static LocalDate firstDayOf(int year) {
+        return LocalDate.of(year, 1, 1);
+    }
+
+    private static LocalDate firstDay() {
+        return onServer() ? serverFirstDay : clientFirstDay;
+    }
+
+    private static boolean onServer() {
+        MinecraftServer s = server;
+        return s != null && (s.isDedicatedServer() || s.isSameThread());
     }
 
     private static List<Segment> active() {
-        MinecraftServer s = server;
-        return s != null && (s.isDedicatedServer() || s.isSameThread()) ? serverSegments : clientSegments;
+        return onServer() ? serverSegments : clientSegments;
     }
 
     private static Segment segmentAt(List<Segment> segments, long gameTick) {
@@ -188,7 +226,7 @@ public final class WorldCalendar {
     }
 
     public static java.time.DayOfWeek rhythmDay(CalendarDate date) {
-        return FIRST_DAY.getDayOfWeek().plus(date.dayIndex());
+        return firstDay().getDayOfWeek().plus(date.dayIndex());
     }
 
     public static CalendarDate now(Level world) {
@@ -214,7 +252,7 @@ public final class WorldCalendar {
         LocalDate date;
         if (flowing) {
             long calendarTicks = flowingCalendarTicks(dayIndex, tickOfDay);
-            date = FIRST_DAY.plusDays(Math.floorDiv(calendarTicks, TICKS_PER_DAY));
+            date = firstDay().plusDays(Math.floorDiv(calendarTicks, TICKS_PER_DAY));
             tickOfDay = Math.floorMod(calendarTicks, TICKS_PER_DAY);
         } else {
             date = dateOfDay(dayIndex);
@@ -244,11 +282,11 @@ public final class WorldCalendar {
 
     public static long calendarDayOfDisplayDate(int year, int month, int day) {
         LocalDate date = LocalDate.of(year < 0 ? year + 1 : year, month, day);
-        return java.time.temporal.ChronoUnit.DAYS.between(FIRST_DAY, date);
+        return java.time.temporal.ChronoUnit.DAYS.between(firstDay(), date);
     }
 
     public static LocalDate dateOfCalendarDay(long calendarDay) {
-        return FIRST_DAY.plusDays(calendarDay);
+        return firstDay().plusDays(calendarDay);
     }
 
     public static int displayYearOfCalendarDay(long calendarDay) {
@@ -257,7 +295,7 @@ public final class WorldCalendar {
     }
 
     public static LocalDate dateOfDay(long dayIndex) {
-        return FIRST_DAY.plusDays(calendarDay(dayIndex));
+        return firstDay().plusDays(calendarDay(dayIndex));
     }
 
     public static int displayYearOfDay(long dayIndex) {

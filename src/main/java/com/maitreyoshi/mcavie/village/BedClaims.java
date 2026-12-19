@@ -81,7 +81,7 @@ public final class BedClaims {
             return;
         }
         PENDING.put(player.getUUID(), new Pending(villager.getUUID(), villager.getName(), player.level().getGameTime() + PICK_TICKS));
-        player.sendOverlayMessage(Component.translatable("bed.mca_vie.pick", villager.getName()).withStyle(ChatFormatting.YELLOW));
+        player.sendOverlayMessage(Component.translatable("bed.better_mca.pick", villager.getName()).withStyle(ChatFormatting.YELLOW));
     }
 
     private static void pickCountdown(MinecraftServer server) {
@@ -95,10 +95,10 @@ public final class BedClaims {
             }
             long left = entry.getValue().expiresAt() - player.level().getGameTime();
             if (left <= 0) {
-                player.sendOverlayMessage(Component.translatable("msg.mca_vie.pick_expired").withStyle(ChatFormatting.GRAY));
+                player.sendOverlayMessage(Component.translatable("msg.better_mca.pick_expired").withStyle(ChatFormatting.GRAY));
                 return true;
             }
-            player.sendOverlayMessage(Component.translatable("bed.mca_vie.pick_left", entry.getValue().name(), (left + 19) / 20).withStyle(ChatFormatting.YELLOW));
+            player.sendOverlayMessage(Component.translatable("bed.better_mca.pick_left", entry.getValue().name(), (left + 19) / 20).withStyle(ChatFormatting.YELLOW));
             return false;
         });
     }
@@ -122,7 +122,7 @@ public final class BedClaims {
                     ServerPlayer online = world.getServer().getPlayerList().getPlayer(own.getKey());
                     String name = online != null ? online.getGameProfile().name()
                             : world.getServer().services().nameToIdCache().get(own.getKey()).map(n -> n.name()).orElse("?");
-                    player.sendOverlayMessage(Component.translatable("bed.mca_vie.owned", name).withStyle(ChatFormatting.GOLD));
+                    player.sendOverlayMessage(Component.translatable("bed.better_mca.owned", name).withStyle(ChatFormatting.GOLD));
                     return EventResult.interruptTrue();
                 }
             }
@@ -130,7 +130,7 @@ public final class BedClaims {
         if (bed && !player.isShiftKeyDown()) {
             Claim claim = Registry.get(world.getServer()).at(GlobalPos.of(world.dimension(), head(pos, state)));
             if (claim != null) {
-                player.sendOverlayMessage(Component.translatable("bed.mca_vie.owned", claim.name()).withStyle(ChatFormatting.GOLD));
+                player.sendOverlayMessage(Component.translatable("bed.better_mca.owned", claim.name()).withStyle(ChatFormatting.GOLD));
                 return EventResult.interruptTrue();
             }
         }
@@ -142,7 +142,7 @@ public final class BedClaims {
         Registry registry = Registry.get(world.getServer());
         Claim claim = registry.at(target);
         if (claim != null && !claim.villager().equals(villager.getUUID())) {
-            player.sendOverlayMessage(Component.translatable("bed.mca_vie.taken", claim.name()).withStyle(ChatFormatting.RED));
+            player.sendOverlayMessage(Component.translatable("bed.better_mca.taken", claim.name()).withStyle(ChatFormatting.RED));
             return;
         }
         if (!isBed(world, head)) {
@@ -336,7 +336,7 @@ public final class BedClaims {
     }
 
     private static final class Registry extends SavedData {
-        private static final String DATA_ID = "mca_vie_beds";
+        private static final String DATA_ID = "better_mca_beds";
         private final Map<GlobalPos, Claim> claims = new HashMap<>();
         private final Map<UUID, GlobalPos> playerBeds = new HashMap<>();
 

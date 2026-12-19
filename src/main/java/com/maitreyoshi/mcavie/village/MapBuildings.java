@@ -45,7 +45,7 @@ public final class MapBuildings {
         VillageManager manager = VillageManager.get(world);
         Optional<Village> village = PlanZones.resolve(player, villageId);
         if (village.isEmpty() || rects.isEmpty() || rects.size() > MAX_RECTS) {
-            return Result.fail("msg.mca_vie.map.invalid");
+            return Result.fail("msg.better_mca.map.invalid");
         }
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         for (Rect r : rects) {
@@ -55,18 +55,18 @@ public final class MapBuildings {
             maxZ = Math.max(maxZ, r.z1);
         }
         if (maxX - minX >= MAX_EXTENT || maxZ - minZ >= MAX_EXTENT) {
-            return Result.fail("msg.mca_vie.map.too_big");
+            return Result.fail("msg.better_mca.map.too_big");
         }
         int reach = village.get().getBox().getMaxBlockCount() + (PlanZones.extending(player, village.get()) ? PlanZones.EXTEND_RANGE : Village.MERGE_MARGIN);
         int cx = (minX + maxX) / 2 - village.get().getCenter().getX();
         int cz = (minZ + maxZ) / 2 - village.get().getCenter().getZ();
         if (Math.abs(cx) > reach || Math.abs(cz) > reach) {
-            return Result.fail("msg.mca_vie.map.far");
+            return Result.fail("msg.better_mca.map.far");
         }
         for (int x = minX >> 4; x <= maxX >> 4; x++) {
             for (int z = minZ >> 4; z <= maxZ >> 4; z++) {
                 if (!world.hasChunk(x, z)) {
-                    return Result.fail("msg.mca_vie.map.unloaded");
+                    return Result.fail("msg.better_mca.map.unloaded");
                 }
             }
         }
@@ -76,7 +76,7 @@ public final class MapBuildings {
             parts.add(new int[]{r.x0, r.z0, r.x1, r.z1});
         }
         if (!connected(parts)) {
-            return Result.fail("msg.mca_vie.map.invalid");
+            return Result.fail("msg.better_mca.map.invalid");
         }
         int[] shape = BuildingShape.flatten(parts);
         Building candidate = new Building(new BlockPos((minX + maxX) / 2, world.getMaxY(), (minZ + maxZ) / 2), false);
@@ -84,7 +84,7 @@ public final class MapBuildings {
         BuildingShape.setLayer(candidate, layer);
         Building.validationResult scanned = ((BuildingShape.Holder) candidate).mcavie$scanShape(world);
         if (scanned != Building.validationResult.SUCCESS) {
-            return Result.fail(scanned == Building.validationResult.TOO_SMALL ? "msg.mca_vie.map.no_inside"
+            return Result.fail(scanned == Building.validationResult.TOO_SMALL ? "msg.better_mca.map.no_inside"
                     : "blueprint.scan." + scanned.name().toLowerCase(java.util.Locale.ENGLISH));
         }
         String detected = candidate.getType();
@@ -93,11 +93,11 @@ public final class MapBuildings {
             return new Result(true, false, "", detected, types);
         }
         if (!chosenValid(type, types)) {
-            return Result.fail("msg.mca_vie.force.missing");
+            return Result.fail("msg.better_mca.force.missing");
         }
         if (PlanZones.isPending(player, village.get())) {
             if (!PlanZones.canFound(world, new BlockPos((minX + maxX) / 2, player.getBlockY(), (minZ + maxZ) / 2))) {
-                return Result.fail("msg.mca_vie.map.near_village");
+                return Result.fail("msg.better_mca.map.near_village");
             }
             village = Optional.of(PlanZones.found(player));
         }
@@ -138,17 +138,17 @@ public final class MapBuildings {
         if (remove) {
             village.get().removeBuilding(buildingId);
             manager.setDirty();
-            return "msg.mca_vie.map.removed";
+            return "msg.better_mca.map.removed";
         }
         Building b = building.get();
         if (b.getBuildingType().grouped()) {
-            return "msg.mca_vie.force.missing";
+            return "msg.better_mca.force.missing";
         }
         if (!apply(b, type)) {
-            return "msg.mca_vie.force.missing";
+            return "msg.better_mca.force.missing";
         }
         manager.setDirty();
-        return "msg.mca_vie.map.retyped";
+        return "msg.better_mca.map.retyped";
     }
 
     public static final String HOUSE = "house";

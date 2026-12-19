@@ -145,7 +145,7 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
         RelationsClient.Entry friend = mcavie$bestFriend();
         if (friend != null) {
             int row = 4 + (mcavie$birthDay == null ? 0 : 1) + (happiness == null ? 0 : 1);
-            Component line = Component.translatable(friend.female() ? "gui.mca_vie.relations.best_friend.female" : "gui.mca_vie.relations.best_friend",
+            Component line = Component.translatable(friend.female() ? "gui.better_mca.relations.best_friend.female" : "gui.better_mca.relations.best_friend",
                     Component.literal(friend.name()).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.WHITE);
             net.conczin.mca.client.gui.widget.WidgetUtils.drawTooltip(context, font, line, 10, 30 + ROW_HEIGHT * row);
         }
@@ -169,14 +169,14 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
         int age = com.maitreyoshi.mcavie.tree.client.TreeTexts.ageBetween(birth - mcavie$ageBoost, 0, today);
 
         Component day = date.getDayOfMonth() == 1
-                ? Component.translatable("calendar.mca_vie.first_day")
+                ? Component.translatable("calendar.better_mca.first_day")
                 : Component.literal(String.valueOf(date.getDayOfMonth()));
-        String key = villager.getGenetics().getGender() == Gender.FEMALE ? "gui.mca_vie.born_female" : "gui.mca_vie.born_male";
+        String key = villager.getGenetics().getGender() == Gender.FEMALE ? "gui.better_mca.born_female" : "gui.better_mca.born_male";
         return Component.translatable(key,
                 day,
-                Component.translatable("calendar.mca_vie.month." + date.getMonthValue()),
+                Component.translatable("calendar.better_mca.month." + date.getMonthValue()),
                 WorldCalendar.displayYearOfCalendarDay(birth),
-                Component.translatable(age <= 1 ? "gui.mca_vie.age_one" : "gui.mca_vie.age", age)
+                Component.translatable(age <= 1 ? "gui.better_mca.age_one" : "gui.better_mca.age", age)
         ).withStyle(ChatFormatting.WHITE);
     }
 

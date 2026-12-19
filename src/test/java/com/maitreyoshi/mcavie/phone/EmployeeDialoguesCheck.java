@@ -15,7 +15,7 @@ public final class EmployeeDialoguesCheck {
     private static int failures;
 
     public static void main(String[] args) throws Exception {
-        String dir = "src/main/resources/data/mca_vie/employee_dialogues/";
+        String dir = "src/main/resources/data/better_mca/employee_dialogues/";
         EmployeeDialogues fr = new EmployeeDialogues(new FileReader(dir + "fr_fr.json", StandardCharsets.UTF_8));
         EmployeeDialogues en = new EmployeeDialogues(new FileReader(dir + "en_us.json", StandardCharsets.UTF_8));
         System.out.println("fr: " + fr.size() + " intentions, en: " + en.size());

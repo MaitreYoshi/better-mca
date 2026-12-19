@@ -50,28 +50,28 @@ public final class VillageServer {
         if (result.rank() != before) {
             state.rank = result.rank();
             state.descentDaysLeft = -1;
-            notify(world, village, Component.translatable("msg.mca_vie.village.promoted", village.getName(), state.rank.getName()).withStyle(ChatFormatting.GOLD));
+            notify(world, village, Component.translatable("msg.better_mca.village.promoted", village.getName(), state.rank.getName()).withStyle(ChatFormatting.GOLD));
             dirty = true;
         } else if (before != VillageRank.HAMLET && !Prestige.meets(village, before, result)) {
             if (state.descentDaysLeft < 0) {
                 state.descentDaysLeft = VillageConfig.get().descentDays;
                 state.rightsHolderSeenToday = rightsHolderHere;
-                notify(world, village, Component.translatable("msg.mca_vie.village.threat", village.getName(), before.getName(), state.descentDaysLeft).withStyle(ChatFormatting.RED));
+                notify(world, village, Component.translatable("msg.better_mca.village.threat", village.getName(), before.getName(), state.descentDaysLeft).withStyle(ChatFormatting.RED));
                 dirty = true;
             } else if (countDay) {
                 state.descentDaysLeft--;
                 if (state.descentDaysLeft <= 0) {
                     state.rank = Prestige.fallback(village, before, result);
                     state.descentDaysLeft = -1;
-                    notify(world, village, Component.translatable("msg.mca_vie.village.demoted", village.getName(), state.rank.getName()).withStyle(ChatFormatting.RED));
+                    notify(world, village, Component.translatable("msg.better_mca.village.demoted", village.getName(), state.rank.getName()).withStyle(ChatFormatting.RED));
                 } else {
-                    notify(world, village, Component.translatable("msg.mca_vie.village.days", village.getName(), state.descentDaysLeft).withStyle(ChatFormatting.RED));
+                    notify(world, village, Component.translatable("msg.better_mca.village.days", village.getName(), state.descentDaysLeft).withStyle(ChatFormatting.RED));
                 }
                 dirty = true;
             }
         } else if (state.descentDaysLeft >= 0) {
             state.descentDaysLeft = -1;
-            notify(world, village, Component.translatable("msg.mca_vie.village.saved", village.getName(), before.getName()).withStyle(ChatFormatting.GREEN));
+            notify(world, village, Component.translatable("msg.better_mca.village.saved", village.getName(), before.getName()).withStyle(ChatFormatting.GREEN));
             dirty = true;
         }
 

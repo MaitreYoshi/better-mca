@@ -34,9 +34,9 @@ public final class VillageNewsToast implements Toast {
     public VillageNewsToast(int kind, Component body) {
         this.kind = kind;
         this.title = Component.translatable(switch (kind) {
-            case VillageNews.MARRIAGE -> "toast.mca_vie.title.marriage";
-            case VillageNews.DEATH, VillageNews.ZOMBIE -> "toast.mca_vie.title.death";
-            default -> "toast.mca_vie.title.birth";
+            case VillageNews.MARRIAGE -> "toast.better_mca.title.marriage";
+            case VillageNews.DEATH, VillageNews.ZOMBIE -> "toast.better_mca.title.death";
+            default -> "toast.better_mca.title.birth";
         });
         Font font = Minecraft.getInstance().font;
         List<FormattedCharSequence> wrapped = font.split(body, WIDTH - 36);

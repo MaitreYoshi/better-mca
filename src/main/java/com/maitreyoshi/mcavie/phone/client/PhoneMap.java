@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 
 public final class PhoneMap {
-    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("mca_vie", "phone_map");
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("better_mca", "phone_map");
     private static final int MAX_RADIUS = 12;
     private static final int NEW_PER_FRAME = 24;
     private static final int REFRESH_PER_FRAME = 4;

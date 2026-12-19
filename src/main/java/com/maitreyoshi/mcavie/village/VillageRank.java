@@ -33,6 +33,6 @@ public enum VillageRank {
     }
 
     public MutableComponent getName() {
-        return Component.translatable("village.mca_vie.rank." + name().toLowerCase(java.util.Locale.ROOT));
+        return Component.translatable("village.better_mca.rank." + name().toLowerCase(java.util.Locale.ROOT));
     }
 }

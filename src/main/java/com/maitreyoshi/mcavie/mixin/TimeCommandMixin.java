@@ -27,7 +27,7 @@ public abstract class TimeCommandMixin {
         }
         long calendarTicks = Math.min(time, History.MAX_DAYS * WorldCalendar.TICKS_PER_DAY);
         if (time > calendarTicks) {
-            source.sendSuccess(() -> Component.translatable("msg.mca_vie.history.limited", History.MAX_DAYS / 365), false);
+            source.sendSuccess(() -> Component.translatable("msg.better_mca.history.limited", History.MAX_DAYS / 365), false);
         }
         double speed = WorldCalendar.calendarDaysPerGameDay(WorldCalendar.now(source.getServer().overworld()).dayIndex());
         return (int) Math.max(1, Math.round(calendarTicks / speed));

@@ -35,7 +35,7 @@ public final class PlanMapClient {
                 states[i] = Block.BLOCK_STATE_REGISTRY.byId(palette[i]);
             }
             int[] colors = BlockMapColors.render(size, states, pixels, flags);
-            texture = new DynamicTexture("mca_vie_plan_map", size, size, false);
+            texture = new DynamicTexture("better_mca_plan_map", size, size, false);
             for (int i = 0; i < size * size; i++) {
                 texture.getPixels().setPixelABGR(i % size, i / size, colors[i]);
             }

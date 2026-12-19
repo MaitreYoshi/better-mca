@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class VillageConfig {
-    private static final String FILE = "mca_vie_village.json";
+    private static final String FILE = "better_mca_village.json";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public static final String KEY_MAGNIFICENT = "*magnificent_public*";
 
@@ -56,6 +56,11 @@ public final class VillageConfig {
     public int festivalHappiness = 20;
 
     public double schoolXpMultiplier = 1.25;
+    public boolean schoolEnabled = true;
+    public int schoolMinAge = 5;
+    public int schoolMaxAge = 13;
+    public int schoolPupils = 20;
+    public int schoolStartExperience = 150;
     public double infirmaryIllnessMultiplier = 0.75;
     public int apprenticeMinAge = 14;
     public boolean terrainMap = true;
@@ -205,7 +210,15 @@ public final class VillageConfig {
                     rule.minSurface = 0;
                 }
             }
+            BuildingRule school = config.buildings.get("school");
+            if (school != null) {
+                school.maxCount = 0;
+            }
         }
+        config.schoolMaxAge = Math.max(0, Math.min(com.maitreyoshi.mcavie.work.WorkManager.APPRENTICE_AGE - 1, config.schoolMaxAge));
+        config.schoolMinAge = Math.max(0, Math.min(config.schoolMaxAge, config.schoolMinAge));
+        config.schoolPupils = Math.max(1, Math.min(64, config.schoolPupils));
+        config.schoolStartExperience = Math.max(0, config.schoolStartExperience);
         config.natureStep = Math.max(1, Math.min(100, config.natureStep));
         config.marketDayOfWeek = Math.max(1, Math.min(7, config.marketDayOfWeek));
         config.orderLotPrice = Math.max(1, config.orderLotPrice);
@@ -331,7 +344,7 @@ public final class VillageConfig {
         map.put("storage", new BuildingRule(1, 3, 2, 0, 1));
         map.put("chapel", new BuildingRule(1, 4, 1, 25, 1));
         map.put("market", new BuildingRule(2, 6, 1, 0, 2));
-        map.put("school", new BuildingRule(2, 5, 2, 25, 2));
+        map.put("school", new BuildingRule(2, 5, 0, 25, 2));
         map.put("infirmary", new BuildingRule(2, 5, 2, 30, 2));
         map.put("armory", new BuildingRule(3, 6, 2, 36, 3));
         map.put("library", new BuildingRule(3, 5, 2, 25, 2));

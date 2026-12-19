@@ -3,41 +3,41 @@ loaderVersion = "[1,)"
 license = "GPL-3.0-only"
 
 [[mixins]]
-config = "mca_vie.mixins.json"
+config = "better_mca.mixins.json"
 [[mixins]]
-config = "mca_vie.tree.mixins.json"
+config = "better_mca.tree.mixins.json"
 [[mixins]]
-config = "mca_vie.treeclient.mixins.json"
+config = "better_mca.treeclient.mixins.json"
 
 [[mods]]
-modId = "mca_vie"
+modId = "better_mca"
 version = "${version}"
 displayName = "Better MCA"
 authors = "MaitreYoshi"
 description = '''Addon pour Minecraft Comes Alive : noms de famille, calendrier, âges réalistes, bonheur et santé, arbre généalogique et métiers pour les villageois.'''
 
-[[dependencies.mca_vie]]
+[[dependencies.better_mca]]
 modId = "neoforge"
 type = "required"
 versionRange = "[26.2.0.10-beta,)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.mca_vie]]
+[[dependencies.better_mca]]
 modId = "minecraft"
 type = "required"
 versionRange = "[26.2,)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.mca_vie]]
+[[dependencies.better_mca]]
 modId = "mca"
 type = "required"
 versionRange = "[8.1.11,)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.mca_vie]]
+[[dependencies.better_mca]]
 modId = "architectury"
 type = "required"
 versionRange = "[21.0.7,)"

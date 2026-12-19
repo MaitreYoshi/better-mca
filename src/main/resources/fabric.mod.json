@@ -1,7 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "mca_vie",
+  "id": "better_mca",
   "version": "${version}",
+  "provides": [
+    "mca_vie"
+  ],
   "name": "Better MCA",
   "description": "Addon pour Minecraft Comes Alive : noms de famille, calendrier, âges réalistes, bonheur et santé, arbre généalogique et métiers pour les villageois.",
   "authors": [
@@ -18,9 +21,9 @@
     ]
   },
   "mixins": [
-    "mca_vie.mixins.json",
-    "mca_vie.tree.mixins.json",
-    "mca_vie.treeclient.mixins.json"
+    "better_mca.mixins.json",
+    "better_mca.tree.mixins.json",
+    "better_mca.treeclient.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.19",

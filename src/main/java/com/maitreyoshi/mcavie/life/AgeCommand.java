@@ -30,7 +30,7 @@ import java.util.Optional;
 public final class AgeCommand {
     private static final int MAX_YEARS = 150;
     private static final double LOOK_RANGE = 32;
-    private static final String FERTILITY = "command.mca_vie.age.fertility";
+    private static final String FERTILITY = "command.better_mca.age.fertility";
 
     private AgeCommand() {
     }
@@ -62,7 +62,7 @@ public final class AgeCommand {
 
     private static int fertility(CommandContext<CommandSourceStack> ctx, List<VillagerEntityMCA> villagers) {
         if (villagers.isEmpty()) {
-            ctx.getSource().sendFailure(Component.translatable("command.mca_vie.age.no_villager"));
+            ctx.getSource().sendFailure(Component.translatable("command.better_mca.age.no_villager"));
             return 0;
         }
         for (VillagerEntityMCA v : villagers) {
@@ -106,21 +106,21 @@ public final class AgeCommand {
         int year = IntegerArgumentType.getInteger(ctx, "year");
         String name = StringArgumentType.getString(ctx, "name").trim();
         if (year == 0) {
-            source.sendFailure(Component.translatable("command.mca_vie.age.bad_date"));
+            source.sendFailure(Component.translatable("command.better_mca.age.bad_date"));
             return 0;
         }
         long calendarDay;
         try {
             calendarDay = WorldCalendar.calendarDayOfDisplayDate(year, month, day);
         } catch (java.time.DateTimeException e) {
-            source.sendFailure(Component.translatable("command.mca_vie.age.bad_date"));
+            source.sendFailure(Component.translatable("command.better_mca.age.bad_date"));
             return 0;
         }
         List<FamilyTreeNode> matches = ((com.maitreyoshi.mcavie.tree.server.mixin.FamilyTreeAccessor) FamilyTree.get(world)).mcavie$getEntries().values().stream()
                 .filter(n -> !n.isPlayer() && n.getName().trim().equalsIgnoreCase(name))
                 .toList();
         if (matches.size() != 1) {
-            source.sendFailure(Component.translatable(matches.isEmpty() ? "command.mca_vie.age.no_person" : "command.mca_vie.age.many_persons", name, matches.size()));
+            source.sendFailure(Component.translatable(matches.isEmpty() ? "command.better_mca.age.no_person" : "command.better_mca.age.many_persons", name, matches.size()));
             return 0;
         }
         java.util.UUID uuid = matches.get(0).id();
@@ -148,9 +148,9 @@ public final class AgeCommand {
             }
         }
         String date = day + "/" + month + "/" + year;
-        source.sendSuccess(() -> Component.translatable("command.mca_vie.age.birth", matches.get(0).getName(), date), true);
+        source.sendSuccess(() -> Component.translatable("command.better_mca.age.birth", matches.get(0).getName(), date), true);
         if (tomb) {
-            source.sendSuccess(() -> Component.translatable("command.mca_vie.age.birth_tomb"), false);
+            source.sendSuccess(() -> Component.translatable("command.better_mca.age.birth_tomb"), false);
         }
         return 1;
     }
@@ -179,7 +179,7 @@ public final class AgeCommand {
 
     private static int set(CommandContext<CommandSourceStack> ctx, List<VillagerEntityMCA> villagers) {
         if (villagers.isEmpty()) {
-            ctx.getSource().sendFailure(Component.translatable("command.mca_vie.age.no_villager"));
+            ctx.getSource().sendFailure(Component.translatable("command.better_mca.age.no_villager"));
             return 0;
         }
         int years = IntegerArgumentType.getInteger(ctx, "years");
@@ -188,20 +188,20 @@ public final class AgeCommand {
             if (villager.level() instanceof ServerLevel world && LifeCycle.setAge(villager, world, years)) {
                 changed.add(villager);
             } else {
-                ctx.getSource().sendFailure(Component.translatable("command.mca_vie.age.too_young", villager.getDisplayName(), years));
+                ctx.getSource().sendFailure(Component.translatable("command.better_mca.age.too_young", villager.getDisplayName(), years));
             }
         }
         if (changed.size() == 1) {
-            ctx.getSource().sendSuccess(() -> Component.translatable("command.mca_vie.age.set", changed.get(0).getDisplayName(), years), true);
+            ctx.getSource().sendSuccess(() -> Component.translatable("command.better_mca.age.set", changed.get(0).getDisplayName(), years), true);
         } else if (!changed.isEmpty()) {
-            ctx.getSource().sendSuccess(() -> Component.translatable("command.mca_vie.age.set_many", changed.size(), years), true);
+            ctx.getSource().sendSuccess(() -> Component.translatable("command.better_mca.age.set_many", changed.size(), years), true);
         }
         return changed.size();
     }
 
     private static int get(CommandContext<CommandSourceStack> ctx, List<VillagerEntityMCA> villagers) {
         if (villagers.isEmpty()) {
-            ctx.getSource().sendFailure(Component.translatable("command.mca_vie.age.no_villager"));
+            ctx.getSource().sendFailure(Component.translatable("command.better_mca.age.no_villager"));
             return 0;
         }
         int found = 0;
@@ -211,11 +211,11 @@ public final class AgeCommand {
             }
             Integer shown = LifeCycle.displayedAge(world, villager.getUUID());
             if (shown == null) {
-                ctx.getSource().sendFailure(Component.translatable("command.mca_vie.age.unknown", villager.getDisplayName()));
+                ctx.getSource().sendFailure(Component.translatable("command.better_mca.age.unknown", villager.getDisplayName()));
                 continue;
             }
             int years = shown;
-            ctx.getSource().sendSuccess(() -> Component.translatable("command.mca_vie.age.get", villager.getDisplayName(), years), false);
+            ctx.getSource().sendSuccess(() -> Component.translatable("command.better_mca.age.get", villager.getDisplayName(), years), false);
             found++;
         }
         return found;

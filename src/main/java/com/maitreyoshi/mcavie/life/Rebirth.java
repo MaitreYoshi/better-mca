@@ -83,7 +83,7 @@ public final class Rebirth {
     public static final Identifier CHOOSE = MCAVie.id("rebirth_choose");
     public static final Identifier WAKE = MCAVie.id("rebirth_wake");
 
-    public static final String TAG = "mca_vie.rebirth";
+    public static final String TAG = "better_mca.rebirth";
 
     public static final GameRule<Boolean> RULE = new GameRule<>(GameRuleCategory.PLAYER, GameRuleType.BOOL, BoolArgumentType.bool(),
             (visitor, rule) -> visitor.visitBoolean(rule), Codec.BOOL, value -> value ? 1 : 0, false, FeatureFlagSet.of());
@@ -539,7 +539,7 @@ public final class Rebirth {
         if (taken.contains(choice)) {
             UUID replacement = candidates(player, player.blockPosition()).stream()
                     .map(c -> c.villager().getUUID()).filter(id -> !taken.contains(id)).findFirst().orElse(null);
-            player.sendSystemMessage(Component.translatable("msg.mca_vie.rebirth.taken").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable("msg.better_mca.rebirth.taken").withStyle(ChatFormatting.RED));
             if (replacement == null) {
                 return;
             }
@@ -610,7 +610,7 @@ public final class Rebirth {
     private static void rebirthNow(ServerPlayer player, @Nullable VillagerEntityMCA villager) {
         FamilyTree tree = FamilyTree.get(player.level().getServer().overworld());
         if (villager == null || !eligible(player, tree, villager, Set.of(), true)) {
-            player.sendSystemMessage(Component.translatable("msg.mca_vie.rebirth.gone").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.translatable("msg.better_mca.rebirth.gone").withStyle(ChatFormatting.RED));
             return;
         }
         try {

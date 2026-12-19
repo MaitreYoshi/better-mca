@@ -55,12 +55,12 @@ public final class CalendarHud {
 
     private static Component format(CalendarDate date) {
         Component dayOfMonth = date.day() == 1
-                ? Component.translatable("calendar.mca_vie.first_day")
+                ? Component.translatable("calendar.better_mca.first_day")
                 : Component.literal(String.valueOf(date.day()));
-        return Component.translatable("hud.mca_vie.calendar",
-                Component.translatable("calendar.mca_vie.day." + date.dayOfWeek().getValue()),
+        return Component.translatable("hud.better_mca.calendar",
+                Component.translatable("calendar.better_mca.day." + date.dayOfWeek().getValue()),
                 dayOfMonth,
-                Component.translatable("calendar.mca_vie.month." + date.month()),
+                Component.translatable("calendar.better_mca.month." + date.month()),
                 date.year(),
                 String.format("%02d:%02d", date.hour(), date.minute()));
     }

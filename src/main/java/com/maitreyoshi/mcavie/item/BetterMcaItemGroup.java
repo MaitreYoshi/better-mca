@@ -16,7 +16,7 @@ public final class BetterMcaItemGroup {
 
     public static void register() {
         Registration.register(Registries.CREATIVE_MODE_TAB, "main", () -> CreativeTabRegistry.create(builder -> builder
-                .title(Component.translatable("itemGroup.mca_vie.main"))
+                .title(Component.translatable("itemGroup.better_mca.main"))
                 .icon(() -> new ItemStack(PhoneServer.PHONE))
                 .displayItems((context, entries) -> {
                     for (Item item : BuiltInRegistries.ITEM) {

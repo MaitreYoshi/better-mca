@@ -18,7 +18,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 public class PhoneItem extends Item {
-    public static final String NUMBER_KEY = "mca_vie_number";
+    public static final String NUMBER_KEY = "better_mca_number";
 
     public PhoneItem(Properties settings) {
         super(settings);
@@ -53,7 +53,7 @@ public class PhoneItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext world, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag context) {
         int number = numberOf(stack);
         if (number >= 0) {
-            tooltip.accept(Component.translatable("item.mca_vie.phone.number", PhoneRegistry.format(number)).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.better_mca.phone.number", PhoneRegistry.format(number)).withStyle(ChatFormatting.GRAY));
         }
     }
 }

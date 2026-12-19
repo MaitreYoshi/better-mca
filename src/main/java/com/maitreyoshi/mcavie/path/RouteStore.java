@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 
 final class RouteStore extends SavedData {
-    private static final String DATA_ID = "mca_vie_routes";
+    private static final String DATA_ID = "better_mca_routes";
     private final Map<UUID, Route> routes = new HashMap<>();
 
     record Route(long bed, List<BlockPos> points) {

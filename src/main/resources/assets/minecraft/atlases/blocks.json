@@ -3,7 +3,7 @@
     {
       "type": "single",
       "resource": "minecraft:item/iron_axe",
-      "sprite": "mca_vie:block/iron_axe"
+      "sprite": "better_mca:block/iron_axe"
     }
   ]
 }

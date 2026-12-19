@@ -59,6 +59,7 @@ public abstract class VillagerEntityMCAMixin implements AgeHolder {
         Wellbeing.update(self, mcavie$checks++ % 5 == 0);
         com.maitreyoshi.mcavie.life.SickCare.update(self, mcavie$checks);
         Social.update(self);
+        com.maitreyoshi.mcavie.village.School.update(self);
         WorkManager.update(self);
         com.maitreyoshi.mcavie.work.RepairErrands.update(self);
     }

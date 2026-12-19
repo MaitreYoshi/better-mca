@@ -1,0 +1,30 @@
+{
+  "parent": "better_mca:better_mca/root",
+  "display": {
+    "icon": {
+      "id": "better_mca:happiness_book"
+    },
+    "title": {
+      "translate": "advancements.better_mca.happiness_book.title"
+    },
+    "description": {
+      "translate": "advancements.better_mca.happiness_book.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_book": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "better_mca:happiness_book"
+          }
+        ]
+      }
+    }
+  }
+}
