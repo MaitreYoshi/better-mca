@@ -2,15 +2,14 @@ package com.maitreyoshi.mcavie.village;
 
 import com.maitreyoshi.mcavie.compat.PacketByteBufs;
 import com.maitreyoshi.mcavie.compat.ServerPlayNetworking;
-import com.maitreyoshi.mcavie.mixin.village.VillageAccessor;
 import com.maitreyoshi.mcavie.mixin.village.VillageManagerAccessor;
 import net.conczin.mca.network.c2s.GetVillageRequest;
 import net.conczin.mca.server.world.data.Village;
 import net.conczin.mca.server.world.data.VillageManager;
-import net.conczin.mca.util.BlockBoxExtended;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 
@@ -24,9 +23,8 @@ public final class PlanZones {
     private static final int FOUND_HALF = 24;
     private static final long LIFETIME = 24000;
     private static final Map<UUID, Zone> ZONES = new HashMap<>();
-    private static int nextId = -2;
 
-    private record Zone(ServerWorld world, Village village, boolean pending, long until) {
+    private record Zone(ServerWorld world, int villageId, long until) {
     }
 
     private PlanZones() {
@@ -38,27 +36,20 @@ public final class PlanZones {
             return Optional.empty();
         }
         ServerWorld world = player.getServerWorld();
-        if (zone.world != world || world.getTime() > zone.until
-                || (!zone.pending && VillageManager.get(world).getOrEmpty(zone.village.getId()).isEmpty())) {
+        Optional<Village> village = zone.world != world || world.getTime() > zone.until ? Optional.empty()
+                : VillageManager.get(world).getOrEmpty(zone.villageId).filter(v -> distance(v, player.getBlockPos()) <= EXTEND_RANGE);
+        if (village.isEmpty()) {
             ZONES.remove(player.getUuid());
-            return Optional.empty();
         }
-        return Optional.of(zone.village);
+        return village;
     }
 
-    public static Optional<Village> resolve(ServerPlayerEntity player, int villageId) {
-        Optional<Village> village = VillageManager.get(player.getServerWorld()).getOrEmpty(villageId);
-        return village.isPresent() ? village : zone(player).filter(v -> v.getId() == villageId);
-    }
-
-    public static boolean isPending(ServerPlayerEntity player, Village village) {
-        Zone zone = ZONES.get(player.getUuid());
-        return zone != null && zone.pending && zone.village == village;
+    public static Optional<Village> around(ServerPlayerEntity player) {
+        return zone(player).or(() -> VillageManager.get(player.getServerWorld()).findNearestVillage(player.getBlockPos(), Village.MERGE_MARGIN));
     }
 
     public static boolean extending(ServerPlayerEntity player, Village village) {
-        Zone zone = ZONES.get(player.getUuid());
-        return zone != null && !zone.pending && zone.village.getId() == village.getId();
+        return !village.isWithinBorder(player) || zone(player).filter(v -> v.getId() == village.getId()).isPresent();
     }
 
     public static int distance(Village village, BlockPos pos) {
@@ -73,9 +64,6 @@ public final class PlanZones {
         Village best = null;
         int bestDistance = Integer.MAX_VALUE;
         for (Village village : VillageManager.get(player.getServerWorld())) {
-            if (village.getBuildings().isEmpty()) {
-                continue;
-            }
             int d = distance(village, pos);
             if (d < bestDistance) {
                 best = village;
@@ -86,7 +74,7 @@ public final class PlanZones {
     }
 
     public static boolean canFound(ServerWorld world, BlockPos pos) {
-        return VillageManager.get(world).findNearestVillage(pos, Village.MERGE_MARGIN).isEmpty();
+        return VillageManager.get(world).findNearestVillage(pos, Village.MERGE_MARGIN + FOUND_HALF).isEmpty();
     }
 
     public static void sendNearby(ServerPlayerEntity player) {
@@ -102,32 +90,33 @@ public final class PlanZones {
 
     public static void open(ServerPlayerEntity player, boolean extend) {
         ServerWorld world = player.getServerWorld();
-        long until = world.getTime() + LIFETIME;
         if (extend) {
-            nearest(player).ifPresent(v -> ZONES.put(player.getUuid(), new Zone(world, v, false, until)));
+            nearest(player).ifPresentOrElse(v -> ZONES.put(player.getUuid(), new Zone(world, v.getId(), world.getTime() + LIFETIME)),
+                    () -> player.sendMessage(Text.translatable("gui.better_mca.plan.extend.none", EXTEND_RANGE), true));
         } else if (canFound(world, player.getBlockPos())) {
-            BlockPos pos = player.getBlockPos();
-            Village village = new Village(nextId--, world);
-            ((VillageAccessor) village).mcavie$setBox(new BlockBoxExtended(pos.getX() - FOUND_HALF, pos.getY() - 8, pos.getZ() - FOUND_HALF,
-                    pos.getX() + FOUND_HALF, pos.getY() + 8, pos.getZ() + FOUND_HALF));
-            ZONES.put(player.getUuid(), new Zone(world, village, true, until));
+            ZONES.remove(player.getUuid());
+            Village village = found(world, player.getBlockPos());
+            player.sendMessage(Text.translatable("msg.better_mca.plan.founded", village.getName()), true);
+        } else {
+            player.sendMessage(Text.translatable("gui.better_mca.plan.found.near"), true);
         }
         new GetVillageRequest().receive(player);
     }
 
-    public static Village found(ServerPlayerEntity player) {
-        ServerWorld world = player.getServerWorld();
+    private static Village found(ServerWorld world, BlockPos pos) {
         VillageManager manager = VillageManager.get(world);
         VillageManagerAccessor access = (VillageManagerAccessor) manager;
-        int id = access.mcavie$getLastVillageId() + 1;
+        int id = access.mcavie$getLastVillageId();
         while (manager.getOrEmpty(id).isPresent()) {
             id++;
         }
-        access.mcavie$setLastVillageId(id);
+        access.mcavie$setLastVillageId(id + 1);
         Village village = new Village(id, world);
+        VillageState.of(village).founded = new int[]{pos.getX() - FOUND_HALF, pos.getY() - 8, pos.getZ() - FOUND_HALF,
+                pos.getX() + FOUND_HALF, pos.getY() + 8, pos.getZ() + FOUND_HALF};
+        village.calculateDimensions();
         access.mcavie$getVillages().put(id, village);
         manager.markDirty();
-        ZONES.put(player.getUuid(), new Zone(world, village, false, world.getTime() + LIFETIME));
         return village;
     }
 

@@ -54,6 +54,23 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
     @Nullable
     private java.util.UUID mcavie$vaultOwner;
 
+    @Unique
+    private static final String EPITAPH_KEY = "better_mca:epitaph";
+
+    @Unique
+    @Nullable
+    private String mcavie$epitaph;
+
+    @Override
+    public String mcavie$epitaph() {
+        return mcavie$epitaph == null ? "" : mcavie$epitaph;
+    }
+
+    @Override
+    public void mcavie$setEpitaph(@Nullable String epitaph) {
+        mcavie$epitaph = epitaph == null || epitaph.isBlank() ? null : epitaph;
+    }
+
     @Shadow(remap = false)
     private FlowingText computedName;
 
@@ -84,8 +101,13 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
 
     @Inject(method = "setEntity", at = @At("HEAD"), remap = false)
     private void mcavie$recordDates(@Nullable Entity entity, CallbackInfo ci) {
+        mcavie$epitaph = null;
         mcavie$years = null;
         mcavie$details = null;
+        net.minecraft.block.entity.BlockEntity self = (net.minecraft.block.entity.BlockEntity) (Object) this;
+        if (self.getWorld() instanceof ServerWorld here) {
+            com.maitreyoshi.mcavie.life.TombReservations.buried(here, self.getPos(), entity == null ? null : entity.getUuid());
+        }
         if (entity == null || !(entity.getWorld() instanceof ServerWorld world)) {
             return;
         }
@@ -177,6 +199,9 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
         if (mcavie$vaultOwner != null) {
             nbt.putUuid(OWNER_KEY, mcavie$vaultOwner);
         }
+        if (mcavie$epitaph != null) {
+            nbt.putString(EPITAPH_KEY, mcavie$epitaph);
+        }
     }
 
     @Inject(method = "writeToStack", at = @At("TAIL"), remap = false)
@@ -188,6 +213,9 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
         if (mcavie$details != null && data != null) {
             mcavie$details.write(data);
         }
+        if (mcavie$epitaph != null && data != null) {
+            data.putString(EPITAPH_KEY, mcavie$epitaph);
+        }
     }
 
     @Inject(method = "readFromStack", at = @At("TAIL"), remap = false)
@@ -195,16 +223,41 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
         NbtCompound data = stack == null ? null : stack.getSubNbt("entityData");
         mcavie$years = data != null && data.contains(KEY) ? data.getString(KEY) : null;
         mcavie$details = TombstoneDetails.read(data);
+        mcavie$epitaph = data != null && data.contains(EPITAPH_KEY) ? data.getString(EPITAPH_KEY) : null;
         computedName = null;
+    }
+
+    @org.spongepowered.asm.mixin.Unique
+    @Nullable
+    private java.util.UUID mcavie$buried;
+    @org.spongepowered.asm.mixin.Unique
+    private boolean mcavie$indexed;
+
+    @Inject(method = "tick", at = @At("HEAD"), remap = false)
+    private void mcavie$indexGrave(CallbackInfo ci) {
+        if (mcavie$indexed) {
+            return;
+        }
+        BlockEntity self = (BlockEntity) (Object) this;
+        if (self.getWorld() instanceof ServerWorld world) {
+            mcavie$indexed = true;
+            if (mcavie$buried != null && ((TombstoneBlock.Data) (Object) this).hasEntity()) {
+                com.maitreyoshi.mcavie.life.TombReservations.learn(world, self.getPos(), mcavie$buried);
+            }
+        }
     }
 
     @Inject(method = "readNbt", at = @At("TAIL"))
     private void mcavie$readDates(NbtCompound nbt, CallbackInfo ci) {
+        NbtCompound entity = nbt.getCompound("entityData");
+        mcavie$buried = entity.containsUuid("UUID") ? entity.getUuid("UUID") : null;
+        mcavie$indexed = false;
         mcavie$years = nbt.contains(KEY) ? nbt.getString(KEY) : null;
         TombstoneDetails previous = mcavie$details;
         mcavie$details = TombstoneDetails.read(nbt);
         mcavie$vaultTitle = nbt.contains(TITLE_KEY) ? nbt.getString(TITLE_KEY) : null;
         mcavie$vaultOwner = nbt.containsUuid(OWNER_KEY) ? nbt.getUuid(OWNER_KEY) : null;
+        mcavie$epitaph = nbt.contains(EPITAPH_KEY) ? nbt.getString(EPITAPH_KEY) : null;
         computedName = null;
         BlockEntity self = (BlockEntity) (Object) this;
         World world = self.getWorld();

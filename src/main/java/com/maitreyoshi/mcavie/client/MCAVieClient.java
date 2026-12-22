@@ -32,6 +32,7 @@ public final class MCAVieClient {
         PhoneClient.register();
         com.maitreyoshi.mcavie.life.client.TombstoneClient.register();
         com.maitreyoshi.mcavie.life.client.TombReservationScreen.register();
+        com.maitreyoshi.mcavie.life.client.TombEpitaphScreen.register();
         com.maitreyoshi.mcavie.life.client.VaultClient.register();
         com.maitreyoshi.mcavie.life.client.MemorialClient.register();
         com.maitreyoshi.mcavie.life.client.GhostAltarClient.register();

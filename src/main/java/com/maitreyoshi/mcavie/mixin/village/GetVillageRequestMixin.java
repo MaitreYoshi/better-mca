@@ -48,7 +48,7 @@ public abstract class GetVillageRequestMixin {
     private Optional<Village> mcavie$planZone(Entity entity, Operation<Optional<Village>> original) {
         Optional<Village> found = original.call(entity);
         if (found.isEmpty() && entity instanceof ServerPlayerEntity player) {
-            found = PlanZones.zone(player);
+            found = PlanZones.around(player);
             if (found.isEmpty()) {
                 PlanZones.sendNearby(player);
             }

@@ -326,6 +326,8 @@ public final class VillageMarket {
             if (given > 0) {
                 village.markDirty();
                 player.sendMessage(Text.translatable("msg.better_mca.market.collected", given), true);
+            } else {
+                player.sendMessage(Text.translatable("msg.better_mca.market.nothing_ready"), true);
             }
         });
     }

@@ -7,7 +7,8 @@ import com.maitreyoshi.mcavie.client.InteractScreenHolder;
 import com.maitreyoshi.mcavie.work.client.WorkClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.MutableText;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.maitreyoshi.mcavie.client.MCAVieClient;
 import com.maitreyoshi.mcavie.life.LifeCycle;
 import com.maitreyoshi.mcavie.social.client.RelationsClient;
@@ -102,11 +103,11 @@ public abstract class InteractScreenMixin extends Screen implements BirthDayHold
         return info == null || info.job() == com.maitreyoshi.mcavie.work.Job.NONE ? null : info;
     }
 
-    @Redirect(method = "drawTextPopups", remap = false,
+    @WrapOperation(method = "drawTextPopups", remap = false,
             at = @At(value = "INVOKE", target = "Lnet/conczin/mca/entity/VillagerLike;getProfessionText()Lnet/minecraft/text/MutableText;", remap = true))
-    private MutableText mcavie$showAddonJob(VillagerLike<?> instance) {
+    private MutableText mcavie$showAddonJob(VillagerLike<?> instance, Operation<MutableText> original) {
         WorkClient.Info job = mcavie$job();
-        return job == null ? instance.getProfessionText() : WorkClient.jobLine(job);
+        return job == null ? original.call(instance) : WorkClient.jobLine(job);
     }
 
     @Override

@@ -24,6 +24,9 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.MutableText;
@@ -103,6 +106,8 @@ public class TreeScreen extends Screen {
     private boolean keepCamera;
 
     private boolean pressInView;
+    private long graveNotice;
+    private static final ItemStack GRAVE_ICON = new ItemStack(net.conczin.mca.block.BlocksMCA.UPRIGHT_HEADSTONE.get());
     private double pressX;
     private double pressY;
     private boolean dragged;
@@ -489,6 +494,31 @@ public class TreeScreen extends Screen {
     }
 
     @Nullable
+    private Card graveAt(double screenX, double screenY) {
+        if (zoom < TEXT_ZOOM) {
+            return null;
+        }
+        Card card = cardAt(screenX, screenY);
+        if (card == null || card.person.grave() == null) {
+            return null;
+        }
+        int x = card.left() + TreeLayout.PADDING + (card.person.portrait() != null ? TreeLayout.PORTRAIT + TreeLayout.PORTRAIT_GAP : 0);
+        if (card.person.deceased()) {
+            x += TreeLayout.ICON_SPACE;
+        }
+        int y = card.y + (card.bottom() - card.y - card.lines.length * TreeLayout.LINE_HEIGHT + 2) / 2;
+        double wx = worldX(screenX);
+        double wy = worldY(screenY);
+        return wx >= x - 2 && wx < x + 10 && wy >= y - 2 && wy < y + 10 ? card : null;
+    }
+
+    private void copyGrave(GlobalPos grave) {
+        if (client != null) {
+            client.keyboard.setClipboard(grave.getPos().getX() + " " + grave.getPos().getY() + " " + grave.getPos().getZ());
+        }
+        graveNotice = System.currentTimeMillis() + 2000;
+    }
+
     private Card cardAt(double screenX, double screenY) {
         if (!inView(screenX, screenY) || view == View.LINEAGE) {
             return null;
@@ -574,6 +604,12 @@ public class TreeScreen extends Screen {
         if (pressInView && button == 0) {
             pressInView = false;
             if (!dragged) {
+                Card grave = graveAt(mouseX, mouseY);
+                if (grave != null) {
+                    playClick();
+                    copyGrave(grave.person.grave());
+                    return true;
+                }
                 Card card = cardAt(mouseX, mouseY);
                 if (card != null) {
                     playClick();
@@ -653,6 +689,19 @@ public class TreeScreen extends Screen {
 
         if (details != null) {
             details.render(context, mouseX, mouseY);
+        } else if (view != View.LINEAGE) {
+            Card grave = graveAt(mouseX, mouseY);
+            if (grave != null) {
+                GlobalPos pos = grave.person.grave();
+                Identifier dim = pos.getDimension().getValue();
+                Text dimension = Text.translatableWithFallback("dimension." + dim.getNamespace() + "." + dim.getPath().replace('/', '.'), dim.toString());
+                context.drawTooltip(textRenderer, List.of(
+                        Text.translatable("tree.better_mca.grave.tooltip", dimension, pos.getPos().getX(), pos.getPos().getY(), pos.getPos().getZ()),
+                        Text.translatable("tree.better_mca.grave.copy").formatted(Formatting.GRAY)), mouseX, mouseY);
+            }
+        }
+        if (System.currentTimeMillis() < graveNotice) {
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("tree.better_mca.grave.copied"), (int) viewCenterX(), viewBottom() - 14, 0x55FF55);
         }
     }
 
@@ -851,6 +900,15 @@ public class TreeScreen extends Screen {
         int nameX = x;
         if (dead) {
             drawIcon(context, "deceased", x - 1, y - 1, 10);
+            nameX += TreeLayout.ICON_SPACE;
+        }
+        if (card.person.grave() != null) {
+            MatrixStack graveMatrices = context.getMatrices();
+            graveMatrices.push();
+            graveMatrices.translate(nameX - 1, y - 1, 0);
+            graveMatrices.scale(10 / 16f, 10 / 16f, 1);
+            context.drawItem(GRAVE_ICON, 0, 0);
+            graveMatrices.pop();
             nameX += TreeLayout.ICON_SPACE;
         }
         for (int i = 0; i < card.lines.length; i++) {

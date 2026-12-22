@@ -104,6 +104,7 @@
     "compat.client.EntityRenderDispatcherMixin",
     "client.GhostVillagerLayerMixin",
     "client.LimbAnimatorAccessor",
+    "client.PlanNoticeMixin",
     "client.BossBarHudAccessor"
   ],
   "injectors": {

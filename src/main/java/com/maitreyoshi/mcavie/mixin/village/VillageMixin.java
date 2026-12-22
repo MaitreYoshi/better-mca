@@ -7,7 +7,9 @@ import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.server.world.data.Village;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,10 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = Village.class, remap = false)
 public abstract class VillageMixin implements VillageState.Holder {
     @Unique
-    private static final String MCAVIE$ZONE = "better_mca_zone";
-
-    @Unique
     private final VillageState mcavie$state = new VillageState();
+
+    @Shadow
+    @Final
+    private java.util.Map<Integer, net.conczin.mca.server.world.data.Building> buildings;
+    @Shadow
+    private net.conczin.mca.util.BlockBoxExtended box;
 
     @Override
     public VillageState mcavie$getState() {
@@ -32,10 +37,19 @@ public abstract class VillageMixin implements VillageState.Holder {
         if (nbt.contains(VillageState.NBT_KEY)) {
             mcavie$state.readNbt(nbt.getCompound(VillageState.NBT_KEY));
         }
-        int[] zone = nbt.getIntArray(MCAVIE$ZONE);
-        if (zone.length == 6 && ((Village) (Object) this).getBuildings().isEmpty()) {
-            ((com.maitreyoshi.mcavie.mixin.village.VillageAccessor) this).mcavie$setBox(new net.conczin.mca.util.BlockBoxExtended(zone[0], zone[1], zone[2], zone[3], zone[4], zone[5]));
+        mcavie$foundedArea();
+    }
+
+    @Unique
+    private void mcavie$foundedArea() {
+        int[] f = mcavie$state.founded;
+        if (f == null) {
+            return;
         }
+        box = buildings.isEmpty()
+                ? new net.conczin.mca.util.BlockBoxExtended(f[0], f[1], f[2], f[3], f[4], f[5])
+                : new net.conczin.mca.util.BlockBoxExtended(Math.min(box.getMinX(), f[0]), Math.min(box.getMinY(), f[1]), Math.min(box.getMinZ(), f[2]),
+                        Math.max(box.getMaxX(), f[3]), Math.max(box.getMaxY(), f[4]), Math.max(box.getMaxZ(), f[5]));
     }
 
     @Inject(method = "save", at = @At("RETURN"))
@@ -46,11 +60,19 @@ public abstract class VillageMixin implements VillageState.Holder {
     @Inject(method = "saveForClient", at = @At("RETURN"), require = 0)
     private void mcavie$saveForClient(CallbackInfoReturnable<NbtCompound> cir) {
         cir.getReturnValue().put(VillageState.NBT_KEY, mcavie$state.toNbt());
-        Village village = (Village) (Object) this;
-        if (village.getBuildings().isEmpty()) {
-            net.minecraft.util.math.BlockBox box = village.getBox();
-            cir.getReturnValue().putIntArray(MCAVIE$ZONE, new int[]{box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ()});
+    }
+
+    @Inject(method = "calculateDimensions", at = @At("HEAD"), cancellable = true)
+    private void mcavie$emptyFounded(CallbackInfo ci) {
+        if (buildings.isEmpty() && mcavie$state.founded != null) {
+            mcavie$foundedArea();
+            ci.cancel();
         }
+    }
+
+    @Inject(method = "calculateDimensions", at = @At("TAIL"))
+    private void mcavie$foundedDimensions(CallbackInfo ci) {
+        mcavie$foundedArea();
     }
 
     @Inject(method = "merge", at = @At("HEAD"))

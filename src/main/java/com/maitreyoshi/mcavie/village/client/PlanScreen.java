@@ -135,6 +135,10 @@ public class PlanScreen extends BlueprintScreen {
     private String chooserDetected;
     private boolean chooserRetype;
     private boolean waiting;
+    private long waitingSince;
+    private int mapTries;
+    private Text notice;
+    private long noticeUntil;
     private Text mapMessage;
     private int mapMessageColor;
 
@@ -152,6 +156,15 @@ public class PlanScreen extends BlueprintScreen {
             terrain = null;
             viewSet = false;
             mapRequested = false;
+        }
+        if (this.village != null && (village == null || village.getId() != this.village.getId())) {
+            mapRequested = false;
+            mapTries = 0;
+            waiting = false;
+            drawing = false;
+            drawRects.clear();
+            chooser = null;
+            mapMessage = null;
         }
         this.village = village;
         this.loaded = true;
@@ -298,6 +311,34 @@ public class PlanScreen extends BlueprintScreen {
         nearbyCanFound = canFound;
     }
 
+    private static Text outsideText() {
+        if (!nearbyFound) {
+            return Text.translatable("gui.better_mca.plan.outside");
+        }
+        return Text.translatable(nearbyCanFound ? "gui.better_mca.plan.outside.near" : "gui.better_mca.plan.outside.between", nearbyDistance, nearbyName);
+    }
+
+    public void notice(Text text) {
+        notice = text;
+        noticeUntil = System.currentTimeMillis() + 7000;
+    }
+
+    private void renderNotice(DrawContext context) {
+        if (notice == null || System.currentTimeMillis() > noticeUntil) {
+            return;
+        }
+        int w = fw - 32;
+        int h = textRenderer.wrapLines(notice, w).size() * BlueprintPanels.LINE + 8;
+        int x = fx + 16;
+        int y = fy + fh - h - 3;
+        context.getMatrices().push();
+        context.getMatrices().translate(0, 0, 300);
+        context.fill(x - 6, y, x + w + 6, y + h, 0xf8201808);
+        context.drawBorder(x - 6, y, w + 12, h, GOLD);
+        BlueprintPanels.wrapped(context, textRenderer, notice, x, y + 5, w, WHITE);
+        context.getMatrices().pop();
+    }
+
     private void buildEmpty() {
         int x = fx + fw / 2;
         int y = fy + fh / 2 + 10;
@@ -370,7 +411,19 @@ public class PlanScreen extends BlueprintScreen {
     public void tick() {
         super.tick();
         if (terrain == null && mapRequested && mapRequestedAt > 0 && !mapPending()) {
-            mapRequestedAt = 0;
+            if (++mapTries < 3) {
+                mapRequested = false;
+                requestMap();
+            } else {
+                mapRequestedAt = 0;
+                notice(Text.translatable("msg.better_mca.map.no_map"));
+            }
+            rebuild();
+        }
+        if (waiting && System.currentTimeMillis() - waitingSince > 15000) {
+            waiting = false;
+            mapMessage = Text.translatable("msg.better_mca.map.no_answer");
+            mapMessageColor = RED;
             rebuild();
         }
         if (layerChangedAt >= 0 && System.currentTimeMillis() - layerChangedAt > 350) {
@@ -413,6 +466,7 @@ public class PlanScreen extends BlueprintScreen {
             terrain.close();
         }
         terrain = map;
+        mapTries = 0;
         if (client != null) {
             rebuild();
         }
@@ -596,7 +650,7 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private static Text withdrawNone() {
-        return Text.translatable("gui.better_mca.plan.withdraw_none", com.maitreyoshi.mcavie.village.VillageConfig.get().playerSharePercent);
+        return Text.translatable("gui.better_mca.plan.withdraw_none");
     }
 
     private void withdraw(int amount) {
@@ -778,7 +832,7 @@ public class PlanScreen extends BlueprintScreen {
         if (!loaded) {
             context.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.better_mca.plan.waiting"), fx + fw / 2, fy + fh / 2 - 4, GRAY);
         } else if (village == null) {
-            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.outside"), fx + 20, fy + fh / 2 - 30, fw - 40, WHITE);
+            BlueprintPanels.wrapped(context, textRenderer, outsideText(), fx + 20, fy + fh / 2 - 30, fw - 40, WHITE);
         } else {
             renderHeader(context);
             renderSidebar(context, mouseX, mouseY);
@@ -801,6 +855,7 @@ public class PlanScreen extends BlueprintScreen {
         if (footer != null) {
             renderFooter(context, footer, mouseX, mouseY);
         }
+        renderNotice(context);
     }
 
     private void renderHeader(DrawContext context) {
@@ -975,6 +1030,7 @@ public class PlanScreen extends BlueprintScreen {
             return;
         }
         waiting = true;
+        waitingSince = System.currentTimeMillis();
         mapMessage = Text.translatable("gui.better_mca.map.scanning");
         mapMessageColor = GRAY;
         PacketByteBuf buf = PacketByteBufs.create();
@@ -1268,7 +1324,10 @@ public class PlanScreen extends BlueprintScreen {
         y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
         y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
         y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
-        BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
+        y = BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
+        if (village.getBuildings().isEmpty()) {
+            BlueprintPanels.wrapped(context, textRenderer, Text.translatable("gui.better_mca.map.first_building"), x, y + 6, w, GOLD);
+        }
         return Text.translatable("gui.better_mca.plan.hint.terrain");
     }
 
@@ -1399,8 +1458,10 @@ public class PlanScreen extends BlueprintScreen {
         List<Text> lines = new ArrayList<>();
         BuildingType bt = BuildingTypes.getInstance().getBuildingType(building.getType());
         lines.add(Text.translatable("buildingType." + bt.name()).formatted(Formatting.WHITE));
-        for (String name : village.getResidents(building.getId())) {
-            lines.add(Text.literal(name).formatted(Formatting.AQUA));
+        List<String> residents = village.getResidents(building.getId());
+        if (!residents.isEmpty()) {
+            lines.add(Text.translatable(residents.size() == 1 ? "gui.better_mca.room.resident" : "gui.better_mca.room.residents",
+                    String.join(", ", residents)).formatted(Formatting.AQUA));
         }
         BlueprintPanels.appendTooltip(lines, village, building);
         for (Map.Entry<Identifier, List<BlockPos>> block : building.getBlocks().entrySet()) {

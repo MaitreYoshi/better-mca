@@ -80,8 +80,12 @@ Hire a jobless adult from the **Job** tab of their menu. Each job has its own wo
 
 ## Requirements
 
-*   MCA Reborn 7.7.3 or newer 7.7.x (1.20.1)
+*   MCA Reborn 7.7.3 or newer 7.7.x (1.20.1), or MCA Reborn 7.8.4 or newer 7.8.x (1.21.1)
 *   Fabric API 0.92.6 (if you playing on fabric)
 *   Architectury API 9.2.14
+
+## Credits
+
+Better MCA is an addon for [MCA Reborn](https://github.com/Luke100000/minecraft-comes-alive) by Luke100000 and its contributors. Some parts of Better MCA reuse or adapt code from MCA Reborn (for example around tombstones and the family tree). MCA Reborn is licensed under the GNU General Public License v3.0, and so is Better MCA (see LICENSE).
 
 Bug reports and ideas are very welcome!

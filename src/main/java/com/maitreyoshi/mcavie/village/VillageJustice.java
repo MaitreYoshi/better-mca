@@ -244,7 +244,11 @@ public final class VillageJustice {
             VillageState state = VillageState.of(village);
             state.cases.removeIf(c -> !village.hasResident(c.suspect));
             Optional<VillageState.Case> found = state.cases.stream().filter(c -> c.suspect.equals(suspect)).findFirst();
-            if (found.isEmpty() || (verdict != PRISON && verdict != PARDON)) {
+            if (found.isEmpty()) {
+                player.sendMessage(Text.translatable("msg.better_mca.justice.no_case"), true);
+                return;
+            }
+            if (verdict != PRISON && verdict != PARDON) {
                 return;
             }
             ServerWorld world = player.getServerWorld();

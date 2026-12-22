@@ -42,6 +42,10 @@ public record TombstoneDetails(UUID person, String firstName, String lastName, @
         UUID mcavie$vaultOwner();
 
         void mcavie$setVaultOwner(@Nullable UUID owner);
+
+        String mcavie$epitaph();
+
+        void mcavie$setEpitaph(@Nullable String epitaph);
     }
 
     public static TombstoneDetails of(Entity entity, ServerWorld world, @Nullable Long birth, long death) {

@@ -1,6 +1,9 @@
 package com.maitreyoshi.mcavie.mixin.village;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.maitreyoshi.mcavie.village.BuildingShape;
+import com.maitreyoshi.mcavie.village.VillageState;
 import net.conczin.mca.resources.BuildingTypes;
 import net.conczin.mca.resources.data.BuildingType;
 import net.conczin.mca.server.world.data.Building;
@@ -15,6 +18,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
@@ -26,6 +30,30 @@ public abstract class VillageManagerMixin {
     @Shadow
     @Final
     private ServerWorld world;
+    @Shadow
+    @Final
+    private java.util.Map<Integer, Village> villages;
+    @Shadow
+    private int lastVillageId;
+
+    @ModifyExpressionValue(method = "<init>(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/nbt/NbtCompound;)V", remap = true,
+            at = @At(value = "INVOKE", target = "Ljava/util/Map;isEmpty()Z", ordinal = 0, remap = false))
+    private boolean mcavie$keepFoundedOnLoad(boolean empty, @Local Village village) {
+        return empty && VillageState.of(village).founded == null;
+    }
+
+    @Inject(method = "<init>(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/nbt/NbtCompound;)V", at = @At("TAIL"), remap = true)
+    private void mcavie$freeVillageId(ServerWorld world, net.minecraft.nbt.NbtCompound nbt, CallbackInfo ci) {
+        for (int id : villages.keySet()) {
+            lastVillageId = Math.max(lastVillageId, id + 1);
+        }
+    }
+
+    @ModifyExpressionValue(method = "processBuilding(Lnet/minecraft/util/math/BlockPos;ZZLjava/lang/String;)Lnet/conczin/mca/server/world/data/Building$validationResult;", remap = true,
+            at = @At(value = "INVOKE", target = "Ljava/util/Map;isEmpty()Z", ordinal = 0, remap = false))
+    private boolean mcavie$keepFounded(boolean empty, @Local Village village) {
+        return empty && VillageState.of(village).founded == null;
+    }
 
     @Inject(method = "processBuilding(Lnet/minecraft/util/math/BlockPos;ZZ)Lnet/conczin/mca/server/world/data/Building$validationResult;", at = @At("HEAD"), cancellable = true, remap = true)
     private void mcavie$drawnBuildings(BlockPos pos, boolean enforce, boolean strictScan, CallbackInfoReturnable<Building.validationResult> cir) {

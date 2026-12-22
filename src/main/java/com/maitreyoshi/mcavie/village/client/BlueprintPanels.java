@@ -28,7 +28,7 @@ public final class BlueprintPanels {
     private static final int GRAY = 0xffaaaaaa;
     private static final int GREEN = 0xff88ff88;
     private static final int RED = 0xffff5555;
-    private static final int LINE = 11;
+    static final int LINE = 11;
 
     private BlueprintPanels() {
     }
@@ -241,7 +241,7 @@ public final class BlueprintPanels {
             long decayed = village.getBuildings().values().stream().filter(b -> state.isDecayed(village, b)).count();
             y = wrapped(context, text, Text.translatable("gui.better_mca.treasury.decayed", decayed), x, y, width, RED);
         }
-        y = wrapped(context, text, Text.translatable("gui.better_mca.treasury.share", VillageEconomy.availableShare(state), config.playerSharePercent), x, y, width, GOLD);
+        y = wrapped(context, text, Text.translatable("gui.better_mca.treasury.share", VillageEconomy.availableShare(state)), x, y, width, GOLD);
         y += 4;
         y = wrapped(context, text, Text.translatable("gui.better_mca.treasury.history"), x, y, width, GRAY);
         if (state.history.isEmpty()) {

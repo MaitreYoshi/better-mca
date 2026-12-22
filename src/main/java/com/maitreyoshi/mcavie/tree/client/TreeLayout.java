@@ -129,7 +129,7 @@ public final class TreeLayout {
     public static Card card(FamilyPerson person, TextRenderer font, long today) {
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
-        int icon = person.deceased() ? ICON_SPACE : 0;
+        int icon = (person.deceased() ? ICON_SPACE : 0) + (person.grave() != null ? ICON_SPACE : 0);
 
         lines.add(TreeTexts.trim(font, TreeTexts.name(person), MAX_TEXT_WIDTH - icon));
         colors.add(TreeTexts.nameColor(person.gender()));
@@ -153,7 +153,7 @@ public final class TreeLayout {
     }
 
     static Card card(FamilyPerson person, List<String> lines, List<Integer> colors, ToIntFunction<String> measure) {
-        int icon = person.deceased() ? ICON_SPACE : 0;
+        int icon = (person.deceased() ? ICON_SPACE : 0) + (person.grave() != null ? ICON_SPACE : 0);
         int width = measure.applyAsInt(lines.get(0)) + icon;
         for (int i = 1; i < lines.size(); i++) {
             width = Math.max(width, measure.applyAsInt(lines.get(i)));

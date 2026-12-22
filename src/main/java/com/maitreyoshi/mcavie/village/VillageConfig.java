@@ -33,7 +33,6 @@ public final class VillageConfig {
     public double libraryTaxBonus = 0.10;
     public int taxAdultAge = 18;
     public int taxCatchUpWeeks = 4;
-    public int playerSharePercent = 20;
     public int overdraftGraceWeeks = 2;
     public List<EquilibriumStep> happinessEquilibrium = defaultEquilibrium();
     public int chapelHappinessBonus = 2;

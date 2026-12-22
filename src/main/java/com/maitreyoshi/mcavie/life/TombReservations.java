@@ -69,6 +69,10 @@ public final class TombReservations {
             Claim claim = Registry.get(world.getServer()).at(GlobalPos.create(world.getRegistryKey(), pos));
             if (claim != null) {
                 player.sendMessage(Text.translatable("tomb.better_mca.reserved_for", claim.name()).formatted(Formatting.GOLD), true);
+                net.minecraft.nbt.NbtCompound remains = player.getMainHandStack().getSubNbt("entityData");
+                if (remains != null && !claim.villager().equals(remainsOwner(remains))) {
+                    return EventResult.interruptFalse();
+                }
             }
             return EventResult.pass();
         });
@@ -77,6 +81,12 @@ public final class TombReservations {
             UUID villager = buf.readBoolean() ? buf.readUuid() : null;
             server.execute(() -> choose(player, pos, villager));
         });
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static UUID remainsOwner(net.minecraft.nbt.NbtCompound data) {
+        net.minecraft.nbt.NbtCompound entity = data.getCompound("entityData");
+        return entity.containsUuid("UUID") ? entity.getUuid("UUID") : data.containsUuid("UUID") ? data.getUuid("UUID") : null;
     }
 
     public static void openAt(ServerPlayerEntity player, ServerWorld world, BlockPos pos) {
@@ -190,12 +200,49 @@ public final class TombReservations {
         Registry.get(world.getServer()).releaseAt(GlobalPos.create(world.getRegistryKey(), pos));
     }
 
+    public static void buried(ServerWorld world, BlockPos pos, @org.jetbrains.annotations.Nullable UUID dead) {
+        Registry registry = Registry.get(world.getServer());
+        GlobalPos tomb = GlobalPos.create(world.getRegistryKey(), pos);
+        boolean changed = registry.buried.values().removeIf(tomb::equals);
+        if (dead != null) {
+            changed |= !tomb.equals(registry.buried.put(dead, tomb));
+        }
+        if (changed) {
+            registry.markDirty();
+        }
+    }
+
+    public static void learn(ServerWorld world, BlockPos pos, UUID dead) {
+        Registry registry = Registry.get(world.getServer());
+        if (!registry.buried.containsKey(dead)) {
+            registry.buried.put(dead, GlobalPos.create(world.getRegistryKey(), pos));
+            registry.markDirty();
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public static GlobalPos graveOf(MinecraftServer server, UUID dead) {
+        GlobalPos tomb = Registry.get(server).buried.get(dead);
+        if (tomb == null) {
+            return null;
+        }
+        ServerWorld world = server.getWorld(tomb.getDimension());
+        if (world == null) {
+            return null;
+        }
+        if (world.isChunkLoaded(tomb.getPos()) && !(world.getBlockState(tomb.getPos()).getBlock() instanceof net.conczin.mca.block.TombstoneBlock)) {
+            return null;
+        }
+        return tomb;
+    }
+
     private record Claim(UUID villager, String name) {
     }
 
     private static final class Registry extends PersistentState {
         private static final String DATA_ID = "better_mca_tombs";
         private final Map<GlobalPos, Claim> claims = new HashMap<>();
+        private final Map<UUID, GlobalPos> buried = new HashMap<>();
 
         static Registry get(MinecraftServer server) {
             return server.getOverworld().getPersistentStateManager().getOrCreate(Registry::fromNbt, Registry::new, DATA_ID);
@@ -226,7 +273,9 @@ public final class TombReservations {
         }
 
         void releaseAt(GlobalPos tomb) {
-            if (claims.remove(tomb) != null) {
+            boolean changed = claims.remove(tomb) != null;
+            changed |= buried.values().removeIf(tomb::equals);
+            if (changed) {
                 markDirty();
             }
         }
@@ -238,6 +287,12 @@ public final class TombReservations {
                 NbtCompound c = list.getCompound(i);
                 RegistryKey<World> dimension = RegistryKey.of(RegistryKeys.WORLD, new Identifier(c.getString("dim")));
                 registry.claims.put(GlobalPos.create(dimension, BlockPos.fromLong(c.getLong("pos"))), new Claim(c.getUuid("villager"), c.getString("name")));
+            }
+            NbtList graves = nbt.getList("buried", 10);
+            for (int i = 0; i < graves.size(); i++) {
+                NbtCompound c = graves.getCompound(i);
+                RegistryKey<World> dimension = RegistryKey.of(RegistryKeys.WORLD, new Identifier(c.getString("dim")));
+                registry.buried.put(c.getUuid("dead"), GlobalPos.create(dimension, BlockPos.fromLong(c.getLong("pos"))));
             }
             return registry;
         }
@@ -254,6 +309,15 @@ public final class TombReservations {
                 list.add(c);
             });
             nbt.put("tombs", list);
+            NbtList graves = new NbtList();
+            buried.forEach((dead, tomb) -> {
+                NbtCompound c = new NbtCompound();
+                c.putUuid("dead", dead);
+                c.putString("dim", tomb.getDimension().getValue().toString());
+                c.putLong("pos", tomb.getPos().asLong());
+                graves.add(c);
+            });
+            nbt.put("buried", graves);
             return nbt;
         }
     }

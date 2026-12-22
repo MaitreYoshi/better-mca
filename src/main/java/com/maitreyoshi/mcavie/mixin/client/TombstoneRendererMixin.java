@@ -43,7 +43,7 @@ public abstract class TombstoneRendererMixin {
         ci.cancel();
 
         if (block instanceof TombstoneBlocks.Tomb tomb) {
-            TombstoneClient.renderStyled(details, tomb.tier(), state, text, matrices, consumers, light);
+            TombstoneClient.renderStyled(details, ((TombstoneDetails.Holder) entity).mcavie$epitaph(), tomb.tier(), state, text, matrices, consumers, light);
             return;
         }
 
@@ -57,7 +57,7 @@ public abstract class TombstoneRendererMixin {
         Vec3d offset = block.getNameplateOffset();
         matrices.translate(offset.getX(), offset.getY(), offset.getZ());
 
-        TombstoneClient.render(details, block, text, matrices, consumers, light);
+        TombstoneClient.render(details, ((TombstoneDetails.Holder) entity).mcavie$epitaph(), block, text, matrices, consumers, light);
 
         matrices.pop();
     }

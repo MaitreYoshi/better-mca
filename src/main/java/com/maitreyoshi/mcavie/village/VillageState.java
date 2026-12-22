@@ -23,6 +23,7 @@ public final class VillageState {
     private static final int HISTORY_SIZE = 8;
     private static final int JOURNAL_SIZE = 40;
 
+    public int[] founded;
     public VillageRank rank = VillageRank.HAMLET;
     public int descentDaysLeft = -1;
     public long lastDay = NONE;
@@ -252,6 +253,12 @@ public final class VillageState {
     }
 
     public void merge(VillageState other) {
+        if (founded == null) {
+            founded = other.founded;
+        } else if (other.founded != null) {
+            int[] a = founded, b = other.founded;
+            founded = new int[]{Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])};
+        }
         treasury += other.treasury;
         taxRemainder += other.taxRemainder;
         depositPool += other.depositPool;
@@ -298,6 +305,9 @@ public final class VillageState {
 
     public NbtCompound toNbt() {
         NbtCompound nbt = new NbtCompound();
+        if (founded != null) {
+            nbt.putIntArray("founded", founded);
+        }
         nbt.putInt("rank", rank.ordinal());
         nbt.putInt("descentDaysLeft", descentDaysLeft);
         if (hasLastDay()) {
@@ -391,6 +401,8 @@ public final class VillageState {
     }
 
     public void readNbt(NbtCompound nbt) {
+        int[] area = nbt.getIntArray("founded");
+        founded = area.length == 6 ? area : null;
         rank = VillageRank.byIndex(nbt.getInt("rank"));
         descentDaysLeft = nbt.contains("descentDaysLeft") ? nbt.getInt("descentDaysLeft") : -1;
         lastDay = nbt.contains("lastDay") ? nbt.getLong("lastDay") : NONE;

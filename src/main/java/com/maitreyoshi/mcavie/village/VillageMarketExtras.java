@@ -23,11 +23,14 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.WeakHashMap;
 
 public final class VillageMarketExtras {
     private static final Map<VillagerEntity, TradeOffer> RARE = new WeakHashMap<>();
     private static final Map<VillagerEntity, Map<TradeOffer, int[]>> DISCOUNTS = new WeakHashMap<>();
+    private static final Map<UUID, Long> RARE_USED = new ConcurrentHashMap<>();
 
     private VillageMarketExtras() {
     }
@@ -168,7 +171,12 @@ public final class VillageMarketExtras {
             }
             DISCOUNTS.put(villager, applied);
         }
-        Object[] good = RARE_GOODS[Math.floorMod(villager.getUuid().hashCode() + (int) VillageMarket.marketWeek(world), RARE_GOODS.length)];
+        long week = VillageMarket.marketWeek(world);
+        Long used = RARE_USED.get(villager.getUuid());
+        if (used != null && used == week) {
+            return;
+        }
+        Object[] good = RARE_GOODS[Math.floorMod(villager.getUuid().hashCode() + (int) week, RARE_GOODS.length)];
         TradeOffer rare = new TradeOffer(new ItemStack(Items.EMERALD, (Integer) good[2]),
                 new ItemStack((net.minecraft.item.Item) good[0], (Integer) good[1]), 1, 5, 0.05F);
         offers.add(rare);
@@ -178,6 +186,11 @@ public final class VillageMarketExtras {
     public static void clearRare(VillagerEntity villager) {
         TradeOffer old = RARE.remove(villager);
         if (old != null) {
+            if (old.hasBeenUsed() && villager.getWorld() instanceof ServerWorld world) {
+                long week = VillageMarket.marketWeek(world);
+                RARE_USED.values().removeIf(w -> w != week);
+                RARE_USED.put(villager.getUuid(), week);
+            }
             villager.getOffers().remove(old);
         }
         clearDiscounts(villager);

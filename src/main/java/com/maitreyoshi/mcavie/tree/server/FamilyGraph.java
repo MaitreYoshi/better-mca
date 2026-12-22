@@ -3,6 +3,7 @@ package com.maitreyoshi.mcavie.tree.server;
 import com.maitreyoshi.mcavie.SurnameRegistry;
 import com.maitreyoshi.mcavie.SurnameText;
 import com.maitreyoshi.mcavie.life.LifeRegistry;
+import com.maitreyoshi.mcavie.life.TombReservations;
 import com.maitreyoshi.mcavie.life.WellbeingRegistry;
 import com.maitreyoshi.mcavie.phone.PortraitRegistry;
 import com.maitreyoshi.mcavie.tree.FamilyPerson;
@@ -52,6 +53,7 @@ public final class FamilyGraph {
     private final WellbeingRegistry wellbeing;
     private final WorkRegistry work;
     private final PortraitRegistry portraits;
+    private final MinecraftServer server;
     private final Map<UUID, List<UUID>> spouseCache = new HashMap<>();
 
     public FamilyGraph(MinecraftServer server, FamilyTree tree) {
@@ -63,6 +65,7 @@ public final class FamilyGraph {
         this.wellbeing = WellbeingRegistry.get(server);
         this.work = WorkRegistry.get(server);
         this.portraits = PortraitRegistry.get(server);
+        this.server = server;
     }
 
     public Optional<FamilyTreeNode> node(@Nullable UUID id) {
@@ -208,7 +211,8 @@ public final class FamilyGraph {
                 currentSpouse(node),
                 divorced(node),
                 formerSpouses(node),
-                life.ageBoost(id)
+                life.ageBoost(id),
+                node.isDeceased() ? TombReservations.graveOf(server, id) : null
         );
     }
 

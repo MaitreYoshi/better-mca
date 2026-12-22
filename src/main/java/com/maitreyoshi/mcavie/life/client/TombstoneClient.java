@@ -19,7 +19,10 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.state.property.Properties;
+import net.minecraft.text.StringVisitable;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.Util;
@@ -106,12 +109,12 @@ public final class TombstoneClient {
         return out.append('(').append(start).append('-').append(end).append(')').toString();
     }
 
-    public static void render(TombstoneDetails details, TombstoneBlock block, TextRenderer text, MatrixStack matrices,
+    public static void render(TombstoneDetails details, String epitaph, TombstoneBlock block, TextRenderer text, MatrixStack matrices,
                               VertexConsumerProvider consumers, int light) {
-        layout(details, TombstoneModels.Look.MCA, block.getLineWidth(), block.getMaxNameHeight() + 30, text, matrices, consumers, light);
+        layout(details, epitaph, TombstoneModels.Look.MCA, block.getLineWidth(), block.getMaxNameHeight() + 30, text, matrices, consumers, light);
     }
 
-    public static void renderStyled(TombstoneDetails details, int tier, BlockState state, TextRenderer text, MatrixStack matrices,
+    public static void renderStyled(TombstoneDetails details, String epitaph, int tier, BlockState state, TextRenderer text, MatrixStack matrices,
                                     VertexConsumerProvider consumers, int light) {
         matrices.push();
         matrices.translate(0.5, 0, 0.5);
@@ -121,11 +124,78 @@ public final class TombstoneClient {
         matrices.translate(0, area.top(), area.z());
         matrices.scale(0.010416667F, 0.010416667F, 0.010416667F);
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
-        layout(details, area.look(), area.width(), area.height(), text, matrices, consumers, light);
+        layout(details, epitaph, area.look(), area.width(), area.height(), text, matrices, consumers, light);
         matrices.pop();
     }
 
-    private static void layout(TombstoneDetails details, TombstoneModels.Look look, float width, float height, TextRenderer text,
+    private static final float MIN_RATIO = 0.4f;
+    private static final Map<FitKey, Fit> FITS = new HashMap<>();
+
+    private record FitKey(String epitaph, List<String> fixed, float width, float height, float max) {
+    }
+
+    private record Fit(List<Text> epitaph, float fixedScale, float scale) {
+        float height(int fixed) {
+            return fixed * 10 * fixedScale + (epitaph.isEmpty() ? 0 : 2 * fixedScale + epitaph.size() * 10 * scale);
+        }
+    }
+
+    private static Fit fit(List<Text> fixed, String epitaph, TextRenderer text, float width, float height, float max) {
+        List<String> keys = new ArrayList<>(fixed.size());
+        for (Text c : fixed) {
+            keys.add(c.getString());
+        }
+        FitKey key = new FitKey(epitaph == null ? "" : epitaph.strip(), keys, width, height, max);
+        Fit cached = FITS.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        if (FITS.size() > 512) {
+            FITS.clear();
+        }
+        Fit fit = compute(fixed.size(), key.epitaph(), text, width, height, max);
+        FITS.put(key, fit);
+        return fit;
+    }
+
+    private static Fit compute(int fixed, String epitaph, TextRenderer text, float width, float height, float max) {
+        float base = Math.min(max, height / (Math.max(1, fixed) * 10));
+        float least = max * MIN_RATIO;
+        if (epitaph.isEmpty()) {
+            return new Fit(List.of(), base, base);
+        }
+        for (float shrink : new float[]{1f, 0.9f, 0.8f, 0.7f, 0.6f, 0.5f}) {
+            float fs = base * shrink;
+            float room = height - fixed * 10 * fs - 2 * fs;
+            for (float es = Math.min(fs, max); es >= least; es *= 0.92f) {
+                List<Text> lines = wrap(epitaph, text, width / es);
+                if (lines.size() * 10 * es <= room) {
+                    return new Fit(lines, fs, es);
+                }
+            }
+        }
+        float fs = base * 0.5f;
+        float room = Math.max(0, height - fixed * 10 * fs - 2 * fs);
+        List<Text> lines = wrap(epitaph, text, width / least);
+        int keep = Math.max(1, (int) (room / (10 * least)));
+        return new Fit(lines.size() > keep ? new ArrayList<>(lines.subList(0, keep)) : lines, fs, least);
+    }
+
+    private static List<Text> wrap(String epitaph, TextRenderer text, float wrap) {
+        List<Text> lines = new ArrayList<>();
+        Style italic = Style.EMPTY.withItalic(true);
+        for (String paragraph : epitaph.split("\n")) {
+            if (paragraph.isBlank()) {
+                continue;
+            }
+            for (StringVisitable part : text.getTextHandler().wrapLines(paragraph.strip(), Math.max(1, (int) wrap), italic)) {
+                lines.add(Text.literal(part.getString()).formatted(Formatting.ITALIC));
+            }
+        }
+        return lines;
+    }
+
+    private static void layout(TombstoneDetails details, String epitaph, TombstoneModels.Look look, float width, float height, TextRenderer text,
                                MatrixStack matrices, VertexConsumerProvider consumers, int light) {
         UUID image = portrait(details.person());
 
@@ -159,8 +229,10 @@ public final class TombstoneClient {
             }
         }
 
-        float scale = Math.min(MAX_SCALE, available / (lines.size() * 10));
-        float y = (height - medallion - gap - lines.size() * 10 * scale) / 2;
+        int fixed = lines.size();
+        Fit fit = fit(lines, epitaph, text, width, available, MAX_SCALE);
+        lines.addAll(fit.epitaph());
+        float y = (height - medallion - gap - fit.height(fixed)) / 2;
 
         if (image != null) {
             if (look == TombstoneModels.Look.ENGRAVED || look == TombstoneModels.Look.GOLD) {
@@ -173,11 +245,15 @@ public final class TombstoneClient {
 
         for (int i = 0; i < lines.size(); i++) {
             Text line = lines.get(i);
+            if (i == fixed) {
+                y += 2 * fit.fixedScale();
+            }
+            float scale = i < fixed ? fit.fixedScale() : fit.scale();
             float lineScale = Math.min(scale, width / Math.max(1, text.getWidth(line)));
             matrices.push();
             matrices.translate(0, y + (10 * scale - 10 * lineScale) / 2, 0);
             matrices.scale(lineScale, lineScale, lineScale);
-            boolean name = i == 0 || (i == 1 && !details.lastName().isEmpty());
+            boolean name = i < fixed && (i == 0 || (i == 1 && !details.lastName().isEmpty()));
             float x = -text.getWidth(line) / 2F;
             Matrix4f position = matrices.peek().getPositionMatrix();
             switch (look) {

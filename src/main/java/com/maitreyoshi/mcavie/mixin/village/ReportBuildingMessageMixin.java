@@ -34,6 +34,11 @@ public abstract class ReportBuildingMessageMixin {
         VillageManager villages = VillageManager.get(player.getServerWorld());
         Optional<Village> village = villages.findNearestVillage(player);
 
+        if (village.isEmpty() && (action == ReportBuildingMessage.Action.FULL_SCAN || action == ReportBuildingMessage.Action.AUTO_SCAN)) {
+            player.sendMessage(Text.translatable("msg.better_mca.village.too_far"), true);
+            ci.cancel();
+            return;
+        }
         if (action != ReportBuildingMessage.Action.FORCE_TYPE || data == null || data.equals("blocked")) {
             return;
         }

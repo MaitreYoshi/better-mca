@@ -56,6 +56,7 @@ public final class MCAVie {
         PhoneServer.register();
         com.maitreyoshi.mcavie.life.TombstonePortraits.register();
         com.maitreyoshi.mcavie.life.TombReservations.register();
+        com.maitreyoshi.mcavie.life.TombEpitaphs.register();
         com.maitreyoshi.mcavie.life.Rebirth.register();
         com.maitreyoshi.mcavie.life.PlayerAges.register();
         com.maitreyoshi.mcavie.life.TombstoneBlocks.register();

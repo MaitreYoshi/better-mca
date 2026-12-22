@@ -44,8 +44,11 @@ public final class MapBuildings {
     public static Result draw(ServerPlayerEntity player, int villageId, List<Rect> rects, boolean commit, String type, int layer) {
         ServerWorld world = player.getServerWorld();
         VillageManager manager = VillageManager.get(world);
-        Optional<Village> village = PlanZones.resolve(player, villageId);
-        if (village.isEmpty() || rects.isEmpty() || rects.size() > MAX_RECTS) {
+        Optional<Village> village = manager.getOrEmpty(villageId);
+        if (village.isEmpty()) {
+            return Result.fail("msg.better_mca.map.village_gone");
+        }
+        if (rects.isEmpty() || rects.size() > MAX_RECTS) {
             return Result.fail("msg.better_mca.map.invalid");
         }
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
@@ -86,7 +89,14 @@ public final class MapBuildings {
         Building.validationResult scanned = ((BuildingShape.Holder) candidate).mcavie$scanShape(world);
         if (scanned != Building.validationResult.SUCCESS) {
             return Result.fail(scanned == Building.validationResult.TOO_SMALL ? "msg.better_mca.map.no_inside"
+                    : scanned == Building.validationResult.INVALID_TYPE ? "msg.better_mca.map.no_type"
                     : "blueprint.scan." + scanned.name().toLowerCase(java.util.Locale.ENGLISH));
+        }
+        for (Village other : manager) {
+            if (other.getId() != villageId && other.getBuildings().values().stream().anyMatch(b -> !b.getBuildingType().grouped()
+                    && BuildingShape.contains(shape, b.getCenter().getX(), b.getCenter().getZ()))) {
+                return Result.fail("msg.better_mca.map.other_village");
+            }
         }
         String detected = candidate.getType();
         List<String> types = validTypes(candidate, detected);
@@ -95,12 +105,6 @@ public final class MapBuildings {
         }
         if (!chosenValid(type, types)) {
             return Result.fail("msg.better_mca.force.missing");
-        }
-        if (PlanZones.isPending(player, village.get())) {
-            if (!PlanZones.canFound(world, new BlockPos((minX + maxX) / 2, player.getBlockY(), (minZ + maxZ) / 2))) {
-                return Result.fail("msg.better_mca.map.near_village");
-            }
-            village = Optional.of(PlanZones.found(player));
         }
         List<Integer> replaced = new ArrayList<>();
         for (Building b : village.get().getBuildings().values()) {
@@ -134,7 +138,7 @@ public final class MapBuildings {
         Optional<Village> village = manager.getOrEmpty(villageId);
         Optional<Building> building = village.flatMap(v -> v.getBuilding(buildingId));
         if (building.isEmpty()) {
-            return "blueprint.noBuilding";
+            return village.isEmpty() ? "msg.better_mca.map.village_gone" : "msg.better_mca.map.building_gone";
         }
         if (remove) {
             village.get().removeBuilding(buildingId);
