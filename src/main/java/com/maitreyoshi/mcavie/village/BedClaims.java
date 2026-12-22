@@ -137,7 +137,12 @@ public final class BedClaims {
         return EventResult.pass();
     }
 
-    private static void assign(ServerLevel world, VillagerEntityMCA villager, ServerPlayer player, BlockPos head) {
+    public static UUID owner(ServerLevel world, BlockPos head) {
+        Claim claim = Registry.get(world.getServer()).at(GlobalPos.of(world.dimension(), head));
+        return claim == null ? null : claim.villager();
+    }
+
+    public static void assign(ServerLevel world, VillagerEntityMCA villager, ServerPlayer player, BlockPos head) {
         GlobalPos target = GlobalPos.of(world.dimension(), head);
         Registry registry = Registry.get(world.getServer());
         Claim claim = registry.at(target);
@@ -162,7 +167,7 @@ public final class BedClaims {
         villager.getBrain().setMemory(MemoryModuleType.HOME, target);
         villager.getBrain().setMemory(MemoryModuleTypeMCA.FORCED_HOME, true);
         registry.claim(target, villager.getUUID(), villager.getName().getString());
-        villager.getResidency().seekHome();
+        villager.getResidency().onHomeClaimed();
         villager.sendChatMessage(player, "interaction.sethome.success");
     }
 

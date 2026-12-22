@@ -83,7 +83,7 @@ public final class TombstoneBlocks {
         private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
 
         public Tomb(Properties settings, int tier, double[][] boxes) {
-            super(settings, 70, 30, Vec3.ZERO, 0, true, Shapes.block());
+            super(settings, 70, 30, Vec3.ZERO, 0, true, Shapes.block(), net.conczin.mca.block.TombstoneBlock.Front.vanilla("stone", 16, 16));
             this.tier = tier;
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 VoxelShape shape = Shapes.empty();

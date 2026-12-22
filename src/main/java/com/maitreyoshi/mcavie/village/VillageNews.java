@@ -126,7 +126,7 @@ public final class VillageNews {
     }
 
     private static boolean concerned(ServerPlayer player, int villageId, Entity... subjects) {
-        if (villageId != -1 && PlayerSaveData.get(player).getLastSeenVillageId().orElse(-2) == villageId) {
+        if (villageId != -1 && PlayerSaveData.get(player).getLastSeenVillage(net.conczin.mca.server.world.data.VillageManager.get(player.level())).map(net.conczin.mca.server.world.data.Village::getId).orElse(-2) == villageId) {
             return true;
         }
         for (Entity subject : subjects) {

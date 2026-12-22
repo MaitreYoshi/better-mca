@@ -18,6 +18,7 @@
     "RelationshipMixin",
     "TimeCommandMixin",
     "TombstoneBlockMixin",
+    "TombstoneDataMixinEdit",
     "TombstoneDataMixin",
     "TraitAccessor",
     "VillagerEntityMCAMixin",
@@ -65,7 +66,10 @@
     "SpawnQueueAccessor",
     "VillagerCommandHandlerMixin",
     "village.VillageManagerAccessor",
-    "village.VillageManagerMixin"
+    "village.VillageManagerMixin",
+    "village.GetVillageRequestInvoker",
+    "village.RoomDFUMixin",
+    "village.StructureAccessor"
   ],
   "client": [
     "client.VillagerEditorSizeMixin",
@@ -96,12 +100,14 @@
     "compat.client.EntityRenderDispatcherMixin",
     "client.GhostVillagerLayerMixin",
     "client.LimbAnimatorAccessor",
+    "client.PlanNoticeMixin",
     "client.BossBarHudAccessor",
     "client.FinalSleepScreenMixin",
     "client.PlayerModelAgingMixin",
     "client.RebirthRespawnMixin",
     "client.WakeUpArmsMixin",
-    "client.WakeUpInputMixin"
+    "client.WakeUpInputMixin",
+    "client.TombstoneEditScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

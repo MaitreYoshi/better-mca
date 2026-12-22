@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(VillagerLikeEntityMCARenderer.class)
 public abstract class VillagerRendererAgingMixin {
-    @Inject(method = "scale(Lnet/conczin/mca/client/render/VillagerRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"))
-    private void mcavie$shrink(net.conczin.mca.client.render.VillagerRenderState state, PoseStack matrices, CallbackInfo ci) {
+    @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"))
+    private void mcavie$shrink(net.minecraft.client.renderer.entity.state.AvatarRenderState state, PoseStack matrices, CallbackInfo ci) {
         if (AgingClient.villager(state) instanceof VillagerEntityMCA villager) {
             float scale = AgingClient.shrink(villager);
             if (scale < 1) {

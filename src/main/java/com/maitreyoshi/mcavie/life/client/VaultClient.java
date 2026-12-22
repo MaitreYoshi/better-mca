@@ -70,7 +70,7 @@ public final class VaultClient {
                 left.getStepX() / 16f, 0, left.getStepZ() / 16f, 0,
                 tx, ty, tz, 1));
         if (details != null) {
-            person(details, slot, text, matrices, consumers, light);
+            person(details, TombstoneClient.epitaph(entity, false), slot, text, matrices, consumers, light);
         }
         if (slot == 0) {
             Component title = title(entity, state);
@@ -89,7 +89,7 @@ public final class VaultClient {
         matrices.scale(0.1f, 0.1f, 0.1f);
     }
 
-    private static void person(TombstoneDetails details, int slot, Font text, PoseStack matrices, Buffers consumers, int light) {
+    private static void person(TombstoneDetails details, String epitaph, int slot, Font text, PoseStack matrices, Buffers consumers, int light) {
         float z0 = slot % 2 == 0 ? 4.5f : 16.5f;
         float y0 = slot < 2 ? 22.6f : 16.6f;
 
@@ -107,11 +107,18 @@ public final class VaultClient {
             lines.add(Component.literal(details.lastName().toUpperCase(Locale.ROOT)));
         }
         lines.add(Component.literal(TombstoneClient.lives(details)));
-        float scale = Math.min(1.15f, 34f / (lines.size() * 10));
-        float y = (40 - lines.size() * 10 * scale) / 2;
+        int names = lines.size() - 1;
+        int fixed = lines.size();
+        TombstoneClient.Fit fit = TombstoneClient.fit(lines, epitaph, text, 52, 34, 1.15f);
+        lines.addAll(fit.epitaph());
+        float y = (40 - fit.height(fixed)) / 2;
         plaque(matrices, y0 + 4.5f, z0 + 4.5f);
         for (int i = 0; i < lines.size(); i++) {
-            line(lines.get(i), 30, y, scale, 52, i == lines.size() - 1 ? INFO_COLOR : NAME_COLOR, text, matrices, consumers, light);
+            if (i == fixed) {
+                y += 2 * fit.fixedScale();
+            }
+            float scale = i < fixed ? fit.fixedScale() : fit.scale();
+            line(lines.get(i), 30, y, scale, 52, i >= names ? INFO_COLOR : NAME_COLOR, text, matrices, consumers, light);
             y += 10 * scale;
         }
         matrices.popPose();

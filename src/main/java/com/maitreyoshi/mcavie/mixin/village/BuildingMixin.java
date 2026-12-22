@@ -39,13 +39,19 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
     @Final
     private Map<Identifier, List<BlockPos>> blocks;
     @Shadow
-    private int size;
+    private int pos0Y;
     @Shadow
-    private int pos0X, pos0Y, pos0Z;
-    @Shadow
-    private int pos1X, pos1Y, pos1Z;
+    private int pos1Y;
     @Shadow
     private int posX, posY, posZ;
+
+    @Unique
+    private long mcavie$lastScan;
+
+    @Override
+    public long mcavie$getLastScan() {
+        return mcavie$lastScan;
+    }
 
     @Unique
     private static final String MCAVIE$LAYER = "better_mca_layer";
@@ -149,6 +155,7 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
         }
         int bottom = floor - 1;
         blocks.clear();
+        mcavie$invalidateBlocks();
         int interior = 0;
         for (long[] c : cells) {
             int x = (int) c[0], z = (int) c[1];
@@ -168,17 +175,15 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
                 }
             }
         }
-        pos0X = minX;
-        pos0Y = bottom;
-        pos0Z = minZ;
-        pos1X = maxX;
-        pos1Y = top;
-        pos1Z = maxZ;
         posX = source.getX();
         posY = source.getY();
         posZ = source.getZ();
-        size = interior;
-        self.setLastScan(world.getGameTime());
+        List<BlockPos> footprint = new java.util.ArrayList<>(cells.size());
+        for (long[] c : cells) {
+            footprint.add(new BlockPos((int) c[0], floor, (int) c[1]));
+        }
+        self.setGeometry(new BlockPos(minX, bottom, minZ), new BlockPos(maxX, top, maxZ), footprint);
+        mcavie$lastScan = world.getGameTime();
         if (!world.isClientSide()) {
             List<BlockPos> start = seeds.isEmpty() ? borderSeeds : seeds;
             double cx = (minX + maxX) / 2.0, cz = (minZ + maxZ) / 2.0;
@@ -198,10 +203,18 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
         return false;
     }
 
-    @Inject(method = "validateBuilding", at = @At("HEAD"), cancellable = true)
-    private void mcavie$shapeScan(Level world, Set<?> blocked, CallbackInfoReturnable<Building.validationResult> cir) {
-        if (mcavie$shape != null && world != null && !((Building) (Object) this).getBuildingType().grouped()) {
-            cir.setReturnValue(mcavie$scanShape(world));
+    @org.spongepowered.asm.mixin.Shadow
+    protected abstract void invalidateBlocksView();
+
+    @Unique
+    private void mcavie$invalidateBlocks() {
+        invalidateBlocksView();
+    }
+
+    @Inject(method = "containsFloorPosition", at = @At("HEAD"), cancellable = true)
+    private void mcavie$shapeFloor(Vec3i pos, CallbackInfoReturnable<Boolean> cir) {
+        if (mcavie$shape != null) {
+            cir.setReturnValue(pos.getY() >= pos0Y && pos.getY() <= pos1Y && BuildingShape.contains(mcavie$shape, pos.getX(), pos.getZ()));
         }
     }
 
@@ -238,7 +251,16 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
         }
     }
 
-    @Inject(method = "save", at = @At("RETURN"))
+    @Inject(method = "copy", at = @At("RETURN"))
+    private void mcavie$copy(CallbackInfoReturnable<Building> cir) {
+        BuildingMixin copy = (BuildingMixin) (Object) cir.getReturnValue();
+        copy.mcavie$shape = mcavie$shape;
+        copy.mcavie$layer = mcavie$layer;
+        copy.mcavie$measure = mcavie$measure;
+        copy.mcavie$lastScan = mcavie$lastScan;
+    }
+
+    @Inject(method = "saveInternal", at = @At("RETURN"))
     private void mcavie$save(CallbackInfoReturnable<CompoundTag> cir) {
         if (mcavie$measure != null) {
             cir.getReturnValue().put(MCAVIE$KEY, mcavie$measure.toNbt());
@@ -251,13 +273,9 @@ public abstract class BuildingMixin implements BuildingQuality.Holder, BuildingS
         }
     }
 
-    @org.spongepowered.asm.mixin.injection.Redirect(method = "validateBuilding", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z", remap = true))
-    private boolean mcavie$passable(BlockState state) {
-        return BuildingQuality.isPassable(state);
-    }
-
-    @Inject(method = "validateBuilding", at = @At("RETURN"))
-    private void mcavie$measure(Level world, Set<?> blocked, CallbackInfoReturnable<Building.validationResult> cir) {
+    @Inject(method = "applyRoomComponent", at = @At("RETURN"))
+    private void mcavie$measure(Level world, BlockPos source, int maxSize, @org.spongepowered.asm.mixin.injection.Coerce Object evidence,
+                                @org.spongepowered.asm.mixin.injection.Coerce Object component, CallbackInfoReturnable<Building.validationResult> cir) {
         Building self = (Building) (Object) this;
         if (cir.getReturnValue() != Building.validationResult.SUCCESS || world == null || world.isClientSide()) {
             return;

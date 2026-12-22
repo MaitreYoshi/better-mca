@@ -23,6 +23,8 @@ public final class VillageState {
     private static final int HISTORY_SIZE = 8;
     private static final int JOURNAL_SIZE = 40;
 
+    public int[] founded;
+    public net.minecraft.nbt.ListTag pendingDrawn = new net.minecraft.nbt.ListTag();
     public VillageRank rank = VillageRank.HAMLET;
     public int descentDaysLeft = -1;
     public long lastDay = NONE;
@@ -252,6 +254,13 @@ public final class VillageState {
     }
 
     public void merge(VillageState other) {
+        pendingDrawn.addAll(other.pendingDrawn.copy());
+        if (founded == null) {
+            founded = other.founded;
+        } else if (other.founded != null) {
+            int[] a = founded, b = other.founded;
+            founded = new int[]{Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])};
+        }
         treasury += other.treasury;
         taxRemainder += other.taxRemainder;
         depositPool += other.depositPool;
@@ -298,6 +307,12 @@ public final class VillageState {
 
     public CompoundTag toNbt() {
         CompoundTag nbt = new CompoundTag();
+        if (founded != null) {
+            nbt.putIntArray("founded", founded);
+        }
+        if (!pendingDrawn.isEmpty()) {
+            nbt.put(DrawnStructures.PENDING, pendingDrawn.copy());
+        }
         nbt.putInt("rank", rank.ordinal());
         nbt.putInt("descentDaysLeft", descentDaysLeft);
         if (hasLastDay()) {
@@ -391,6 +406,9 @@ public final class VillageState {
     }
 
     public void readNbt(CompoundTag nbt) {
+        int[] area = nbt.getIntArray("founded").orElse(new int[0]);
+        founded = area.length == 6 ? area : null;
+        pendingDrawn = nbt.getListOrEmpty(DrawnStructures.PENDING).copy();
         rank = VillageRank.byIndex(nbt.getIntOr("rank", 0));
         descentDaysLeft = nbt.contains("descentDaysLeft") ? nbt.getIntOr("descentDaysLeft", 0) : -1;
         lastDay = nbt.contains("lastDay") ? nbt.getLongOr("lastDay", 0L) : NONE;

@@ -70,6 +70,9 @@ public final class TombReservations {
             Claim claim = Registry.get(world.getServer()).at(GlobalPos.of(world.dimension(), pos));
             if (claim != null) {
                 player.sendOverlayMessage(Component.translatable("tomb.better_mca.reserved_for", claim.name()).withStyle(ChatFormatting.GOLD));
+                if (remains(player.getMainHandItem()) && !claim.villager().equals(remainsOwner(player.getMainHandItem()))) {
+                    return EventResult.interruptFalse();
+                }
             }
             return EventResult.pass();
         });
@@ -78,6 +81,20 @@ public final class TombReservations {
             UUID villager = buf.readBoolean() ? buf.readUUID() : null;
             server.execute(() -> choose(player, pos, villager));
         });
+    }
+
+    private static net.minecraft.nbt.CompoundTag remainsTag(net.minecraft.world.item.ItemStack stack) {
+        net.minecraft.world.item.component.TypedEntityData<?> data = stack.is(net.minecraft.world.item.Items.BONE) ? stack.get(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA) : null;
+        return data == null ? new net.minecraft.nbt.CompoundTag() : data.copyTagWithoutId();
+    }
+
+    private static boolean remains(net.minecraft.world.item.ItemStack stack) {
+        return remainsTag(stack).getCompound("EntityData").isPresent();
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static UUID remainsOwner(net.minecraft.world.item.ItemStack stack) {
+        return com.maitreyoshi.mcavie.compat.Nbt.getUUID(remainsTag(stack).getCompoundOrEmpty("EntityData"), "UUID");
     }
 
     public static void openAt(ServerPlayer player, ServerLevel world, BlockPos pos) {

@@ -211,7 +211,9 @@ public final class WorkManager {
         WorkNetwork.sendJobInfo(villager);
 
         if (shouldWork) {
-            villager.getBrain().setActiveActivityIfPossible(ActivitiesMCA.CHORE);
+            if (!villager.getBrain().isActive(ActivitiesMCA.GRIEVE)) {
+                villager.getBrain().setActiveActivityIfPossible(ActivitiesMCA.CHORE);
+            }
             giveTool(villager, job);
         } else {
             villager.getBrain().setActiveActivityIfPossible(Activity.IDLE);
@@ -322,7 +324,8 @@ public final class WorkManager {
         Job job = record == null ? Job.NONE : record.job;
 
         if (age >= AgingConfig.get().retirementAge) {
-            if (job != Job.RETIRED) {
+            if (job != Job.RETIRED && !villager.getBrain().isActive(ActivitiesMCA.GRIEVE)
+                    && villager.getBrain().getMemoryInternal(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.MOURNING_SITE).isEmpty()) {
                 String profession = villager.getProfessionName();
                 String former = job != Job.NONE ? "job.better_mca." + job.id()
                         : profession.equals("mca.none") ? null : "entity.minecraft.villager." + profession;
@@ -390,7 +393,7 @@ public final class WorkManager {
     public static void keepWorking(VillagerEntityMCA villager) {
         if ((isWorking(villager) || School.attendance(villager) != null) && !isInDanger(villager)) {
             villager.getBrain().getActiveNonCoreActivity().ifPresent(activity -> {
-                if (!activity.equals(ActivitiesMCA.CHORE)) {
+                if (!activity.equals(ActivitiesMCA.CHORE) && !activity.equals(ActivitiesMCA.GRIEVE)) {
                     villager.getBrain().setActiveActivityIfPossible(ActivitiesMCA.CHORE);
                 }
             });

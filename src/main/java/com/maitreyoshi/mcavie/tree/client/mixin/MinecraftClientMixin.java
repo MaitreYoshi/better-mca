@@ -18,7 +18,7 @@ public abstract class MinecraftClientMixin {
         if (screen instanceof FamilyTreeScreen tree && ClientPlayNetworking.canSend(TreeProtocol.REQUEST)) {
             ci.cancel();
             Minecraft client = Minecraft.getInstance();
-            TreeClient.open(((FamilyTreeScreenAccessor) tree).mcavie$getFocusedEntityId(), client.gui.screen());
+            TreeClient.open(((com.maitreyoshi.mcavie.tree.client.FamilyTreeFocus) tree).mcavie$getFocusedEntityId(), client.gui.screen());
         }
     }
 }

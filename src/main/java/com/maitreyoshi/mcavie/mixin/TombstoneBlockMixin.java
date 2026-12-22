@@ -16,6 +16,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
 
 @Mixin(TombstoneBlock.class)
 public abstract class TombstoneBlockMixin extends BaseEntityBlock {
@@ -26,6 +29,13 @@ public abstract class TombstoneBlockMixin extends BaseEntityBlock {
     @Inject(method = "affectNeighborsAfterRemoval", at = @At("TAIL"))
     private void mcavie$releaseReservation(BlockState state, ServerLevel world, BlockPos pos, boolean moved, CallbackInfo ci) {
         TombReservations.tombRemoved(world, pos);
+    }
+
+    @Inject(method = "useWithoutItem", at = @At("HEAD"), cancellable = true)
+    private void mcavie$noEmptyEditor(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
+        if (!TombstoneBlock.Data.of(level.getBlockEntity(pos)).map(TombstoneBlock.Data::hasEntity).orElse(false)) {
+            cir.setReturnValue(InteractionResult.PASS);
+        }
     }
 
     @Override

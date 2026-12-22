@@ -10,18 +10,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = VillagerLike.class, remap = false)
 public interface VillagerLikeSizeMixin {
-    @Inject(method = "getHorizontalScaleFactor", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getPhysicalHorizontalScaleFactor", at = @At("RETURN"), cancellable = true)
     private void mcavie$uncapWidth(CallbackInfoReturnable<Float> cir) {
         VillagerLike<?> self = (VillagerLike<?>) this;
         if (ExtraordinarySize.active() && self.getGenetics() != null && !Config.getInstance().useSquidwardModels) {
-            cir.setReturnValue(self.getRawHorizontalScaleFactor());
+            cir.setReturnValue(self.getVisualHorizontalScaleFactor());
         }
     }
 
-    @Inject(method = "getVerticalScaleFactor", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getPhysicalVerticalScaleFactor", at = @At("RETURN"), cancellable = true)
     private void mcavie$uncapHeight(CallbackInfoReturnable<Float> cir) {
         if (ExtraordinarySize.active()) {
-            cir.setReturnValue(((VillagerLike<?>) this).getRawVerticalScaleFactor());
+            cir.setReturnValue(((VillagerLike<?>) this).getVisualVerticalScaleFactor());
         }
     }
 }

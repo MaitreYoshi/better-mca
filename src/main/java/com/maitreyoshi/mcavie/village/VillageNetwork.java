@@ -96,7 +96,7 @@ public final class VillageNetwork {
                 if (!VillageConfig.get().terrainMap) {
                     return;
                 }
-                PlanZones.resolve(player, villageId).ifPresent(village -> {
+                net.conczin.mca.server.world.data.VillageManager.get(player.level()).getOrEmpty(villageId).ifPresent(village -> {
                     TerrainMap.Data data = TerrainMap.request(player.level(), player.getUUID(), village, layer);
                     if (data == null) {
                         return;

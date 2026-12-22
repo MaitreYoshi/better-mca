@@ -31,6 +31,11 @@ neoForge {
             client()
             programArguments.addAll('--username', 'Dev')
         }
+        server {
+            server()
+            gameDirectory = file('run-server')
+            programArguments.add('nogui')
+        }
     }
     mods {
         better_mca { sourceSet sourceSets.main }

@@ -27,13 +27,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TombstoneRendererMixin {
     @Shadow(remap = false)
     @Final
-    private Font text;
+    private Font font;
 
     @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
     private void mcavie$renderDetails(TombstoneBlockEntityRenderState renderState, PoseStack matrices, SubmitNodeCollector collector,
                                       CameraRenderState camera, CallbackInfo ci) {
-        TombstoneBlock.Data entity = renderState.data;
-        if (entity == null) {
+        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null || !(level.getBlockEntity(renderState.blockPos) instanceof TombstoneBlock.Data entity)) {
             return;
         }
         int light = renderState.lightCoords;
@@ -42,7 +42,7 @@ public abstract class TombstoneRendererMixin {
         BlockState state = entity.getBlockState();
         if (state.getBlock() instanceof com.maitreyoshi.mcavie.life.VaultBlock) {
             ci.cancel();
-            com.maitreyoshi.mcavie.life.client.VaultClient.render(entity, entity.hasEntity() ? details : null, state, text, matrices, consumers, light);
+            com.maitreyoshi.mcavie.life.client.VaultClient.render(entity, entity.hasEntity() ? details : null, state, font, matrices, consumers, light);
             return;
         }
         if (details == null || !entity.hasEntity() || !(state.getBlock() instanceof TombstoneBlock block)) {
@@ -51,7 +51,7 @@ public abstract class TombstoneRendererMixin {
         ci.cancel();
 
         if (block instanceof TombstoneBlocks.Tomb tomb) {
-            TombstoneClient.renderStyled(details, tomb.tier(), state, text, matrices, consumers, light);
+            TombstoneClient.renderStyled(details, TombstoneClient.epitaph(entity, true), tomb.tier(), state, font, matrices, consumers, light);
             return;
         }
 
@@ -64,9 +64,7 @@ public abstract class TombstoneRendererMixin {
         matrices.mulPose(Axis.XP.rotationDegrees(block.getRotation()));
         Vec3 offset = block.getNameplateOffset();
         matrices.translate(offset.x(), offset.y(), offset.z());
-
-        TombstoneClient.render(details, block, text, matrices, consumers, light);
-
+        TombstoneClient.render(details, TombstoneClient.epitaph(entity, true), block, font, matrices, consumers, light);
         matrices.popPose();
     }
 }

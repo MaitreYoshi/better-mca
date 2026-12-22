@@ -1,5 +1,9 @@
 package com.maitreyoshi.mcavie.mixin;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import net.minecraft.world.entity.Entity;
+
 import com.maitreyoshi.mcavie.life.LifeCycle;
 import com.maitreyoshi.mcavie.life.Wellbeing;
 import net.conczin.mca.entity.VillagerEntityMCA;
@@ -52,10 +56,10 @@ public abstract class BreedableRelationshipMixin extends Relationship<VillagerEn
     }
 
     @Inject(method = "startProcreating", at = @At("HEAD"), cancellable = true)
-    private void mcavie$menopause(long time, CallbackInfo ci) {
+    private void mcavie$menopause(Entity spouse, long time, CallbackInfoReturnable<Boolean> cir) {
         if (LifeCycle.isMenopausal(entity)) {
             entity.sendChatToAllAround(Component.translatable("msg.better_mca.menopause"));
-            ci.cancel();
+            cir.setReturnValue(true);
         }
     }
 

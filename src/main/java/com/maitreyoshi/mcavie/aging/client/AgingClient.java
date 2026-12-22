@@ -5,12 +5,9 @@ import com.maitreyoshi.mcavie.aging.Aging;
 import com.maitreyoshi.mcavie.aging.AgingConfig;
 import com.maitreyoshi.mcavie.compat.client.ClientPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.client.ClientPlayNetworking;
-import net.conczin.mca.client.model.VillagerEntityBaseModelMCA;
-import net.conczin.mca.client.model.VillagerEntityModelMCA;
-import net.conczin.mca.client.render.VillagerRenderState;
-import net.conczin.mca.client.render.VillagerStateHolder;
-import net.conczin.mca.client.render.VillagerVisuals;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.conczin.mca.client.render.VillagerEntityMCARenderer;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.client.model.geom.ModelPart;
@@ -45,23 +42,29 @@ public final class AgingClient {
     public static void addLayers(net.minecraft.client.renderer.entity.EntityRenderer<?, ?> renderer) {
         if (renderer instanceof VillagerEntityMCARenderer villagerRenderer) {
             com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker features = (com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker) villagerRenderer;
-            RenderLayerParent<VillagerRenderState, VillagerEntityModelMCA> parent = (RenderLayerParent<VillagerRenderState, VillagerEntityModelMCA>) (Object) villagerRenderer;
+            RenderLayerParent<AvatarRenderState, PlayerModel> parent = (RenderLayerParent<AvatarRenderState, PlayerModel>) (Object) villagerRenderer;
             features.mcavie$addFeature(new AgingLayer(parent));
             features.mcavie$addFeature(new CaneLayer(parent));
         }
     }
 
+    @SuppressWarnings("unchecked")
     public static void addPlayerLayers(net.minecraft.client.renderer.entity.player.AvatarRenderer<?> renderer) {
         com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker features = (com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker) renderer;
-        features.mcavie$addFeature(new PlayerAgingLayer(renderer));
-        features.mcavie$addFeature(new PlayerCaneLayer(renderer));
+        RenderLayerParent<AvatarRenderState, PlayerModel> parent = (RenderLayerParent<AvatarRenderState, PlayerModel>) (Object) renderer;
+        features.mcavie$addFeature(new AgingLayer(parent));
+        features.mcavie$addFeature(new CaneLayer(parent));
+    }
+
+    @Nullable
+    public static net.minecraft.world.entity.Entity entity(Object state) {
+        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+        return level != null && state instanceof AvatarRenderState avatar ? level.getEntity(avatar.id) : null;
     }
 
     @Nullable
     public static net.minecraft.world.entity.player.Player player(Object state) {
-        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
-        return level != null && state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar
-                && level.getEntity(avatar.id) instanceof net.minecraft.world.entity.player.Player player ? player : null;
+        return entity(state) instanceof net.minecraft.world.entity.player.Player player ? player : null;
     }
 
     @Nullable
@@ -72,15 +75,11 @@ public final class AgingClient {
 
     @Nullable
     public static VillagerEntityMCA villager(Object state) {
-        if (!(state instanceof VillagerStateHolder holder)) {
-            return null;
+        net.minecraft.world.entity.Entity entity = entity(state);
+        if (entity instanceof VillagerEntityMCA villager) {
+            return villager;
         }
-        VillagerVisuals visuals = holder.mca$getVisuals();
-        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
-        if (visuals == null || level == null) {
-            return null;
-        }
-        return level.getEntity(visuals.entityId()) instanceof VillagerEntityMCA villager ? villager : null;
+        return entity instanceof net.minecraft.world.entity.player.Player player ? look(player) : null;
     }
 
     public static float hash(UUID uuid, int salt) {
@@ -176,7 +175,7 @@ public final class AgingClient {
         }
     }
 
-    public static void pose(VillagerEntityBaseModelMCA model, VillagerEntityMCA villager, float attackTime) {
+    public static void pose(PlayerModel model, VillagerEntityMCA villager, float attackTime) {
         float stoop = stoopAmount(villager);
         boolean free = !villager.isSleeping() && !villager.isPassenger() && !villager.isCrouching()
                 && !villager.isSwimming() && !villager.isFallFlying();
@@ -194,13 +193,6 @@ public final class AgingClient {
             model.leftLeg.z += 12 * sin;
             model.rightLeg.y -= 12 * (1 - cos);
             model.leftLeg.y -= 12 * (1 - cos);
-            for (ModelPart part : model.getBreastParts()) {
-                float y = part.y;
-                float z = part.z;
-                part.y = y * cos - z * sin;
-                part.z = y * sin + z * cos;
-                part.xRot += angle;
-            }
         }
 
         HumanoidArm caneArm = free ? caneArm(villager) : null;
