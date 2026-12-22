@@ -34,6 +34,20 @@ public abstract class ReportBuildingMessageMixin {
         VillageManager villages = VillageManager.get(player.serverLevel());
         Optional<Village> village = villages.findNearestVillage(player);
 
+        if (village.isEmpty() && (action == ReportBuildingMessage.Action.FULL_SCAN || action == ReportBuildingMessage.Action.AUTO_SCAN)) {
+            player.displayClientMessage(Component.translatable("msg.better_mca.village.too_far"), true);
+            ci.cancel();
+            return;
+        }
+        if ((action == ReportBuildingMessage.Action.SCAN_ROOM || action == ReportBuildingMessage.Action.ADD_BUILDING
+                || action == ReportBuildingMessage.Action.ADD_ATTACHMENT || action == ReportBuildingMessage.Action.SET_ROOM_INHERITANCE)
+                && village.isPresent() && player.isHolding(net.conczin.mca.registry.ItemsMCA.BLUEPRINT)
+                && com.maitreyoshi.mcavie.village.DrawnStructures.rescanAt(villages, player.serverLevel(), player.blockPosition(), true) != null) {
+            player.displayClientMessage(Component.translatable("blueprint.roomUpdated"), true);
+            GetVillageRequestInvoker.mcavie$sendResponse(player);
+            ci.cancel();
+            return;
+        }
         if (action != ReportBuildingMessage.Action.FORCE_TYPE || data == null || data.equals("blocked")) {
             return;
         }

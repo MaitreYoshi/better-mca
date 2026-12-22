@@ -1,5 +1,7 @@
 package com.maitreyoshi.mcavie.tree;
 
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -31,13 +33,14 @@ public record FamilyPerson(
         UUID spouse,
         List<UUID> divorced,
         List<UUID> formerSpouses,
-        long ageBoost
+        long ageBoost,
+        @Nullable GlobalPos grave
 ) {
     public FamilyPerson(UUID id, String name, String surname, int gender, boolean player, boolean deceased, UUID father, UUID mother,
                         List<UUID> spouses, List<UUID> children, String professionKey, @Nullable Long birthDay, @Nullable Long deathDay,
                         int happiness, @Nullable UUID portrait, @Nullable RelationInfo relationToViewer) {
         this(id, name, surname, gender, player, deceased, father, mother, spouses, children, professionKey, birthDay, deathDay,
-                happiness, portrait, relationToViewer, List.of(), null, null, Util.NIL_UUID, List.of(), List.of(), 0L);
+                happiness, portrait, relationToViewer, List.of(), null, null, Util.NIL_UUID, List.of(), List.of(), 0L, null);
     }
 
     public boolean hasFather() {
@@ -79,6 +82,11 @@ public record FamilyPerson(
         writeUuids(buf, divorced);
         writeUuids(buf, formerSpouses);
         buf.writeVarLong(ageBoost);
+        buf.writeBoolean(grave != null);
+        if (grave != null) {
+            buf.writeResourceKey(grave.dimension());
+            buf.writeBlockPos(grave.pos());
+        }
     }
 
     @Nullable
@@ -110,7 +118,8 @@ public record FamilyPerson(
                 buf.readUUID(),
                 readUuids(buf),
                 readUuids(buf),
-                buf.readVarLong()
+                buf.readVarLong(),
+                buf.readBoolean() ? GlobalPos.of(buf.readResourceKey(Registries.DIMENSION), buf.readBlockPos()) : null
         );
     }
 

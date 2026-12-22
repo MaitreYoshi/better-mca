@@ -5,8 +5,6 @@ import com.maitreyoshi.mcavie.aging.Aging;
 import com.maitreyoshi.mcavie.aging.AgingConfig;
 import com.maitreyoshi.mcavie.compat.client.ClientPlayConnectionEvents;
 import com.maitreyoshi.mcavie.compat.client.ClientPlayNetworking;
-import net.conczin.mca.client.model.VillagerEntityBaseModelMCA;
-import net.conczin.mca.client.model.VillagerEntityModelMCA;
 import net.conczin.mca.client.render.VillagerEntityMCARenderer;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.minecraft.client.model.geom.ModelPart;
@@ -37,6 +35,7 @@ public final class AgingClient {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> AgingConfig.load());
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void addLayers(net.minecraft.client.renderer.entity.EntityRenderer<?> renderer) {
         if (renderer instanceof VillagerEntityMCARenderer villagerRenderer) {
             com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker features = (com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker) villagerRenderer;
@@ -45,11 +44,12 @@ public final class AgingClient {
         }
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void addPlayerLayers(net.minecraft.client.renderer.entity.EntityRenderer<?> renderer) {
         if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {
             com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker features = (com.maitreyoshi.mcavie.mixin.compat.client.LivingEntityRendererInvoker) player;
-            features.mcavie$addFeature(new PlayerAgingLayer(player));
-            features.mcavie$addFeature(new PlayerCaneLayer(player, net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer()));
+            features.mcavie$addFeature(new AgingLayer(player));
+            features.mcavie$addFeature(new CaneLayer(player, net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer()));
         }
     }
 
@@ -157,7 +157,7 @@ public final class AgingClient {
         model.rightPants.copyFrom(model.rightLeg);
     }
 
-    public static void pose(VillagerEntityBaseModelMCA<?> model, VillagerEntityMCA villager, float attackTime) {
+    public static void pose(net.minecraft.client.model.PlayerModel<?> model, VillagerEntityMCA villager, float attackTime) {
         float stoop = stoopAmount(villager);
         boolean free = !villager.isSleeping() && !villager.isPassenger() && !villager.isCrouching()
                 && !villager.isSwimming() && !villager.isFallFlying();
@@ -175,13 +175,6 @@ public final class AgingClient {
             model.leftLeg.z += 12 * sin;
             model.rightLeg.y -= 12 * (1 - cos);
             model.leftLeg.y -= 12 * (1 - cos);
-            for (ModelPart part : model.getBreastParts()) {
-                float y = part.y;
-                float z = part.z;
-                part.y = y * cos - z * sin;
-                part.z = y * sin + z * cos;
-                part.xRot += angle;
-            }
         }
         model.hat.copyFrom(model.head);
 

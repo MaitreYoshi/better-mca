@@ -13,7 +13,11 @@ import com.maitreyoshi.mcavie.work.WorkRegistry;
 import net.conczin.mca.entity.ai.relationship.RelationshipState;
 import net.conczin.mca.server.world.data.FamilyTree;
 import net.conczin.mca.server.world.data.FamilyTreeNode;
+import net.conczin.mca.registry.TagsMCA;
+import net.conczin.mca.server.world.data.GraveyardManager;
 import net.minecraft.Util;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.Nullable;
 
@@ -52,6 +56,7 @@ public final class FamilyGraph {
     private final WellbeingRegistry wellbeing;
     private final WorkRegistry work;
     private final PortraitRegistry portraits;
+    private final MinecraftServer server;
     private final Map<UUID, List<UUID>> spouseCache = new HashMap<>();
 
     public FamilyGraph(MinecraftServer server, FamilyTree tree) {
@@ -63,6 +68,26 @@ public final class FamilyGraph {
         this.wellbeing = WellbeingRegistry.get(server);
         this.work = WorkRegistry.get(server);
         this.portraits = PortraitRegistry.get(server);
+        this.server = server;
+    }
+
+    @Nullable
+    private GlobalPos grave(FamilyTreeNode node) {
+        if (!node.isDeceased()) {
+            return null;
+        }
+        GlobalPos grave = GraveyardManager.getGlobal(server.overworld()).getOccupiedGrave(node.id()).orElse(null);
+        if (grave == null) {
+            return null;
+        }
+        ServerLevel level = server.getLevel(grave.dimension());
+        if (level == null) {
+            return null;
+        }
+        if (level.isLoaded(grave.pos()) && !level.getBlockState(grave.pos()).is(TagsMCA.Blocks.TOMBSTONES)) {
+            return null;
+        }
+        return grave;
     }
 
     public Optional<FamilyTreeNode> node(@Nullable UUID id) {
@@ -208,7 +233,8 @@ public final class FamilyGraph {
                 currentSpouse(node),
                 divorced(node),
                 formerSpouses(node),
-                life.ageBoost(id)
+                life.ageBoost(id),
+                grave(node)
         );
     }
 

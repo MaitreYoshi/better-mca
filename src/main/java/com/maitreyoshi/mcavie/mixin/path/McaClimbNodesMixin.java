@@ -10,8 +10,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = MCAWalkNodeEvaluator.class, remap = false)
 public abstract class McaClimbNodesMixin {
-    @Inject(method = {"addClimbableNode", "addUpperFloorExits"}, at = @At("HEAD"), cancellable = true)
-    private void mcavie$noMcaClimbNodes(Node[] successors, int count, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
+    @Inject(method = "addUpperFloorExits", at = @At("HEAD"), cancellable = true)
+    private void mcavie$noMcaFloorExits(Node[] successors, int count, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
+        cir.setReturnValue(count);
+    }
+
+    @Inject(method = "addClimbableNode", at = @At("HEAD"), cancellable = true)
+    private void mcavie$noMcaClimbNodes(Node[] successors, int count, Node node, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
         cir.setReturnValue(count);
     }
 }

@@ -19,27 +19,35 @@ public abstract class SaveVillageMessageMixin {
     private int id;
     @Shadow
     @Final
-    private float taxes;
+    private SaveVillageMessage.Field field;
     @Shadow
     @Final
-    private float populationThreshold;
-    @Shadow
-    @Final
-    private float marriageThreshold;
+    private float value;
 
     @Inject(method = "handleServer", at = @At("HEAD"), cancellable = true)
     private void mcavie$checkRights(ServerPlayer player, CallbackInfo ci) {
         ci.cancel();
         VillageManager.get(player.serverLevel()).getOrEmpty(id).ifPresent(village -> {
             Rank rank = VillageRights.personalRank(village, player);
-            if (rank.isAtLeast(VillageRights.SET_TAXES)) {
-                village.setTaxes(VillageRights.clampTaxes(village, taxes));
+            if (field == null || !Float.isFinite(value)) {
+                return;
             }
-            if (rank.isAtLeast(VillageRights.SET_BIRTHS)) {
-                village.setPopulationThreshold(Math.max(0, Math.min(1, populationThreshold)));
-            }
-            if (rank.isAtLeast(VillageRights.SET_MARRIAGES)) {
-                village.setMarriageThreshold(Math.max(0, Math.min(1, marriageThreshold)));
+            switch (field) {
+                case TAXES -> {
+                    if (rank.isAtLeast(VillageRights.SET_TAXES)) {
+                        village.setTaxes(VillageRights.clampTaxes(village, value));
+                    }
+                }
+                case POPULATION -> {
+                    if (rank.isAtLeast(VillageRights.SET_BIRTHS)) {
+                        village.setPopulationThreshold(Math.max(0, Math.min(1, value)));
+                    }
+                }
+                case MARRIAGE -> {
+                    if (rank.isAtLeast(VillageRights.SET_MARRIAGES)) {
+                        village.setMarriageThreshold(Math.max(0, Math.min(1, value)));
+                    }
+                }
             }
             village.markDirty();
         });

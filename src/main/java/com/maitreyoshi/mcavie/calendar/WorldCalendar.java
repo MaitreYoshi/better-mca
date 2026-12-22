@@ -310,9 +310,7 @@ public final class WorldCalendar {
     }
 
     public static void clearSpawnQueue() {
-        com.maitreyoshi.mcavie.mixin.SpawnQueueAccessor queue = (com.maitreyoshi.mcavie.mixin.SpawnQueueAccessor) net.conczin.mca.server.SpawnQueue.getInstance();
-        queue.mcavie$villagers().clear();
-        queue.mcavie$zombieVillagers().clear();
-        queue.mcavie$zombies().clear();
+        com.maitreyoshi.mcavie.mixin.SpawnQueueAccessor queue = (com.maitreyoshi.mcavie.mixin.SpawnQueueAccessor) (Object) net.conczin.mca.server.SpawnQueue.getInstance();
+        queue.mcavie$ready().clear();
     }
 }

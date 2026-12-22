@@ -16,9 +16,7 @@ public abstract class GhostVillagerLayerMixin {
         }
     }
 
-    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "renderModel", at = @At(value = "INVOKE", remap = true,
-            target = "Lnet/minecraft/client/model/HumanoidModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"),
-            index = 4)
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderModel", at = @At("HEAD"), ordinal = 1, argsOnly = true)
     private int mcavie$paleColor(int color) {
         return GhostRenderer.active ? GhostRenderer.pale(color) : color;
     }

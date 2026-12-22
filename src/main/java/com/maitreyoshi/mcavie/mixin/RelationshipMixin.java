@@ -92,12 +92,12 @@ public abstract class RelationshipMixin {
     }
 
     @Redirect(method = "onDeath", at = @At(value = "INVOKE", remap = true,
-            target = "Lnet/conczin/mca/server/world/data/GraveyardManager;findNearest(Lnet/minecraft/core/BlockPos;Lnet/conczin/mca/server/world/data/GraveyardManager$TombstoneState;I)Ljava/util/Optional;"))
-    private Optional<BlockPos> mcavie$reservedOrFreeTomb(GraveyardManager graveyard, BlockPos pos, GraveyardManager.TombstoneState state, int range) {
+            target = "Lnet/conczin/mca/server/world/data/GraveyardManager;findNearest(Lnet/minecraft/core/BlockPos;Lnet/conczin/mca/server/world/data/GraveyardManager$TombstoneState;ILjava/util/function/Predicate;)Ljava/util/Optional;"))
+    private Optional<BlockPos> mcavie$reservedOrFreeTomb(GraveyardManager graveyard, BlockPos pos, GraveyardManager.TombstoneState state, int range, java.util.function.Predicate<BlockPos> eligible) {
         if (mcavie$memorial) {
             return Optional.empty();
         }
-        return entity.level() instanceof ServerLevel world ? TombReservations.findTomb(world, entity, pos, range) : graveyard.findNearest(pos, state, range);
+        return entity.level() instanceof ServerLevel world ? TombReservations.findTomb(world, entity, pos, range).filter(eligible) : graveyard.findNearest(pos, state, range, eligible);
     }
 
     @Inject(method = "placeTombstone", at = @At("HEAD"), cancellable = true)

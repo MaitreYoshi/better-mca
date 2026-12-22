@@ -13,9 +13,7 @@ import net.conczin.mca.server.world.data.FamilyTreeNode;
 import net.conczin.mca.server.world.data.Village;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -42,7 +40,6 @@ public abstract class GetVillageRequestMixin {
             target = "Lnet/conczin/mca/network/Network;sendToPlayer(Lnet/conczin/mca/network/HandleablePayload;Lnet/minecraft/server/level/ServerPlayer;)V"))
     private static void mcavie$bigVillage(HandleablePayload message, ServerPlayer player, Operation<Void> original) {
         if (message instanceof GetVillageResponse response) {
-            mcavie$zone(response, player);
             if (BigVillage.send(response, player)) {
                 return;
             }
@@ -55,19 +52,11 @@ public abstract class GetVillageRequestMixin {
     private static Optional<Village> mcavie$planZone(Entity entity, Operation<Optional<Village>> original) {
         Optional<Village> found = original.call(entity);
         if (found.isEmpty() && entity instanceof ServerPlayer player) {
-            found = PlanZones.zone(player);
+            found = PlanZones.around(player);
             if (found.isEmpty()) {
                 PlanZones.sendNearby(player);
             }
         }
         return found;
-    }
-
-    @Unique
-    private static void mcavie$zone(GetVillageResponse response, ServerPlayer player) {
-        PlanZones.resolve(player, response.data().getInt("id")).filter(v -> v.getBuildings().isEmpty()).ifPresent(village -> {
-            BoundingBox box = village.getBox();
-            response.data().putIntArray("better_mca_zone", new int[]{box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()});
-        });
     }
 }

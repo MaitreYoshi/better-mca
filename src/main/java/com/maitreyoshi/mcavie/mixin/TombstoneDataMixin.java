@@ -56,7 +56,7 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
     private java.util.UUID mcavie$vaultOwner;
 
     @Shadow(remap = false)
-    private FlowingText computedName;
+    private FlowingText computedText;
 
     @Override
     @Nullable
@@ -116,7 +116,7 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
     public void mcavie$setDetails(TombstoneDetails details, @Nullable String years) {
         mcavie$details = details;
         mcavie$years = years;
-        computedName = null;
+        computedText = null;
     }
 
     @Unique
@@ -145,23 +145,30 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
         }
     }
 
-    @Inject(method = "getOrCreateEntityName", at = @At("HEAD"), cancellable = true, remap = false)
-    private void mcavie$datesOnOwnLine(Function<Component, FlowingText> factory, CallbackInfoReturnable<FlowingText> cir) {
+    @Shadow(remap = false)
+    private String text;
+
+    @Inject(method = "getOrCreateText", at = @At("HEAD"), remap = false)
+    private void mcavie$startYearChanged(Object layoutKey, Function<String, String> translate, Function<String, FlowingText> layout, CallbackInfoReturnable<FlowingText> cir) {
         if (mcavie$years != null && mcavie$nameStartYear != WorldCalendar.startYear()) {
             mcavie$nameStartYear = WorldCalendar.startYear();
-            computedName = null;
+            computedText = null;
         }
-        if (computedName == null && mcavie$years != null) {
-            String years = mcavie$shownYears();
-            String name = getEntityName().orElse("");
-            if (name.endsWith(" " + years)) {
-                name = name.substring(0, name.length() - years.length() - 1);
-            }
-            computedName = factory.apply(Component.literal(name + "\n" + years));
+    }
+
+    @Inject(method = "getDisplayText", at = @At("RETURN"), cancellable = true, remap = false)
+    private void mcavie$datesOnOwnLine(Function<String, String> translate, CallbackInfoReturnable<String> cir) {
+        if (mcavie$years == null || !text.isEmpty() || getEntityName().isEmpty()) {
+            return;
         }
-        if (computedName != null) {
-            cir.setReturnValue(computedName);
+        String years = mcavie$shownYears();
+        String name = getEntityName().orElse("");
+        if (name.endsWith(" " + years)) {
+            name = name.substring(0, name.length() - years.length() - 1);
         }
+        TombstoneBlock.Data self = (TombstoneBlock.Data) (Object) this;
+        cir.setReturnValue(translate.apply("block.mca.tombstone.header") + "\n" + name + "\n" + years + "\n"
+                + translate.apply("block.mca.tombstone.footer." + self.getGender().binary().getDataName()));
     }
 
     @Inject(method = "saveAdditional", at = @At("TAIL"))
@@ -202,7 +209,7 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
         CompoundTag data = typed == null ? null : typed.copyTag();
         mcavie$years = data != null && data.contains(KEY) ? com.maitreyoshi.mcavie.util.Nbt.getString(data, KEY, "") : null;
         mcavie$details = TombstoneDetails.read(data);
-        computedName = null;
+        computedText = null;
     }
 
     @Inject(method = "loadAdditional", at = @At("TAIL"))
@@ -212,7 +219,7 @@ public abstract class TombstoneDataMixin implements TombstoneDetails.Holder {
         mcavie$details = TombstoneDetails.read(nbt);
         mcavie$vaultTitle = nbt.contains(TITLE_KEY) ? com.maitreyoshi.mcavie.util.Nbt.getString(nbt, TITLE_KEY, "") : null;
         mcavie$vaultOwner = Nbt.hasUUID(nbt, OWNER_KEY) ? Nbt.getUUID(nbt, OWNER_KEY) : null;
-        computedName = null;
+        computedText = null;
         BlockEntity self = (BlockEntity) (Object) this;
         Level world = self.getLevel();
         if (world != null && world.isClientSide() && !java.util.Objects.equals(previous, mcavie$details)) {

@@ -38,6 +38,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.Tag;
 
 public final class TombReservations {
     public static final ResourceLocation OPEN = MCAVie.id("tomb_reservation_open");
@@ -69,6 +75,9 @@ public final class TombReservations {
             Claim claim = Registry.get(world.getServer()).at(GlobalPos.of(world.dimension(), pos));
             if (claim != null) {
                 player.displayClientMessage(Component.translatable("tomb.better_mca.reserved_for", claim.name()).withStyle(ChatFormatting.GOLD), true);
+                if (remains(player.getMainHandItem()) && !claim.villager().equals(remainsOwner(player.getMainHandItem()))) {
+                    return EventResult.interruptFalse();
+                }
             }
             return EventResult.pass();
         });
@@ -77,6 +86,20 @@ public final class TombReservations {
             UUID villager = buf.readBoolean() ? buf.readUUID() : null;
             server.execute(() -> choose(player, pos, villager));
         });
+    }
+
+    private static CompoundTag remainsTag(ItemStack stack) {
+        return stack.is(Items.BONE) ? stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag() : new CompoundTag();
+    }
+
+    private static boolean remains(ItemStack stack) {
+        return remainsTag(stack).contains("EntityData", Tag.TAG_COMPOUND);
+    }
+
+    @Nullable
+    private static UUID remainsOwner(ItemStack stack) {
+        CompoundTag entity = remainsTag(stack).getCompound("EntityData");
+        return entity.hasUUID("UUID") ? entity.getUUID("UUID") : null;
     }
 
     public static void openAt(ServerPlayer player, ServerLevel world, BlockPos pos) {

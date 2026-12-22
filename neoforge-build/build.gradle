@@ -30,6 +30,14 @@ neoForge {
         client {
             client()
             programArguments.addAll('--username', 'Dev')
+            if (project.hasProperty('quickPlay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay'))
+            }
+        }
+        server {
+            server()
+            gameDirectory = file('run-server')
+            programArguments.add('--nogui')
         }
     }
     mods {

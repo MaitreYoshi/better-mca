@@ -27,6 +27,7 @@ import net.conczin.mca.resources.Rank;
 import net.conczin.mca.resources.data.BuildingType;
 import net.conczin.mca.resources.data.tasks.Task;
 import net.conczin.mca.server.world.data.Building;
+import net.conczin.mca.server.world.data.RoomTypeResolver;
 import net.conczin.mca.server.world.data.Village;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -139,6 +140,10 @@ public class PlanScreen extends BlueprintScreen {
     private String chooserDetected;
     private boolean chooserRetype;
     private boolean waiting;
+    private long waitingSince;
+    private int mapTries;
+    private Component notice;
+    private long noticeUntil;
     private Component mapMessage;
     private int mapMessageColor;
 
@@ -156,6 +161,15 @@ public class PlanScreen extends BlueprintScreen {
             terrain = null;
             viewSet = false;
             mapRequested = false;
+        }
+        if (this.village != null && (village == null || village.getId() != this.village.getId())) {
+            mapRequested = false;
+            mapTries = 0;
+            waiting = false;
+            drawing = false;
+            drawRects.clear();
+            chooser = null;
+            mapMessage = null;
         }
         this.village = village;
         this.loaded = true;
@@ -299,6 +313,34 @@ public class PlanScreen extends BlueprintScreen {
         }
     }
 
+    private static Component outsideText() {
+        if (!nearbyFound) {
+            return Component.translatable("gui.better_mca.plan.outside");
+        }
+        return Component.translatable(nearbyCanFound ? "gui.better_mca.plan.outside.near" : "gui.better_mca.plan.outside.between", nearbyDistance, nearbyName);
+    }
+
+    public void notice(Component text) {
+        notice = text;
+        noticeUntil = System.currentTimeMillis() + 7000;
+    }
+
+    private void renderNotice(GuiGraphics context) {
+        if (notice == null || System.currentTimeMillis() > noticeUntil) {
+            return;
+        }
+        int w = fw - 32;
+        int h = font.split(notice, w).size() * BlueprintPanels.LINE + 8;
+        int x = fx + 16;
+        int y = fy + fh - h - 3;
+        context.pose().pushPose();
+        context.pose().translate(0, 0, 300);
+        context.fill(x - 6, y, x + w + 6, y + h, 0xf8201808);
+        context.renderOutline(x - 6, y, w + 12, h, GOLD);
+        BlueprintPanels.wrapped(context, font, notice, x, y + 5, w, WHITE);
+        context.pose().popPose();
+    }
+
     private void buildEmpty() {
         int x = fx + fw / 2;
         int y = fy + fh / 2 + 10;
@@ -376,7 +418,19 @@ public class PlanScreen extends BlueprintScreen {
     public void tick() {
         super.tick();
         if (terrain == null && mapRequested && mapRequestedAt > 0 && !mapPending()) {
-            mapRequestedAt = 0;
+            if (++mapTries < 3) {
+                mapRequested = false;
+                requestMap();
+            } else {
+                mapRequestedAt = 0;
+                notice(Component.translatable("msg.better_mca.map.no_map"));
+            }
+            rebuild();
+        }
+        if (waiting && System.currentTimeMillis() - waitingSince > 15000) {
+            waiting = false;
+            mapMessage = Component.translatable("msg.better_mca.map.no_answer");
+            mapMessageColor = RED;
             rebuild();
         }
         if (layerChangedAt >= 0 && System.currentTimeMillis() - layerChangedAt > 350) {
@@ -419,6 +473,7 @@ public class PlanScreen extends BlueprintScreen {
             terrain.close();
         }
         terrain = map;
+        mapTries = 0;
         if (minecraft != null) {
             rebuild();
         }
@@ -566,7 +621,8 @@ public class PlanScreen extends BlueprintScreen {
         } else {
             village.setMarriageThreshold(Math.max(0, Math.min(100, value)) / 100f);
         }
-        Network.sendToServer(new SaveVillageMessage(village));
+        SaveVillageMessage.Field field = row == 0 ? SaveVillageMessage.Field.TAXES : row == 1 ? SaveVillageMessage.Field.POPULATION : SaveVillageMessage.Field.MARRIAGE;
+        Network.sendToServer(new SaveVillageMessage(village.getId(), field, field.get(village)));
         refreshVillage();
     }
 
@@ -602,7 +658,7 @@ public class PlanScreen extends BlueprintScreen {
     }
 
     private static Component withdrawNone() {
-        return Component.translatable("gui.better_mca.plan.withdraw_none", com.maitreyoshi.mcavie.village.VillageConfig.get().playerSharePercent);
+        return Component.translatable("gui.better_mca.plan.withdraw_none");
     }
 
     private void withdraw(int amount) {
@@ -783,7 +839,7 @@ public class PlanScreen extends BlueprintScreen {
         if (!loaded) {
             context.drawCenteredString(font, Component.translatable("gui.better_mca.plan.waiting"), fx + fw / 2, fy + fh / 2 - 4, GRAY);
         } else if (village == null) {
-            BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.outside"), fx + 20, fy + fh / 2 - 30, fw - 40, WHITE);
+            BlueprintPanels.wrapped(context, font, outsideText(), fx + 20, fy + fh / 2 - 30, fw - 40, WHITE);
         } else {
             renderHeader(context);
             renderSidebar(context, mouseX, mouseY);
@@ -806,6 +862,7 @@ public class PlanScreen extends BlueprintScreen {
         if (footer != null) {
             renderFooter(context, footer, mouseX, mouseY);
         }
+        renderNotice(context);
     }
 
     private void renderHeader(GuiGraphics context) {
@@ -980,6 +1037,7 @@ public class PlanScreen extends BlueprintScreen {
             return;
         }
         waiting = true;
+        waitingSince = System.currentTimeMillis();
         mapMessage = Component.translatable("gui.better_mca.map.scanning");
         mapMessageColor = GRAY;
         FriendlyByteBuf buf = PacketByteBufs.create();
@@ -1273,7 +1331,10 @@ public class PlanScreen extends BlueprintScreen {
         y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.rank", state.rank.getName()), x, y, w, GOLD);
         y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.prestige", BlueprintPanels.format(result.prestige())), x, y, w, WHITE);
         y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.buildings", village.getBuildings().size()), x, y, w, WHITE);
-        BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
+        y = BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.plan.map.population", village.getPopulation(), village.getMaxPopulation()), x, y, w, WHITE);
+        if (village.getBuildings().isEmpty()) {
+            BlueprintPanels.wrapped(context, font, Component.translatable("gui.better_mca.map.first_building"), x, y + 6, w, GOLD);
+        }
         return Component.translatable("gui.better_mca.plan.hint.terrain");
     }
 
@@ -1404,12 +1465,29 @@ public class PlanScreen extends BlueprintScreen {
         List<Component> lines = new ArrayList<>();
         BuildingType bt = BuildingTypes.getInstance().getBuildingType(building.getType());
         lines.add(Component.translatable("buildingType." + bt.name()).withStyle(ChatFormatting.WHITE));
-        for (String name : village.getResidents(building.getId())) {
-            lines.add(Component.literal(name).withStyle(ChatFormatting.AQUA));
+        RoomTypeResolver.Context room = building.isFunctionalRoom() ? RoomTypeResolver.create(village).resolve(building) : null;
+        if (room != null && building.getFloorNumber(village) != 0) {
+            int floor = building.getFloorNumber(village);
+            MutableComponent level = floor > 0 ? Component.translatable("gui.better_mca.room.upper", floor) : Component.translatable("gui.better_mca.room.basement", -floor);
+            if (room.isMainRoom()) {
+                level = level.append(" · ").append(Component.translatable("gui.better_mca.room.main"));
+            }
+            lines.add(level.withStyle(ChatFormatting.GRAY));
+        }
+        List<String> residents = village.getResidents(building.getId());
+        if (!residents.isEmpty()) {
+            lines.add(Component.translatable(residents.size() == 1 ? "gui.better_mca.room.resident" : "gui.better_mca.room.residents",
+                    String.join(", ", residents)).withStyle(ChatFormatting.AQUA));
         }
         BlueprintPanels.appendTooltip(lines, village, building);
         for (Map.Entry<ResourceLocation, List<BlockPos>> block : building.getBlocks().entrySet()) {
             lines.add(Component.literal(block.getValue().size() + " x ").append(blockName(block.getKey())).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (room != null && !room.inheritedPoi().isEmpty()) {
+            lines.add(Component.translatable("gui.better_mca.room.inherited").withStyle(ChatFormatting.DARK_AQUA));
+            for (Map.Entry<ResourceLocation, List<BlockPos>> block : room.inheritedPoi().entrySet()) {
+                lines.add(Component.literal("  " + block.getValue().size() + " x ").append(blockName(block.getKey())).withStyle(ChatFormatting.DARK_GRAY));
+            }
         }
         return lines;
     }

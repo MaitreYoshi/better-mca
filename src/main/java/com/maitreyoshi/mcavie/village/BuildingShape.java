@@ -19,6 +19,8 @@ public final class BuildingShape {
         void mcavie$setLayer(int layer);
 
         Building.validationResult mcavie$scanShape(Level world);
+
+        long mcavie$getLastScan();
     }
 
     public static int[] of(Building building) {

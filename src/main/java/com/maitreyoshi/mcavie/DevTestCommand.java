@@ -47,6 +47,31 @@ final class DevTestCommand {
     static void register() {
         CommandRegistrationEvent.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 Commands.literal("surnametest").requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("playerold").then(Commands.argument("years", IntegerArgumentType.integer(0, 120)).executes(ctx -> {
+                            net.minecraft.server.level.ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            net.conczin.mca.server.world.data.PlayerSaveData data = net.conczin.mca.server.world.data.PlayerSaveData.get(player);
+                            net.minecraft.nbt.CompoundTag look = data.getEntityData();
+                            look.putInt("Gender", Gender.FEMALE.ordinal());
+                            data.setEntityData(look);
+                            data.setEntityDataSet(true);
+                            com.maitreyoshi.mcavie.life.PlayerAges.setAge(player, IntegerArgumentType.getInteger(ctx, "years"));
+                            player.serverLevel().players().forEach(p -> net.conczin.mca.network.Network.sendToPlayer(new net.conczin.mca.network.s2c.PlayerDataMessage(player.getUUID(), look), p));
+                            com.maitreyoshi.mcavie.life.PlayerAges.apply(player);
+                            ctx.getSource().sendSuccess(() -> Component.literal("Apparence MCA et âge " + IntegerArgumentType.getInteger(ctx, "years") + " ans"), false);
+                            return 1;
+                        })))
+                        .then(Commands.literal("mourntest")
+                                .then(Commands.literal("start").executes(ctx -> MournTest.start(ctx.getSource(), false)))
+                                .then(Commands.literal("work").executes(ctx -> MournTest.start(ctx.getSource(), true)))
+                                .then(Commands.literal("tomb").then(Commands.argument("block", StringArgumentType.word()).executes(ctx -> MournTest.start(ctx.getSource(), false, StringArgumentType.getString(ctx, "block")))))
+                                .then(Commands.literal("status").executes(ctx -> MournTest.status(ctx.getSource()))))
+                        .then(Commands.literal("levelstest")
+                                .then(Commands.literal("build").executes(ctx -> LevelsTest.build(ctx.getSource())))
+                                .then(Commands.literal("check").executes(ctx -> LevelsTest.check(ctx.getSource()))))
+                        .then(Commands.literal("drawtest")
+                                .then(Commands.literal("build").executes(ctx -> DrawTest.build(ctx.getSource())))
+                                .then(Commands.literal("scan").executes(ctx -> DrawTest.fullScan(ctx.getSource())))
+                                .then(Commands.literal("check").executes(ctx -> DrawTest.check(ctx.getSource()))))
                         .then(Commands.literal("family").executes(ctx -> {
                             ServerLevel world = ctx.getSource().getLevel();
                             BlockPos pos = world.getSharedSpawnPos();
@@ -90,7 +115,7 @@ final class DevTestCommand {
                             best.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME);
                             best.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME, target);
                             best.getBrain().setMemory(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.FORCED_HOME, true);
-                            best.getResidency().seekHome();
+                            best.getResidency().onHomeClaimed();
                             String name = best.getName().getString();
                             ctx.getSource().sendSuccess(() -> Component.literal("Lit " + bed.toShortString() + " -> " + name), false);
                             return 1;

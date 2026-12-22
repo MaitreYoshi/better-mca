@@ -69,7 +69,7 @@ public class VaultBlock extends TombstoneBlock {
     private final Map<Direction, VoxelShape[]> shapes = new EnumMap<>(Direction.class);
 
     public VaultBlock(Properties settings) {
-        super(settings, 70, 30, Vec3.ZERO, 0, false, Shapes.block());
+        super(settings, 70, 30, Vec3.ZERO, 0, false, Shapes.block(), net.conczin.mca.block.TombstoneBlock.Front.vanilla("stone", 16, 16));
         registerDefaultState(defaultBlockState().setValue(PART, PLACED));
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             VoxelShape[] parts = new VoxelShape[12];

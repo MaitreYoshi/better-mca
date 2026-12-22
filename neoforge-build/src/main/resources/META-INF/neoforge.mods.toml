@@ -33,7 +33,7 @@ side = "BOTH"
 [[dependencies.better_mca]]
 modId = "mca"
 type = "required"
-versionRange = "[7.7.36-beta.3,7.8)"
+versionRange = "[7.8.4,7.9)"
 ordering = "NONE"
 side = "BOTH"
 

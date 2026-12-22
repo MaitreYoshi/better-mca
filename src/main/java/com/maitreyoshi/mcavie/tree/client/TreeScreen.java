@@ -20,6 +20,8 @@ import net.conczin.mca.client.gui.MCAScreens;
 import net.conczin.mca.client.resources.Icon;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -103,6 +105,7 @@ public class TreeScreen extends Screen {
     private boolean keepCamera;
 
     private boolean pressInView;
+    private long graveNotice;
     private double pressX;
     private double pressY;
     private boolean dragged;
@@ -488,6 +491,31 @@ public class TreeScreen extends Screen {
     }
 
     @Nullable
+    private Card graveAt(double screenX, double screenY) {
+        if (zoom < TEXT_ZOOM) {
+            return null;
+        }
+        Card card = cardAt(screenX, screenY);
+        if (card == null || card.person.grave() == null) {
+            return null;
+        }
+        int x = card.left() + TreeLayout.PADDING + (card.person.portrait() != null ? TreeLayout.PORTRAIT + TreeLayout.PORTRAIT_GAP : 0);
+        if (card.person.deceased()) {
+            x += TreeLayout.ICON_SPACE;
+        }
+        int y = card.y + (card.bottom() - card.y - card.lines.length * TreeLayout.LINE_HEIGHT + 2) / 2;
+        double wx = worldX(screenX);
+        double wy = worldY(screenY);
+        return wx >= x - 2 && wx < x + 10 && wy >= y - 2 && wy < y + 10 ? card : null;
+    }
+
+    private void copyGrave(GlobalPos grave) {
+        if (minecraft != null) {
+            minecraft.keyboardHandler.setClipboard(grave.pos().getX() + " " + grave.pos().getY() + " " + grave.pos().getZ());
+        }
+        graveNotice = System.currentTimeMillis() + 2000;
+    }
+
     private Card cardAt(double screenX, double screenY) {
         if (!inView(screenX, screenY) || view == View.LINEAGE) {
             return null;
@@ -573,6 +601,12 @@ public class TreeScreen extends Screen {
         if (pressInView && button == 0) {
             pressInView = false;
             if (!dragged) {
+                Card grave = graveAt(mouseX, mouseY);
+                if (grave != null) {
+                    playClick();
+                    copyGrave(grave.person.grave());
+                    return true;
+                }
                 Card card = cardAt(mouseX, mouseY);
                 if (card != null) {
                     playClick();
@@ -656,6 +690,19 @@ public class TreeScreen extends Screen {
 
         if (details != null) {
             details.render(context, mouseX, mouseY);
+        } else if (view != View.LINEAGE) {
+            Card grave = graveAt(mouseX, mouseY);
+            if (grave != null) {
+                GlobalPos pos = grave.person.grave();
+                ResourceLocation dim = pos.dimension().location();
+                Component dimension = Component.translatableWithFallback("dimension." + dim.getNamespace() + "." + dim.getPath().replace('/', '.'), dim.toString());
+                context.renderComponentTooltip(font, List.of(
+                        Component.translatable("tree.better_mca.grave.tooltip", dimension, pos.pos().getX(), pos.pos().getY(), pos.pos().getZ()),
+                        Component.translatable("tree.better_mca.grave.copy").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            }
+        }
+        if (System.currentTimeMillis() < graveNotice) {
+            context.drawCenteredString(font, Component.translatable("tree.better_mca.grave.copied"), (int) viewCenterX(), viewBottom() - 14, 0xFF55FF55);
         }
     }
 
@@ -854,6 +901,10 @@ public class TreeScreen extends Screen {
         int nameX = x;
         if (dead) {
             drawIcon(context, "deceased", x - 1, y - 1, 10);
+            nameX += TreeLayout.ICON_SPACE;
+        }
+        if (card.person.grave() != null) {
+            drawIcon(context, "grave", nameX - 1, y - 1, 10);
             nameX += TreeLayout.ICON_SPACE;
         }
         for (int i = 0; i < card.lines.length; i++) {

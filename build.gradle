@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.17-SNAPSHOT'
+    id 'fabric-loom' version '1.19-SNAPSHOT'
 }
 
 version = project.mod_version
@@ -14,6 +14,9 @@ loom {
     runs {
         client {
             programArgs "--username", "Dev"
+            if (project.hasProperty("quickPlay")) {
+                programArgs "--quickPlaySingleplayer", project.property("quickPlay")
+            }
         }
     }
 }

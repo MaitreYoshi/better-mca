@@ -11,22 +11,24 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 import java.text.Normalizer;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
-import java.util.stream.Stream;
 
 @Mixin(value = FamilyTreeUUIDLookup.class, remap = false)
 public abstract class FamilyTreeUUIDLookupMixin {
-    @Redirect(method = "handleServer", at = @At(value = "INVOKE", target = "Lnet/conczin/mca/server/world/data/FamilyTree;getAllWithNameContaining(Ljava/lang/String;)Ljava/util/stream/Stream;"))
-    private Stream<FamilyTreeNode> mcavie$looseSearch(FamilyTree tree, String search) {
+    @Redirect(method = "handleServer", at = @At(value = "INVOKE", target = "Lnet/conczin/mca/server/world/data/FamilyTree;getAllWithNameContaining(Ljava/lang/String;I)Ljava/util/List;"))
+    private List<FamilyTreeNode> mcavie$looseSearch(FamilyTree tree, String search, int limit) {
         String query = mcavie$normalize(search);
-        if (query.isEmpty()) {
-            return Stream.empty();
+        if (query.isEmpty() || limit <= 0) {
+            return List.of();
         }
         return ((FamilyTreeAccessor) tree).mcavie$getEntries().values().stream()
                 .filter(node -> mcavie$matches(mcavie$normalize(node.getName()), query))
                 .sorted(Comparator.comparing((FamilyTreeNode node) -> !mcavie$normalize(node.getName()).equals(query))
                         .thenComparing(FamilyTreeNode::isDeceased)
-                        .thenComparing(FamilyTreeNode::getName));
+                        .thenComparing(FamilyTreeNode::getName))
+                .limit(limit)
+                .toList();
     }
 
     @Unique

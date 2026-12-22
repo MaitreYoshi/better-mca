@@ -43,10 +43,22 @@ public abstract class VillageMixin implements VillageState.Holder {
         if (nbt.contains(VillageState.NBT_KEY)) {
             mcavie$state.readNbt(com.maitreyoshi.mcavie.util.Nbt.compound(nbt, VillageState.NBT_KEY));
         }
-        int[] zone = nbt.getIntArray("better_mca_zone");
-        if (zone.length == 6 && ((Village) (Object) this).getBuildings().isEmpty()) {
-            box = new net.conczin.mca.util.BlockBoxExtended(zone[0], zone[1], zone[2], zone[3], zone[4], zone[5]);
+        if (world != null) {
+            com.maitreyoshi.mcavie.village.DrawnStructures.restore((Village) (Object) this, mcavie$state);
         }
+        mcavie$foundedArea();
+    }
+
+    @Unique
+    private void mcavie$foundedArea() {
+        int[] f = mcavie$state.founded;
+        if (f == null) {
+            return;
+        }
+        box = buildings.isEmpty() && externalBuildings.isEmpty() && structures.isEmpty()
+                ? new net.conczin.mca.util.BlockBoxExtended(f[0], f[1], f[2], f[3], f[4], f[5])
+                : new net.conczin.mca.util.BlockBoxExtended(Math.min(box.minX(), f[0]), Math.min(box.minY(), f[1]), Math.min(box.minZ(), f[2]),
+                        Math.max(box.maxX(), f[3]), Math.max(box.maxY(), f[4]), Math.max(box.maxZ(), f[5]));
     }
 
     @Inject(method = "save", at = @At("RETURN"))
@@ -54,9 +66,23 @@ public abstract class VillageMixin implements VillageState.Holder {
         cir.getReturnValue().put(VillageState.NBT_KEY, mcavie$state.toNbt());
     }
 
+    @Inject(method = "saveForClient", at = @At("RETURN"))
+    private void mcavie$saveForClient(CallbackInfoReturnable<CompoundTag> cir) {
+        cir.getReturnValue().put(VillageState.NBT_KEY, mcavie$state.toNbt());
+    }
+
+    @Inject(method = "calculateDimensions", at = @At("HEAD"), cancellable = true)
+    private void mcavie$emptyFounded(CallbackInfo ci) {
+        if (buildings.isEmpty() && externalBuildings.isEmpty() && structures.isEmpty() && mcavie$state.founded != null) {
+            mcavie$foundedArea();
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "calculateDimensions", at = @At("TAIL"))
     private void mcavie$drawnDimensions(CallbackInfo ci) {
         if (structures.isEmpty() && externalBuildings.isEmpty()) {
+            mcavie$foundedArea();
             return;
         }
         for (net.conczin.mca.server.world.data.Building b : buildings.values()) {
@@ -67,6 +93,7 @@ public abstract class VillageMixin implements VillageState.Holder {
                         Math.max(box.maxX(), p1.getX()), Math.max(box.maxY(), p1.getY()), Math.max(box.maxZ(), p1.getZ()));
             }
         }
+        mcavie$foundedArea();
     }
 
     @Inject(method = "merge", at = @At("HEAD"))

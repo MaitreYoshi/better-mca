@@ -47,7 +47,7 @@ public abstract class TombstoneRendererMixin {
         }
         ci.cancel();
         if (block instanceof TombstoneBlocks.Tomb tomb) {
-            TombstoneClient.renderStyled(details, tomb.tier(), state, text, matrices, consumers, light);
+            TombstoneClient.renderStyled(details, TombstoneClient.epitaph(entity, true), tomb.tier(), state, text, matrices, consumers, light);
             return;
         }
         matrices.pushPose();
@@ -59,7 +59,7 @@ public abstract class TombstoneRendererMixin {
         matrices.mulPose(Axis.XP.rotationDegrees(block.getRotation()));
         Vec3 offset = block.getNameplateOffset();
         matrices.translate(offset.x(), offset.y(), offset.z());
-        TombstoneClient.render(details, block, text, matrices, consumers, light);
+        TombstoneClient.render(details, TombstoneClient.epitaph(entity, true), block, text, matrices, consumers, light);
         matrices.popPose();
     }
 }
