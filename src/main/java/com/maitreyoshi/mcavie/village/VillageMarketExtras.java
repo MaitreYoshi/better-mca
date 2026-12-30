@@ -126,23 +126,10 @@ public final class VillageMarketExtras {
     }
 
     private static void give(ServerWorld world, BlockPos pos, Inventory inventory, long amount) {
-        long left = amount;
-        for (int slot = 0; slot < inventory.size() && left > 0; slot++) {
-            ItemStack stack = inventory.getStack(slot);
-            if (stack.isEmpty()) {
-                int n = (int) Math.min(64, left);
-                inventory.setStack(slot, new ItemStack(Items.EMERALD, n));
-                left -= n;
-            } else if (stack.isOf(Items.EMERALD) && !stack.hasNbt() && stack.getCount() < stack.getMaxCount()) {
-                int n = (int) Math.min(stack.getMaxCount() - stack.getCount(), left);
-                stack.increment(n);
-                left -= n;
-            }
-        }
-        while (left > 0) {
-            int n = (int) Math.min(64, left);
-            ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, new ItemStack(Items.EMERALD, n));
-            left -= n;
+        java.util.List<ItemStack> overflow = new java.util.ArrayList<>();
+        com.maitreyoshi.mcavie.economy.Coins.insert(inventory, amount * com.maitreyoshi.mcavie.economy.Coins.SILVER_VALUE, overflow);
+        for (ItemStack stack : overflow) {
+            ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
         }
     }
 

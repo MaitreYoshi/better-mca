@@ -289,7 +289,7 @@ public final class VillageMarket {
         }
         lots = Math.max(1, Math.min(config.maxLotsPerOrder, lots));
         int price = lots * config.orderLotPrice;
-        if (!takeEmeralds(player, price)) {
+        if (!com.maitreyoshi.mcavie.economy.Coins.take(player, (long) price * com.maitreyoshi.mcavie.economy.Coins.SILVER_VALUE)) {
             player.sendMessage(Text.translatable("msg.better_mca.market.no_money", price), true);
             return;
         }
@@ -319,7 +319,7 @@ public final class VillageMarket {
                     continue;
                 }
                 give(player, Registries.ITEM.get(Identifier.tryParse(order.item)), order.delivered);
-                give(player, Items.EMERALD, order.refund);
+                com.maitreyoshi.mcavie.economy.Coins.give(player, (long) order.refund * com.maitreyoshi.mcavie.economy.Coins.SILVER_VALUE);
                 it.remove();
                 given++;
             }
@@ -338,29 +338,5 @@ public final class VillageMarket {
             player.getInventory().offerOrDrop(new ItemStack(item, stack));
             count -= stack;
         }
-    }
-
-    private static boolean takeEmeralds(ServerPlayerEntity player, int amount) {
-        net.minecraft.entity.player.PlayerInventory inventory = player.getInventory();
-        int available = 0;
-        for (int slot = 0; slot < inventory.size(); slot++) {
-            ItemStack stack = inventory.getStack(slot);
-            if (stack.isOf(Items.EMERALD) && !stack.hasNbt()) {
-                available += stack.getCount();
-            }
-        }
-        if (available < amount) {
-            return false;
-        }
-        for (int slot = 0; slot < inventory.size() && amount > 0; slot++) {
-            ItemStack stack = inventory.getStack(slot);
-            if (stack.isOf(Items.EMERALD) && !stack.hasNbt()) {
-                int take = Math.min(amount, stack.getCount());
-                stack.decrement(take);
-                amount -= take;
-            }
-        }
-        inventory.markDirty();
-        return true;
     }
 }

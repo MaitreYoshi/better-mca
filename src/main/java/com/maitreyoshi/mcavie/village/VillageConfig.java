@@ -77,6 +77,7 @@ public final class VillageConfig {
     public int marketMerchants = 2;
     public int marketMerchantTicks = 6000;
     public int orderLotPrice = 2;
+    public String currency = "coins";
     public int maxOrdersPerPlayer = 5;
     public int maxLotsPerOrder = 10;
     public int registrySize = 300;

@@ -86,7 +86,7 @@ public final class HappinessBook {
                 .addPage(new IllustratedPage(P + "village")
                         .gain("minecraft:cake", P + "feast", 10)
                         .gain("minecraft:firework_rocket", P + "festival", 20)
-                        .gain("minecraft:emerald", P + "market", 3)
+                        .gain("better_mca:silver_coin", P + "market", 3)
                         .note(P + "village.note"))
                 .addPage(new IllustratedPage(P + "blows")
                         .loss("minecraft:iron_sword", P + "hit_player", (int) Wellbeing.HIT_BY_PLAYER)

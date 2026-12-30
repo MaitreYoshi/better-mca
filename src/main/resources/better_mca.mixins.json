@@ -65,7 +65,14 @@
     "compat.ThreadedAnvilChunkStorageAccessor",
     "compat.EntityTrackerAccessor",
     "compat.EntityTrackerEntryMixin",
-    "compat.ServerEntityHandlerMixin"
+    "compat.ServerEntityHandlerMixin",
+    "economy.TradeOfferMixin",
+    "economy.MerchantScreenHandlerMixin",
+    "economy.VillagerCommandHandlerMixin",
+    "economy.GiftPredicateMixin",
+    "economy.TradeOfferListMixin",
+    "economy.PlayerInventoryMixin",
+    "economy.LootTableMixin"
   ],
   "client": [
     "client.AbstractDynamicScreenMixin",
