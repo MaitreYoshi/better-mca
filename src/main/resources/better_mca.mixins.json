@@ -69,7 +69,14 @@
     "village.VillageManagerMixin",
     "village.GetVillageRequestInvoker",
     "village.RoomDFUMixin",
-    "village.StructureAccessor"
+    "village.StructureAccessor",
+    "economy.TradeOfferMixin",
+    "economy.MerchantScreenHandlerMixin",
+    "economy.VillagerCommandHandlerMixin",
+    "economy.GiftPredicateMixin",
+    "economy.TradeOfferListMixin",
+    "economy.PlayerInventoryMixin",
+    "economy.LootTableMixin"
   ],
   "client": [
     "client.VillagerEditorSizeMixin",

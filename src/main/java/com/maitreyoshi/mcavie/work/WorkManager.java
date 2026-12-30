@@ -342,6 +342,14 @@ public final class WorkManager {
             return;
         }
 
+        if (job == Job.RETIRED) {
+            record.job = Job.NONE;
+            record.formerJob = null;
+            registry.setDirty();
+            WorkNetwork.sendJobInfo(villager);
+            job = Job.NONE;
+        }
+
         if (age >= APPRENTICE_AGE && age < ADULT_AGE && job == Job.NONE && (record == null || !record.apprenticeChosen)) {
             record = registry.getOrCreate(villager.getUUID());
             record.apprenticeChosen = true;

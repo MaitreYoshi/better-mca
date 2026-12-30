@@ -289,7 +289,7 @@ public final class VillageMarket {
         }
         lots = Math.max(1, Math.min(config.maxLotsPerOrder, lots));
         int price = lots * config.orderLotPrice;
-        if (!takeEmeralds(player, price)) {
+        if (!com.maitreyoshi.mcavie.economy.Coins.take(player, (long) price * com.maitreyoshi.mcavie.economy.Coins.SILVER_VALUE)) {
             player.sendOverlayMessage(Component.translatable("msg.better_mca.market.no_money", price));
             return;
         }
@@ -319,7 +319,7 @@ public final class VillageMarket {
                     continue;
                 }
                 give(player, BuiltInRegistries.ITEM.getValue(Identifier.tryParse(order.item)), order.delivered);
-                give(player, Items.EMERALD, order.refund);
+                com.maitreyoshi.mcavie.economy.Coins.give(player, (long) order.refund * com.maitreyoshi.mcavie.economy.Coins.SILVER_VALUE);
                 it.remove();
                 given++;
             }
@@ -338,29 +338,5 @@ public final class VillageMarket {
             player.getInventory().placeItemBackInInventory(new ItemStack(item, stack));
             count -= stack;
         }
-    }
-
-    private static boolean takeEmeralds(ServerPlayer player, int amount) {
-        net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
-        int available = 0;
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            if (stack.is(Items.EMERALD) && !Nbt.hasTag(stack)) {
-                available += stack.getCount();
-            }
-        }
-        if (available < amount) {
-            return false;
-        }
-        for (int slot = 0; slot < inventory.getContainerSize() && amount > 0; slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            if (stack.is(Items.EMERALD) && !Nbt.hasTag(stack)) {
-                int take = Math.min(amount, stack.getCount());
-                stack.shrink(take);
-                amount -= take;
-            }
-        }
-        inventory.setChanged();
-        return true;
     }
 }

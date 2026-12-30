@@ -64,6 +64,7 @@ public final class MCAVie {
         com.maitreyoshi.mcavie.life.FamilyAges.register();
         com.maitreyoshi.mcavie.book.HappinessBook.register();
         com.maitreyoshi.mcavie.book.GuideBooks.register();
+        com.maitreyoshi.mcavie.economy.Coins.register();
         Achievements.register();
         com.maitreyoshi.mcavie.item.BetterMcaItemGroup.register();
         if (Platform.isDevelopmentEnvironment()) {

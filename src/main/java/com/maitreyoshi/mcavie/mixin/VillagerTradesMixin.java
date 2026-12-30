@@ -22,5 +22,6 @@ public abstract class VillagerTradesMixin {
     private void mcavie$bookTrades(ServerLevel level, CallbackInfo ci) {
         Villager self = (Villager) (Object) this;
         com.maitreyoshi.mcavie.book.GuideBooks.addTrades(self, self.getRandom());
+        com.maitreyoshi.mcavie.economy.Coins.addTrades(self, self.getRandom());
     }
 }
