@@ -286,12 +286,7 @@ public final class VillageEconomy {
             state.withdrawnThisWeek += taken;
             state.withdrawnToday += taken;
             state.addWithdrawal(new VillageState.Withdrawal(state.lastDay, player.getName().getString(), taken, false));
-            long left = taken;
-            while (left > 0) {
-                int stack = (int) Math.min(64, left);
-                player.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, stack));
-                left -= stack;
-            }
+            com.maitreyoshi.mcavie.economy.Coins.give(player, taken * com.maitreyoshi.mcavie.economy.Coins.SILVER_VALUE);
             village.markDirty();
             player.displayClientMessage(Component.translatable("msg.better_mca.treasury.withdrawn", taken, village.getName()), true);
         });
@@ -303,23 +298,12 @@ public final class VillageEconomy {
                 player.displayClientMessage(Component.translatable("msg.better_mca.rights.denied", Component.translatable(VillageRights.DEPOSIT.getTranslationKey())), true);
                 return;
             }
-            net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
-            int wanted = Math.min(Math.max(0, amount), inventory.countItem(Items.EMERALD));
-            int left = wanted;
-            for (int slot = 0; slot < inventory.getContainerSize() && left > 0; slot++) {
-                ItemStack stack = inventory.getItem(slot);
-                if (stack.is(Items.EMERALD) && !Nbt.hasTag(stack)) {
-                    int take = Math.min(left, stack.getCount());
-                    stack.shrink(take);
-                    left -= take;
-                }
-            }
-            long given = wanted - left;
-            if (given <= 0) {
+            long unit = com.maitreyoshi.mcavie.economy.Coins.SILVER_VALUE;
+            long given = Math.min(Math.max(0, amount), com.maitreyoshi.mcavie.economy.Coins.balance(player) / unit);
+            if (given <= 0 || !com.maitreyoshi.mcavie.economy.Coins.take(player, given * unit)) {
                 player.displayClientMessage(Component.translatable("msg.better_mca.treasury.no_emerald"), true);
                 return;
             }
-            inventory.setChanged();
             VillageState state = VillageState.of(village);
             state.treasury += given;
             state.depositPool += given;

@@ -69,7 +69,14 @@
     "SpawnQueueAccessor",
     "VillagerCommandHandlerMixin",
     "village.VillageManagerAccessor",
-    "village.VillageManagerMixin"
+    "village.VillageManagerMixin",
+    "economy.TradeOfferMixin",
+    "economy.MerchantScreenHandlerMixin",
+    "economy.VillagerCommandHandlerMixin",
+    "economy.GiftPredicateMixin",
+    "economy.TradeOfferListMixin",
+    "economy.PlayerInventoryMixin",
+    "economy.LootTableMixin"
   ],
   "client": [
     "client.VillagerEditorSizeMixin",
